@@ -42,7 +42,7 @@ def mat(m):
     elif m.startswith('fac'):p['baseColorTexture']=t(jpg(f'data/fac/{"owf" if OW else "vis"}_{m[3:]}.png',8192,72 if OW else 86),False)
     elif m.startswith('relief'):p['baseColorTexture']=t(jpg(f'data/tex/{m}.png',1024 if OW else 4096,80),False);d['normalTexture']=t(jpg(f'data/tex/{m}_n.png',1024 if OW else 4096,80),False)
     elif m=='or':p.update(baseColorFactor=[1,.72,.25,1],metallicFactor=1,roughnessFactor=.28)
-    elif m=='eau':p.update(baseColorFactor=[.10,.17,.15,1],roughnessFactor=.08,metallicFactor=.1)
+    elif m in('eau','bassin'):p.update(baseColorFactor=[.10,.17,.15,1],roughnessFactor=.08,metallicFactor=.1)
     elif m=='sombre':p.update(baseColorFactor=[.035,.032,.03,1])
     elif m=='tronc':p.update(baseColorFactor=[.16,.12,.085,1])
     elif m=='mobilier':d['doubleSided']=False;p['roughnessFactor']=.7
@@ -100,7 +100,7 @@ for m,(V,F,U,C) in M.items():
     U=np.c_[U[:,0],1-U[:,1]].astype('f4');K=[np.round(X,3),np.round(U,4)]
     if C is not None:K.append(np.round(C,2).astype('f4'))
     _,i,j=np.unique(np.concatenate(K,1),axis=0,return_index=True,return_inverse=True);X=X[i];U=U[i];C=None if C is None else C[i];f=j.ravel()[f]
-    tot+=len(f);noeud=[];TX=m not in('eau','jardin_halles','jardin_gare','sombre','or','tronc','feuille','trottoir')
+    tot+=len(f);noeud=[];TX=m not in('eau','bassin','jardin_halles','jardin_gare','sombre','or','tronc','feuille','trottoir')
     N=lisse(X.astype('f8'),f) if m in('sol','feuille','or','sol_pave','sol_dalle','sol_calade') or m.startswith('relief') else None
     # découpe en blocs <65535 sommets (tri spatial)
     ce=X[f].mean(1);cell=((ce[:,0]+400)//(175 if not OW else 900)).astype(int)*10+((ce[:,2]+400)//(175 if not OW else 900)).astype(int);o=np.argsort(cell,kind='stable');f=f[o];cell=cell[o];pr=[]

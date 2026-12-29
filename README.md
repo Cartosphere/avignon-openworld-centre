@@ -1,6 +1,6 @@
 # Avignon en 3D, à hauteur de piéton
 
-**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied ou à vélo, de jour comme de nuit. De préférence sur ordinateur : environ 85 Mo à charger au départ, puis 44 Mo de plus en entrant dans le jardin du Rocher des Doms (22 Mo sur téléphone).
+**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied ou à vélo, de jour comme de nuit. De préférence sur ordinateur : environ 87 Mo à charger au départ, puis 44 Mo de plus en entrant dans le jardin du Rocher des Doms (22 Mo sur téléphone).
 
 ![Palais des Papes](docs/images/palais.jpg)
 

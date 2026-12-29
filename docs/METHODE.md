@@ -4,7 +4,7 @@
   La touche E, ou le bouton « À vélo », fait monter à vélo : Z pour pédaler, S pour freiner, Q et D pour tourner, Maj pour accélérer, Espace pour sonner.
   Le bouton « Balade » propose un parcours en 8 étapes (1,7 km à vélo, puis 500 m à pied dans le jardin, où le vélo est interdit) et 10 détails à repérer. L'avancement reste dans le navigateur du visiteur, rien n'est envoyé.
 - Deux cartes au format OpenWorld France (`openworld.json`, `openworld/carte.glb`, `openworld/apercu.jpg`) : le centre dans ce dépôt, la gare dans [avignon-openworld-gare](https://github.com/Cartosphere/avignon-openworld-gare).
-  Les fichiers de la visite pèsent environ 200 Mo. En ligne, compressés par l'hébergeur, il faut environ 85 Mo pour démarrer, puis 44 Mo pour le jardin du Rocher des Doms (22 Mo sur téléphone).
+  Les fichiers de la visite pèsent environ 200 Mo. En ligne, compressés par l'hébergeur, il faut environ 87 Mo pour démarrer, puis 44 Mo pour le jardin du Rocher des Doms (22 Mo sur téléphone).
 - `code/` : scripts de fabrication (Python et Three.js). Ils attendent les données sources, qui ne sont pas incluses.
 
 ## Avant de proposer les cartes
@@ -32,6 +32,14 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 - Tour des Anges (`code/src/anges.py`), à l'est du palais : corps, étage en retrait et toit aux cotes du LiDAR ; arcs et fenêtres d'après des photos de Wikimedia Commons, consultées et non reproduites.
 - Musée lapidaire (`code/gare/src/lapidaire.py`), rue de la République : volumes du LiDAR, façade redessinée d'après des photos Panoramax et, pour l'étage, Wikimedia Commons. Sculptures simplifiées, inscription de la frise omise, côtés et arrière sans leurs fenêtres.
 - Escalier d'entrée du palais (`code/src/sol.py`) : 22 marches et mur redessinés sur le relevé 3D.
+
+### Saint-Martial, square Perdiguier, cité administrative, Corps-Saints
+
+- Temple Saint-Martial et office de tourisme (`code/gare/src/stmartial.py`) : clocher, contreforts et façades redessinés aux hauteurs du LiDAR.
+- Square Agricol-Perdiguier (`code/gare/src/perdiguier.py`) : jardin en contrebas, bassins, arcs du cloître, pelouse, bancs, monuments, buvette et grilles, placés d'après OpenStreetMap et le LiDAR. Statues et plantes simplifiées.
+- Cité administrative (`code/gare/src/cite.py`) : façades, combles, pavillon de l'horloge, grille et portail.
+- Place des Corps-Saints (`code/gare/src/corpssaints.py`) : façade et portails des Célestins, chapelle, fontaine aux Cygnes et douze terrasses. Emprises et noms viennent d'OpenStreetMap et peuvent dater ; nombre de tables, couleurs et type de mobilier sont interprétés. Façades de la place éclaircies d'après photos.
+- Outils communs : `code/gare/src/zones.py` (sols, grilles, plantations) et `code/gare/src/ordre.py` (ordres d'architecture).
 
 ### Sol, place du Palais et abords
 

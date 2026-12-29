@@ -24,8 +24,9 @@ n,l=connected_components(S,directed=False);gr=np.bincount(l);print('cases',len(P
 A=np.zeros((1480,790));loc=lambda d:np.c_[d[:,0]*cg+d[:,2]*sg,d[:,0]*sg-d[:,2]*cg]/k
 CH=[];TB=[]
 for d in('site/data/','site/data/gare/'):
-    N=json.load(open(d+'avignon_inst.json'));B=np.fromfile(d+'avignon_inst.bin','<f4').reshape(-1,8);g=lambda n:B[N[n][0]:N[n][0]+N[n][1]];CH.append(g('chaise'));TB.append(g('table'))
-    for n,w in(('vitrine',1.),('table',.35)):
+    N=json.load(open(d+'avignon_inst.json'));B=np.fromfile(d+'avignon_inst.bin','<f4').reshape(-1,8);g=lambda n:B[N[n][0]:N[n][0]+N[n][1]];CH+=[g(n) for n in('chaise','chaise_fil','fauteuil') if n in N];TB+=[g(n) for n in('table','table_ronde','table_carree') if n in N]
+    for n,w in(('vitrine',1.),('table',.35),('table_ronde',.5),('table_carree',.5)):
+        if n not in N:continue
         p=loc(g(n));np.add.at(A,(np.clip((348-p[:,1]).astype(int),0,1479),np.clip((p[:,0]+440).astype(int),0,789)),w)
 for q in json.load(open('site/data/lieux.json',encoding='utf8')):A[int(np.clip(348-q[2],0,1479)),int(np.clip(q[1]+440,0,789))]+=9
 for a,b,w in((-37,-985,420),(-20,-988,260),(-72,-1010,420),(-68,-1040,420),(-66,-960,260),(-46,-370,500),(-32,-420,500),(-48,-480,500),(-36,-540,500),(-52,-600,500),(-40,-660,500),(-68,-760,400),(-50,-820,400),(16,-52,500),(-45,-266,25),(20,60,12)):A[int(348-b),int(a+440)]+=w
@@ -63,6 +64,7 @@ for r in j['R']:
     X[:,1]=nd.gaussian_filter1d(X[:,1],1.);ro.append(ajoute(X)+[[int(v*10) for v in r['v'][::3]]])
 print('itinéraires gardés',len(ro),'/',len(j['R']),'points gênés',bl)
 K=f32('vie_parc').reshape(-1,9);K=K[K[:,1]>-90];pk=[]
+_q=np.c_[K[:,0]*cg+K[:,2]*sg,K[:,0]*sg-K[:,2]*cg]/k;import shapely as _s;_pl=_s.union_all([_s.Polygon(np.array(p)-[50,742]).buffer(2) for p in([(149.5,-5.),(158.,-4.),(166.,-14.),(178.,-33.),(183.5,-41.),(178.5,-46.),(171.,-52.),(176.,-80.),(180.,-91.),(165.,-92.),(168.8,-124.),(148.,-126.),(141.,-124.),(142.,-108.),(144.,-90.),(147.,-66.),(151.5,-40.)],[(4,-47),(92,-55),(92,25),(41,24),(16,5),(6,-2)])]);_m=~_s.contains_xy(_pl,_q);print('véhicules retirés des places piétonnes',int((~_m).sum()));K=K[_m]
 for c in K:
     u=c[6:9]-c[3:6];s=1 if rng.random()<.5 else -1;u=u*s;pk+=[round(float(c[0]),2),round(float((c[1]+c[4]+c[7])/3),2),round(float(c[2]),2),round(float(np.arctan2(u[0],u[2])),3),round(float(np.arctan2(u[1],np.hypot(u[0],u[2]))),3)]
 as_=[];C_=np.concatenate(CH);T_=np.concatenate(TB)

@@ -7,8 +7,8 @@ class Scene:
     def add(s,mat,V,F,UV=None,C=None):
         V=np.asarray(V,'f8').reshape(-1,3);F=np.asarray(F,int).reshape(-1,3)
         if UV is None:UV=np.zeros((len(V),2))
-        if getattr(s,'clair',False) and mat=='pierre':mat='taille';C=np.repeat([(.93,.87,.75)],len(V),0)
-        if mat=='taille' and C is None:C=np.repeat([(.93,.87,.75)],len(V),0)
+        if getattr(s,'clair',False) and mat=='pierre':mat='taille';C=np.repeat([getattr(s,'teinte',None) or (.93,.87,.75)],len(V),0)
+        if mat=='taille' and C is None:C=np.repeat([getattr(s,'teinte',None) or (.93,.87,.75)],len(V),0)
         s.m.setdefault(mat,[]).append((V,F,np.asarray(UV,'f8'),None if C is None else np.asarray(C,'f8')))
     def quad(s,mat,p,uv=None,C=None):
         """p: 4 coins sens trigo vus de l'extérieur"""
