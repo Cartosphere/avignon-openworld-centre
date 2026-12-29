@@ -131,6 +131,9 @@ def sol(s,h):
     U=unary_union(BAT);z=lambda p:h(p)+.022;DGR=FIN((.50,.47,.42));L=[[(150.6,-63.5),(171.,-58.4)],[(147.7,-79.5),(176.5,-78.8)],[(144.8,-91.5),(164.6,-91.4)],[(143.6,-101.8),(165.4,-101.6)],[(142.6,-112.3),(166.4,-112.3)],[(141.6,-122.6),(167.6,-122.4)],[(150.8,-45.5),(169.,-44.6)],[(159.6,-122.8),(158.4,-91.5),(161.,-79.),(163.4,-60.5),(165.,-45.)],[(163.6,-92.2),(166.6,-122.6)]]
     g=unary_union([LineString(l).buffer(.19 if i<8 else .3,cap_style=2,join_style=2) for i,l in enumerate(L)]).difference(U.buffer(.15)).difference(Point(FO).buffer(3.6))
     ESP.nappe(s,g,DGR,z,2.,2.,.12)
+    for x,y in ARB: # fosses des platanes bordées de pierre
+        f=RECT(*[(x+i*1.95,y+j*1.95+i*.12) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))]).difference(U.buffer(.1))
+        ESP.nappe(s,f.difference(f.buffer(-.34,join_style=2)),FIN((.56,.53,.47)),lambda p:h(p)+.034,2.,2.,.14);ESP.nappe(s,f.buffer(-.34,join_style=2),FIN((.27,.20,.125)),lambda p:h(p)+.026,2.,2.,.1)
     q=Point(FO).buffer(4.5,quad_segs=24).difference(Point(FO).buffer(4.2,quad_segs=24)).difference(U);ESP.nappe(s,q,DGR,z,2.,2.,.12)
 BAT=[]
 RECT=lambda *q:P(q)
@@ -150,28 +153,37 @@ def terrasses(s,INST,h,g):
      ('Petit Grand',RECT((145.9,-79.6),(145.2,-87.4),(150.4,-87.6),(150.8,-80.)),'chaise_fil',NO,'table_carree',GP,'parasol_ferme',(.12,.16,.26),1.85,.85),
      ('Le 17',RECT((151.3,-88.4),(150.1,-96),(156.4,-96.8),(157.5,-88.9)),'chaise_fil',(.45,.10,.12),'table_ronde',BL,'parasol_ferme',(.36,.08,.11),1.85,.8),
      ('Au Chineur',RECT((146.6,-109.6),(146.,-119.4),(157.4,-119.6),(158.,-110.)),'chaise_fil',VP,'table_carree',VP,'parasol_ferme',(.72,.66,.62),1.95,.8)]
-    ev=[Point(FO).buffer(3.9)]+[Point(q).buffer(.95) for q in((167.5,-28.5),(158.5,-39.5),(153.5,-62.5),(152.5,-78.5),(152.5,-94.5),(169.5,-73.5),(165.5,-84.5))];ev=unary_union(ev+BAT);po=lambda t,x,y,a,c=None,e=1.:INST.setdefault(t,[]).append((x,y,h((x,y)),a,e,e,e,16777215. if c is None else k(*c),1));n=[0,0]
+    ev=[Point(FO).buffer(3.9)]+[Point(q).buffer(.95) for q in((167.5,-28.5),(158.5,-39.5),(153.5,-62.5),(152.5,-78.5),(152.5,-94.5),(169.5,-73.5),(165.5,-84.5))];ev=unary_union(ev+BAT);po=lambda t,x,y,a,c=None,e=1.:INST.setdefault(t,[]).append((x,y,h((x,y)),a,e,e,e,16777215. if c is None else k(*c),1));n=[0,0];pz=lambda t,x,y,z,a,e=1.:INST.setdefault(t,[]).append((x,y,z,a,e,e,e,16777215.,1))
     for nom,p,ch,cc,ta,ct,pa,cp,pas,rem in T:
         c=np.array(p.minimum_rotated_rectangle.exterior.coords);e=c[1]-c[0];e2=c[2]-c[1];u=e/np.hypot(*e) if np.hypot(*e)>np.hypot(*e2) else e2/np.hypot(*e2);v=np.array([-u[1],u[0]]);o=np.array(p.centroid.coords[0]);Q=p.buffer(-.3).difference(ev.buffer(.4));ij=0
         for i in range(-9,10):
             for j in range(-9,10):
                 q=o+u*(i+.5*0)*pas+v*(j+.5)*pas*.98
                 if not Q.contains(Point(q)) or g.random()>rem:continue
-                a=np.arctan2(u[1],u[0])+g.normal(0,.10);po(ta,*q,a,ct);n[0]+=1;ij+=1
+                a=np.arctan2(u[1],u[0])+g.normal(0,.10);po(ta,*q,a,ct);n[0]+=1;ij+=1;zt=h(q)+(.733 if ta=='table' else .752);r_=g.random();r_<.62 and pz('couvert',*q,zt,g.uniform(0,6.2));g.random()<.6 and pz('photophore',*(q+g.uniform(-.05,.05,2)+np.array([.02,.0])),zt,0.)
                 for b in((0,np.pi) if g.random()<.6 or pas<1.84 else (0,np.pi/2,np.pi,-np.pi/2)):
                     r=.60 if ta!='table' else .68;b+=a+g.normal(0,.12);w=q+np.array([np.cos(b),np.sin(b)])*(r+g.uniform(0,.12));po('chaise' if ch=='chaise' else 'fauteuil' if ch in('fauteuil','chaise_tr') else ch,*w,b,cc);n[1]+=1
                 if ij%4==2 and pa:
                     w=q+(u+v)*pas*.5
                     if Q.buffer(.4).contains(Point(w)):po(pa,*w,g.uniform(0,3),cp,1. if pa=='parasol_ferme' else 1.15)
-        B=np.array(p.exterior.coords)
+        B=np.array(p.exterior.coords);w=B[0]*.86+B[2]*.14+(B[1]-B[0])*.12;g.random()<.8 and not ev.contains(Point(w)) and po('ardoise',*w,g.uniform(0,6.2))
         for i in(0,2):
             a,b=B[i],B[(i+1)%len(B)]
             for f in(.12,.88) if np.hypot(*(b-a))>4 else (.5,):
                 w=a+(b-a)*f
-                if not ev.buffer(.4).contains(Point(w)):d_=(b-a)/np.hypot(*(b-a));po('bac_plantes',*w,np.arctan2(*(b-a)[::-1]),AN_ if g.random()<.7 else (.33,.30,.27));VG.feuilles((*w,h(w)+.82),tuple(d_),.60,.32,.32,120,.18,(1.15,1.2,.9) if g.random()<.6 else (.85,1.05,1.25))
+                if not ev.buffer(.4).contains(Point(w)):d_=(b-a)/np.hypot(*(b-a));po('bac_plantes',*w,np.arctan2(*(b-a)[::-1]),(.33,.36,.40) if g.random()<.7 else (.40,.36,.32));VG.feuilles((*w,h(w)+.82),tuple(d_),.54,.22,.27,210,.155,(1.25,1.3,.85) if g.random()<.6 else (.95,1.15,1.25))
     for x,y,a in((156.8,-27.6,.4),(170.6,-46.,2.4),(156.6,-58.4,.3),(155.6,-84.6,.2),(163.2,-99.6,3.0),(147.4,-104.6,.1),(158.6,-14.8,.3)):po('mat_place',x,y,a)
+    guirlandes(s,pz,h)
     for x,y in((156.4,-61.),(163.6,-96.9),(170.,-58.6),(157.,-9.)):po('corbeille_fer',x,y,0)
     print('terrasses des Corps-Saints : %d tables, %d sièges'%tuple(n))
+ARB=[(153.5,-62.5),(152.5,-78.5),(152.5,-94.5),(169.5,-73.5),(165.5,-84.5)]
+def guirlandes(s,pz,h):
+    """fils d'ampoules au-dessus des terrasses, d'un tronc ou d'un mât à l'autre (disposition interprétée)"""
+    J=VG.Lot();L=[((158.5,-39.5),(156.8,-27.6)),((156.8,-27.6),(167.5,-28.5)),((158.5,-39.5),(170.6,-46.)),((167.5,-28.5),(176.4,-31.)),((153.5,-62.5),(155.6,-84.6)),((155.6,-84.6),(152.5,-94.5)),((152.5,-78.5),(153.5,-62.5)),((147.4,-104.6),(157.,-107.))];m=0
+    for a,b in L:
+        a,b=np.array(a),np.array(b);D=np.hypot(*(b-a));n=int(D/.62);t=np.linspace(0,1,n+1);za,zb=h(a)+4.7,h(b)+4.7;q=np.c_[a+(b-a)*t[:,None],za+(zb-za)*t-4*(.035*D+.12)*t*(1-t)];J.tube([list(v) for v in q[::2]]+([list(q[-1])] if n%2 else []),.007,(.015,.015,.016),4)
+        for v in q[1:-1]:pz('ampoule',v[0],v[1],v[2]-.05,0.,.85);m+=1
+    J.pose(s,'mobilier');print('guirlandes :',m,'ampoules')
 def mats(s,h):
     """deux grands mâts d'éclairage en diapason devant les Célestins"""
     J=VG.Lot();C=(.10,.105,.11)

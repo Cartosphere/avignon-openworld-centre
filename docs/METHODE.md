@@ -41,6 +41,13 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 - Place des Corps-Saints (`code/gare/src/corpssaints.py`) : façade et portails des Célestins, chapelle, fontaine aux Cygnes et douze terrasses. Emprises et noms viennent d'OpenStreetMap et peuvent dater ; nombre de tables, couleurs et type de mobilier sont interprétés. Façades de la place éclaircies d'après photos.
 - Outils communs : `code/gare/src/zones.py` (sols, grilles, plantations) et `code/gare/src/ordre.py` (ordres d'architecture).
 
+### Arbres, esplanade de la cité, soir sur les terrasses
+
+- Arbres (`visite/platanes.js`) : les platanes et les arbres moyens ont un vrai branchage, généré dans la page à partir de la position, de la hauteur et du houppier relevés par le LiDAR.
+- Esplanade de la cité administrative (`code/gare/src/cite.py`) : pavés étroits, douze arbres en bacs de bois, bancs, mâts en équerre, abribus et fontaine, placés sur l'orthophoto IGN et OpenStreetMap. Hauteurs des arbres et des bassins estimées.
+- Place des Corps-Saints : guirlandes, bougies, vaisselle et ardoises sont interprétées ; les fosses des platanes suivent des photos.
+- Lumière indirecte recalculée pour le secteur de la gare (`code/src/lumiere.py`, puis `code/src/lumiere_pack.py`).
+
 ### Sol, place du Palais et abords
 
 - Sol : `code/src/sol.py` ajoute des arêtes franches au modèle de terrain, là où il arrondissait marches et murs. Place du Palais en trois dalles séparées par des marches, mur de l'entrée du palais (rampe d'un côté, marches de l'autre), murs du Rocher des Doms. Chaque dalle est plane et garde la légère pente mesurée par le LiDAR (1,6 à 3,7 %).

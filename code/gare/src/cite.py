@@ -110,3 +110,38 @@ def grilles(s,vis,GT):
     vantaux(J,a+u*.25,b-u*.25,z,2.6,N,1.2)
     c=np.array([18.0,-137.])+0*u;a_=np.array(lignes()[1][0]);b_=np.array(lignes()[1][1]);t=.52;c=a_+(b_-a_)*.86;d=(b_-a_)/np.hypot(*(b_-a_));n=np.array([d[1],-d[0]]);n=n if n[0]<0 else -n;zc=h(c)+1.35
     J.bloc(c+n*.09,d,1.75,.02,zc,zc+.42,(.03,.03,.035));J.pose(s,'mobilier');sg=np.cross([*n,0],[*d,0])[2];GT(s,'CITÉ  ADMINISTRATIVE',lambda x,y,k:[*(c+n*(.13+k-.12)+(-d if sg>0 else d)*x*(1 if sg>0 else 1)),zc+.12+y],.17,(.85,.85,.85))
+
+# ---- esplanade, côté cours Jean-Jaurès : plan sur l'orthophoto IGN, bancs OpenStreetMap, dessin d'après photos Panoramax
+PVE=FIN((.465,.405,.310));ESPL=P([(-8.7,-118.6),(16.8,-118.9),(16.9,-126.4),(17.6,-127.6),(16.0,-162.8),(15.5,-172.2),(13.7,-207.6),(-11.5,-207.4),(-11.2,-188.),(-10.4,-160.),(-9.5,-138.)]);KE=None
+EST=[(2.9,-131.7,7.4,2.3),(3.,-141.5,10.6,3.7),(2.4,-150.4,10.8,3.9),(2.2,-157.9,7.2,2.2),(1.1,-175.6,7.6,2.4),(.5,-183.9,10.4,3.4)];OUEST=[(-6.9,-121.4,7.6,2.3),(-7.4,-130.3,8.4,2.6),(-7.8,-139.6,7.4,2.2),(-8.2,-158.2,7.2,2.2),(-8.8,-175.7,7.0,2.2),(-9.2,-184.6,8.2,2.6)]
+BNC=[(3.2,-128.5),(3.,-136.9),(2.6,-146.),(2.3,-154.7),(2.3,-160.9),(1.5,-179.1)];MTS=[(4.6,-127.4,0),(4.4,-144.6,0),(3.6,-162.6,0),(3.,-171.6,0),(-7.4,-134.8,0),(-7.7,-144.,0),(-8.3,-162.4,0),(-8.7,-171.,0),(-9.5,-189.6,0),(-9.8,-203.6,0)];ABR=(-6.9,-151.)
+def carre(x,y,r=1.72):return P([(x+i*r-j*.04*r,y+j*r+i*.04*r) for i,j in((-1,-1),(1,-1),(1,1),(-1,1))])
+def prepare(bat):
+    global KE;KE=Zone(ESPL,bat,(),2.4);return KE
+def beds():return [('bac%d'%i,carre(x,y,1.8)) for i,(x,y,_,_) in enumerate(EST+OUEST)]+[('font',box(-2.9,-194.6,5.7,-186.))]+[('bb%d'%i,box(x-.45,y-1.2,x+.45,y+1.2)) for i,(x,y) in enumerate(BNC)]+[('abri',box(ABR[0]-.2,ABR[1]-5.,ABR[0]+1.3,ABR[1]+5.))]
+def arbres(A):
+    k=np.array([not ESPL.contains(Point(a[0],a[1])) for a in A]);N=np.zeros((len(EST+OUEST),A.shape[1]));N[:,:5]=[(x,y,KE.un(x,y)+.35,h-.35,r) for x,y,h,r in EST+OUEST];print('esplanade de la cité :',(~k).sum(),'arbres du relevé remplacés par',len(N));return np.r_[A[k],N]
+def esplanade(s,INST):
+    Z=KE;degage(s,Z);p=Pose(s,Z);J=VG.Lot();g=np.random.default_rng(41);z=lambda x,y,d=.02:Z.un(x,y,d);BO=np.array([.40,.235,.095]);W=16777215.
+    # fontaine : deux miroirs d'eau
+    for q in(P([(-2.7,-186.1),(-2.9,-194.2),(.6,-194.3),(.9,-186.2)]),P([(2.,-186.3),(1.7,-194.3),(5.2,-194.5),(5.5,-186.4)])):
+        zf=z(q.centroid.x,q.centroid.y);p(q.difference(q.buffer(-.36,join_style=2)),PIEG,z=zf+.40,jupe=.7);p(q,FIN((.06,.07,.065)),z=zf+.16,jupe=0);prisme(s,'bassin',np.array(q.buffer(-.355,join_style=2).exterior.coords)[:-1],zf+.14,zf+.33)
+    for x,y,h_,r in EST+OUEST: # bacs en traverses de bois
+        q=carre(x,y);c=np.array(q.exterior.coords)[:-1];zb=min(z(*v) for v in c);zt=z(x,y)
+        for k in range(4):
+            a,b=c[k],c[(k+1)%4];u=(b-a)/np.hypot(*(b-a));L=np.hypot(*(b-a));n=np.array([-u[1],u[0]])
+            for i in range(3):e=.07 if (i+k)%2 else -.07;J.bloc((a+b)/2+n*.07+u*e,u,L/2,.075,(zt+.02+.17*i) if i else zb-.15,zt+.17*(i+1),tuple(BO*g.uniform(.82,1.12)))
+        i_=q.buffer(-.14,join_style=2);p.retire(q);ESP.nappe(s,i_,FIN((.20,.13,.075)),lambda v:np.full(len(v),zt+.43),30.,400.,0);
+        for k in range(11): # touffes basses et graminées
+            a=k*2.4+g.uniform(0,.6);d=1.25*np.sqrt((k+.8)/11.5);t=g.choice(4);hh=(.16,.30,.20,.26)[t];VG.feuilles((x+d*np.cos(a),y+d*np.sin(a),zt+.43+hh*.8),(1,0),.17,.17,hh,int(26+60*hh),.15,((1.2,1.25,.9),(1.7,1.35,1.3),(1.1,1.2,1.9),(1.45,1.45,.9))[t])
+    put=lambda t,x,y,a:INST.setdefault(t,[]).append((x,y,z(x,y),a,1.,1.,1.,W,1))
+    for x,y in BNC:put('banc_bois',x,y,-.04)
+    for x,y,a in MTS:put('mat_equerre',x,y,(np.pi if x>0 else 0)+a)
+    for x,y in((5.4,-124.4),(-7.6,-145.4),(3.2,-168.4),(-10.,-197.2),(4.8,-203.)):put('corbeille_gare',x,y,0)
+    # abribus : auvent d'acier sur poteaux, banc, panneau d'information neutre
+    x,y=ABR;G_=(.21,.22,.225);zz=z(x,y);u=np.array([-.045,-.999]);n=np.array([.999,-.045]);c=np.array([x,y]);J.bloc(c,u,5.1,1.35,zz+2.62,zz+2.74,(.36,.37,.37));J.bloc(c,u,5.15,1.40,zz+2.74,zz+2.79,G_)
+    for t in(-4.7,-1.6,1.6,4.7):J.bloc(c+u*t+n*.95,u,.06,.06,zz-.2,zz+2.62,G_);J.bloc(c+u*t+n*-.1,u,.035,1.2,zz+2.5,zz+2.62,G_)
+    for t0,t1 in((-4.7,-1.6),(1.6,4.7)):
+        for h_ in(.32,1.15,2.3):J.bloc(c+u*(t0+t1)/2+n*.95,u,(t1-t0)/2,.02,zz+h_-.025,zz+h_+.025,G_)
+    J.bloc(c+n*.92,u,1.5,.05,zz+.25,zz+2.45,G_);J.bloc(c+n*.86,u,.62,.02,zz+.65,zz+2.2,(.70,.72,.70));J.bloc(c+n*.55-u*3.1,u,1.2,.2,zz+.43,zz+.48,(.40,.41,.41));[J.bloc(c+n*.6-u*(3.1+e),u,.03,.12,zz,zz+.43,G_) for e in(-.9,.9)];J.bloc(c-n*.6+u*4.9,u,.04,.55,zz+.2,zz+2.35,G_);J.bloc(c-n*.6+u*4.95,u,.02,.48,zz+.35,zz+2.2,(.70,.72,.70))
+    p.retire(LineString([(2.5,-171.),(2.5,-171.01)]).buffer(.001));p(ESPL,PVE);J.pose(s,'mobilier');print('esplanade de la cité :',len(EST+OUEST),'bacs,',len(BNC),'bancs,',len(MTS),'mâts')

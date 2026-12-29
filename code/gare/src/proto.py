@@ -108,19 +108,53 @@ def tous(leger=False):
             d=np.array([x1-x0,z1-z0]);d=np.array([-d[1],d[0]])/np.hypot(*d)*.012;q=[[x0-d[0],y,z0-d[1]],[x1-d[0],y,z1-d[1]],[x1+d[0],y,z1+d[1]],[x0+d[0],y,z0+d[1]]]
             for e in(-.012,.012):m.add([[a,b+e,c_] for a,b,c_ in q],[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],W)
     P['chaise_fil']=m.fin()
-    m=M();m.box((0,0,.42),(.48,.50,.07),W,True) # fauteuil tressé enveloppant
-    n=4 if leger else 9;th=np.linspace(-1.9,1.9,n);hz=lambda a:.83-.17*(abs(a)/1.9)**2.2
-    for a,b in zip(th[:-1],th[1:]):
-        for r,o in((.29,0),(.255,1)):q=[[r*np.cos(a)-.0,r*np.sin(a),.40],[r*np.cos(b),r*np.sin(b),.40],[r*np.cos(b)*1.08,r*np.sin(b)*1.05,hz(b)],[r*np.cos(a)*1.08,r*np.sin(a)*1.05,hz(a)]];m.add(q if not o else q[::-1],[[0,1,2],[0,2,3]],np.array(W)*(1 if not o else .82))
-        q=[[r*np.cos(k)*1.08,r*np.sin(k)*1.05,hz(k)] for r,k in((.255,a),(.29,a),(.29,b),(.255,b))];m.add(q,[[0,1,2],[0,2,3]],W)
-    for x in(-.19,.19):
-        for y in(-.2,.2):m.box((x,y,.2),(.03,.03,.4),AL)
+    m=M();W_=np.array(W);m.box((0,0,.425),(.46,.48,.05),W_*.93,True) # fauteuil tressé enveloppant : brins clairs et sombres, accoudoir rond
+    n=5 if leger else 15;nz=1 if leger else 5;th=np.linspace(-1.95,1.95,n);hz=lambda a:.84-.19*(abs(a)/1.95)**2.4;pt=lambda r,a,z:[r*np.cos(a)*(1+.10*(z-.4)/.4),r*np.sin(a)*(1+.06*(z-.4)/.4),z]
+    for i,(a,b) in enumerate(zip(th[:-1],th[1:])):
+        for k in range(nz):
+            za,zb=[.41+(hz(a)-.41)*q/nz for q in(k,k+1)];ya,yb=[.41+(hz(b)-.41)*q/nz for q in(k,k+1)];c=W_*(1. if (i+k)%2 else .87)*(1.-.05*(k%2))
+            m.add([pt(.285,a,za),pt(.285,b,ya),pt(.285,b,yb),pt(.285,a,zb)],[[0,1,2],[0,2,3]],c);m.add([pt(.262,a,zb),pt(.262,b,yb),pt(.262,b,ya),pt(.262,a,za)],[[0,1,2],[0,2,3]],c*.86)
+        for e in range(1 if leger else 4):
+            q0,q1=e*np.pi/3-.2,(e+1)*np.pi/3-.2;R=lambda t,q:pt(.274+.024*np.cos(q),t,hz(t)+.022*np.sin(q));m.add([R(a,q0),R(b,q0),R(b,q1),R(a,q1)],[[0,1,2],[0,2,3]],W_*.97)
+    if not leger:
+        for k in range(6):
+            for l in range(6):
+                if (k+l)%2:m.box((-.19+.076*k,-.19+.076*l,.451),(.074,.074,.006),W_*.84)
+    for x in(-.18,.19):
+        for y in(-.2,.2):m.rev([(.015,0),(.015,.41)],5,AL,(x,y))
     P['fauteuil']=m.fin()
     m=M();m.rev([(.022,.05),(.022,1.0)],6,AL);m.rev([(.05,.95),(.13,1.25),(.10,1.9),(.055,2.55),(1e-5,2.72)],7,W,(0,0),[np.array(W),np.array(W)*.8]);m.rev([(.105,1.72),(.112,1.78)],7,np.array(W)*.6);m.rev([(.28,0),(.28,.07),(.04,.09)],8,(.30,.30,.30));P['parasol_ferme']=m.fin()
     m=M();c=(.05,.052,.055);m.rev([(.10,0),(.10,.9),(.06,.95),(.045,6.4),(1e-5,6.45)],8,c);m.box((.55,0,6.3),(1.1,.05,.05),c,True);m.rev([(1e-5,5.98),(.20,5.98),(.24,6.02),(.06,6.22),(.02,6.3)],10,c,(1.0,0));m.rev([(1e-5,5.965),(.17,5.97)],8,(1.,.93,.72),(1.0,0));P['mat_place']=m.fin()
-    m=M();m.box((0,0,.27),(1.05,.36,.54),W,True);m.box((0,0,.545),(.97,.28,.02),(.10,.07,.05))
-    for k in range(3 if leger else 5):m.rev([(.13,.52),(.20,.78),(.12,1.0),(1e-5,1.06)],6,(.10+.03*(k%2),.19,.06),(-.4+k*(.4 if leger else .2),0))
+    m=M() # jardinière de terrasse : cuve évasée, rebord, terre et souches
+    for a0,b0,z0,a1,b1,z1,c in((.49,.155,0,.525,.18,.50,1.),(.545,.20,.50,.545,.20,.54,1.08)):
+        A=[[-a0,-b0,z0],[a0,-b0,z0],[a0,b0,z0],[-a0,b0,z0]];B=[[-a1,-b1,z1],[a1,-b1,z1],[a1,b1,z1],[-a1,b1,z1]]
+        for k in range(4):q=(k+1)%4;m.add([A[k],A[q],B[q],B[k]],[[0,1,2],[0,2,3]],np.array(W)*c*(1. if k%2 else .9))
+    m.box((0,0,.525),(1.0,.32,.02),(.075,.05,.035));m.box((0,0,.541),(1.09,.04,.002),(.075,.05,.035))
+    for k in range(5):m.rev([(.05,.53),(.13,.66),(.09,.78),(1e-5,.82)],5,(.045+.012*(k%2),.085,.025),(-.4+k*.2,0))
     P['bac_plantes']=m.fin()
+    m=M();V=(.74,.80,.82) # deux verres, une assiette, un cendrier
+    for x,y in((.13,.12),(-.12,-.14)):m.rev([(.026,0),(.032,.10),(.028,.10),(.024,.012),(1e-5,.012)],7,V,(x,y));m.rev([(.024,.055),(1e-5,.056)],7,(.62,.33,.05) if x>0 else (.40,.03,.04),(x,y))
+    m.rev([(.055,0),(.105,.014),(.10,.018),(.05,.006),(1e-5,.006)],12,(.92,.91,.88),(-.04,.13));m.rev([(.04,0),(.042,.03),(.034,.03),(.032,.01),(1e-5,.01)],8,(.55,.57,.58),(.05,-.05));P['couvert']=m.fin()
+    m=M();m.rev([(.032,0),(.038,.075),(.030,.075)],8,(1.,.70,.34));m.rev([(.030,.06),(1e-5,.061)],8,(1.,.86,.55));P['photophore']=m.fin()
+    m=M();m.rev([(.012,.03),(.030,-.005),(.032,-.03),(.018,-.058),(1e-5,-.064)],6,(1.,.84,.52));m.rev([(.014,.07),(.014,.025)],5,(.03,.03,.03));P['ampoule']=m.fin()
+    m=M();c=(.17,.10,.055) # ardoise de menu sur chevalet
+    for e in(-1,1):
+        x=lambda z,d=0:e*(.24-.21*z/1.12+d)
+        q=[[x(.10),-.29,.10],[x(.10),.29,.10],[x(1.08),.29,1.08],[x(1.08),-.29,1.08]];q=q if e>0 else q[::-1];m.add(q,[[0,1,2],[0,2,3]],(.022,.026,.024))
+        for y in(-.31,.31):m.add([[x(0,.012),y-.022*e,0],[x(0,.012),y+.022*e,0],[x(1.12,.012),y+.022*e,1.12],[x(1.12,.012),y-.022*e,1.12]],[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],c)
+        for z in(.08,1.08):m.add([[x(z-.03,.012),-.31*e,z-.03],[x(z-.03,.012),.31*e,z-.03],[x(z+.03,.012),.31*e,z+.03],[x(z+.03,.012),-.31*e,z+.03]],[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],c)
+        for k in range(0 if leger else 8):z=.93-.095*k;w=(.13,.21,.18,.22,.15,.20,.12,.17)[k];m.add([[x(z,.004),-w*e,z],[x(z,.004),(w-.03*(k%3))*e,z],[x(z+.018,.004),(w-.03*(k%3))*e,z+.018],[x(z+.018,.004),-w*e,z+.018]],[[0,1,2],[0,2,3]],(.62,.62,.58) if k else (.78,.62,.30))
+    P['ardoise']=m.fin()
+    m=M();c=(.52,.34,.15);G_=(.20,.21,.22) # banc double en bois de l'esplanade de la cité administrative
+    for e in(-1,1):
+        for k in range(3):m.box((e*(.10+.135*k),0,.45),(.12,2.3,.055),np.array(c)*(.92+.08*(k%2)),True)
+        for k in range(2):m.box((e*(.055-.012*k),0,.60+.15*k),(.035,2.3,.12),np.array(c)*(1.-.08*k),True)
+    for y in(-.8,.8):m.box((0,y,.395),(.80,.07,.055),G_,True);m.box((.30,y,.19),(.07,.07,.38),G_);m.box((-.30,y,.19),(.07,.07,.38),G_);m.box((0,y,.62),(.04,.05,.40),G_)
+    P['banc_bois']=m.fin()
+    m=M();c=(.115,.122,.128) # mât d'éclairage en équerre
+    m.box((0,0,4.5),(.20,.20,9.),c);m.box((1.45,0,8.93),(2.9,.17,.15),c,True);m.box((-.55,0,6.4),(.95,.10,.10),c,True)
+    for x,z,l in((2.2,8.845,1.1),(-.80,6.34,.42)):m.box((x,0,z),(l,.12,.012),(1.,.93,.72),True)
+    P['mat_equerre']=m.fin()
     return P
 if __name__=='__main__':
     for l in(0,1):print({k:len(v[1]) for k,v in tous(l).items()})

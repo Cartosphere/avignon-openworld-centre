@@ -38,7 +38,7 @@ cand&=~((rapide>0)&(traverse==0));cand=cand.astype('u1')
 R=json.load(open('site/data/repere.json'));cg,sg,k=np.cos(R['g']),np.sin(R['g']),R['k'];OB=[]
 for d in('site/data/','site/data/gare/'):
     I=json.load(open(d+'avignon_inst.json'));B=np.fromfile(d+'avignon_inst.bin','<f4').reshape(-1,8)
-    for n in('table','chaise','banc','borne','corbeille','lampadaire','arceau','jardiniere','conteneur','fontaine','fontainette','coffret','boite','borne_pierre','bac_bois','candelabre','plot_pierre','banc_dalle','mat_parvis','corbeille_gare','table_ronde','table_carree','chaise_fil','fauteuil','banc_blanc','corbeille_fer','parasol_ferme','mat_place','bac_plantes'):
+    for n in('table','chaise','banc','borne','corbeille','lampadaire','arceau','jardiniere','conteneur','fontaine','fontainette','coffret','boite','borne_pierre','bac_bois','candelabre','plot_pierre','banc_dalle','mat_parvis','corbeille_gare','table_ronde','table_carree','chaise_fil','fauteuil','banc_blanc','corbeille_fer','parasol_ferme','mat_place','bac_plantes','banc_bois','mat_equerre','ardoise'):
         if n in I:q=B[I[n][0]:I[n][0]+I[n][1]];r={'table':.75,'jardiniere':.75,'bac_bois':.9,'fontaine':1.6,'conteneur':1.1,'banc':1.,'arceau':.6,'table_ronde':.6,'table_carree':.65,'banc_blanc':1.,'bac_plantes':.65}.get(n,.45);OB+=[(x/k,z/k,r) for x,z in q[:,[0,2]]]
 loc=lambda x,z:(x*cg+z*sg,x*sg-z*cg)
 OB=[(*loc(a,b),r) for a,b,r in OB]

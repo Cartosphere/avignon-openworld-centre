@@ -33,7 +33,7 @@ for r in T['eau']:
     t=tr.triangulate(dict(vertices=r,segments=[(i,(i+1)%len(r)) for i in range(len(r))]),'p');q=t['vertices'];F=t['triangles'];P=q[F];n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);F=np.where((n>0)[:,None],F,F[:,::-1]);s.add('eau',np.c_[q,np.full(len(q),zw)],F,q/20.)
 # --- bâti
 import esplanade as ESP;ESP.prepare(394.);import stmartial as SM,perdiguier as PQ,cite as CI,corpssaints as CS,zones as ZO;from shapely.geometry import LineString as _LS;from shapely.ops import unary_union
-PQ.prepare(unary_union([b['P'].buffer(0) for i,b in enumerate(B) if i not in SM.IDS|PQ.IDS and b['P'].distance(PQ.PAR)<30]));pickle.dump([(n_,b_) for n_,b_,_ in ESP.BEDS]+PQ.beds()+CS.beds()+[('gr',l.buffer(.3)) for l in PQ.clotures()+[_LS(q) for q in CI.lignes()]],open('data/massifs.pkl','wb'))
+CI.prepare(unary_union([b['P'].buffer(0) for i,b in enumerate(B) if i!=CI.ID and b['P'].distance(CI.ESPL)<30]));PQ.prepare(unary_union([b['P'].buffer(0) for i,b in enumerate(B) if i not in SM.IDS|PQ.IDS and b['P'].distance(PQ.PAR)<30]));pickle.dump([(n_,b_) for n_,b_,_ in ESP.BEDS]+PQ.beds()+CS.beds()+CI.beds()+[('gr',l.buffer(.3)) for l in PQ.clotures()+[_LS(q) for q in CI.lignes()]],open('data/massifs.pkl','wb'))
 for i in(411,1028):B[i]['nature']='Eglise'
 SKIP={158,1410,CI.ID}|ESP.ANC|SM.IDS|PQ.IDS;MONU=set();TOURS={i for i,b in enumerate(B) if b['nature']=='Tour, donjon'};GARE=[i for i,b in enumerate(B) if b['P'].area>3000 and -330<b['P'].centroid.y<-300 and abs(b['P'].centroid.x+40)<40]
 def clamp(b,c,r,z):
@@ -277,7 +277,7 @@ for _i in range(len(A)):
         if np.hypot(*(_q-A[_i,:2]))<3.8:A[_i,:2]=_q
 sys.path.append('../src');import arbres_rue;print('arbres ramenés au bord',len(arbres_rue.ecarte(A,'../site/data/gare/profil.png',394,[b['P'].buffer(0) for b in pickle.load(open('data/bat.pkl','rb'))])))
 
-A=PQ.arbres(ESP.arbres(A,AT!='vis'))
+A=CI.arbres(PQ.arbres(ESP.arbres(A,AT!='vis')))
 import itertools
 def ico(sub=1):
     t=(1+5**.5)/2;v=np.array([[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]],float);f=np.array([[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]])
@@ -300,7 +300,7 @@ INST={k:[(*q[:4],q[4],q[4],q[4],16777215.,q[5]) for q in v] for k,v in RU['inst'
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 HA.degage(INST);ESP.mobilier(INST,F3 is None);ESP.place(s,F3 is not None,GM.texte)
-ZO.objets(INST);PQ.place(s,F3 is not None,GM.texte,INST);SM.place(s,GM.texte,lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]));CI.place(s,F3 is not None,GM.texte,B);CS.place(s,F3 is not None,GM.texte,B,INST)
+ZO.objets(INST);PQ.place(s,F3 is not None,GM.texte,INST);SM.place(s,GM.texte,lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]));CI.place(s,F3 is not None,GM.texte,B);CI.esplanade(s,INST);CS.place(s,F3 is not None,GM.texte,B,INST)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()));assert all(q[3] is not None for q in s.m['proc0']),'proc0 sans couleur'
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))
