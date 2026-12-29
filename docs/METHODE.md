@@ -119,12 +119,20 @@ La ville au-delà des deux secteurs vient de la BD TOPO et de la BD ORTHO : volu
 
 ## Enseignes
 
-692 commerces portent leur vrai nom (341 au centre, 351 à la gare), avec 542 plaques de rue et 5 croix de pharmacie. Noms, activités et positions viennent d'OpenStreetMap (ODbL), extrait du 28 décembre 2026. Quand OpenStreetMap ne donne pas de nom, l'enseigne indique le métier. `code/src/enseignes.py` choisit la façade, `code/src/lettres.py` dessine les lettres.
+La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une boutique peut en avoir plusieurs), avec 539 plaques de rue et 5 croix de pharmacie. Noms, activités et positions viennent d'OpenStreetMap (ODbL), extrait du 28 décembre 2026. Quand OpenStreetMap ne donne pas de nom, l'enseigne indique le métier. `code/src/enseignes.py` choisit la façade, `code/src/lettres.py` dessine les lettres.
 
 - Aucun logo : les noms sont écrits dans des caractères neutres.
 - Extrapolé : couleurs, caractères, largeur des devantures, enseignes en drapeau (environ un commerce sur quatre), emplacement exact des plaques.
 - Contrôle : sur 17 enseignes lisibles sur les photos Panoramax d'octobre 2024, 14 portent le même nom. Écarts : Club Med, Bijou Brigitte et Family 3.0, à vérifier sur place.
 - Non placés dans le secteur modelé, faute de façade sûre : 17 commerces au centre et 13 à la gare.
+
+### Rue de la République
+
+`code/gare/src/devantures.py` (même fichier dans `code/src/`) décrit 35 façades, baie par baie : vitrines, portes, rideaux, arcs, stores, bandeaux, lettres, balcons et type d'intérieur.
+
+- Dimensions lues sur les photos Panoramax redressées d'octobre 2024. Commerces et couleurs mis à jour avec OpenStreetMap (27 décembre 2026) et les photos Fotoshi de @jlzimmermann (CC BY 4.0), consultées une par une et non reproduites.
+- Estimé : une partie des baies de Rituals et de L'Occitane, cachées par les arbres. Affiches abstraites, intérieurs inventés selon l'activité (`visite/lumiere.js`).
+- Les murs présents dans les deux secteurs ne sont plus dessinés deux fois quand l'autre secteur les détaille (`data/doublons.json`).
 
 ## Contrôle des murs
 

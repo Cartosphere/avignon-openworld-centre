@@ -170,6 +170,7 @@ for iw,w in enumerate(W):
     if w['vis'] and photo and len(D_)<=1 or (w['vis'] and photo and w['ph']):D_=[(0,L,w['base']-.4 if w['base']>w['z0']+1.2 else -np.inf)]
     for k_,(t0,t1,zl) in enumerate(D_):
         q=dict(w,a=a+u*t0,c=a+u*t1,L=t1-t0);t_,z_=(tp,zp) if len(D_)==1 else DE.coupe(tp,zp,t0,t1);TR.append((iw if len(D_)==1 or (photo and k_==0 and False) else 100000*(k_+1)+iw,q,t_,z_,sol_,zl))
+DBL=set(json.load(open('data/doublons.json'))) if os.path.exists('data/doublons.json') else set()
 for iw,w,tp,zp,sol_,zl in TR:
     s.clair=w['b']==SP_;i=w['b'];a,c,N,L=w['a'],w['c'],w['N'],w['L'];u=(c-a)/L;sw=np.array([u[1],-u[0]])@N>0 # a->c a l'extérieur à droite
     if L<1e-3:continue
@@ -181,6 +182,7 @@ for iw,w,tp,zp,sol_,zl in TR:
     zp=np.maximum(zp,zb+.02)
     za=zc=max(za,zb+.05)
     q=np.array([[*a,zb],[*c,zb],[*c,zc],[*a,za]]);uv=None
+    if F3 and iw%100000 in DBL:continue # mur dessiné par l'autre secteur
     if F3 and not mono(i) and (iw in F3.R or sur_rue(w)) and L>=.9 and zp.max()-zb>=.7 and len(tp)>1:F3.facade(s,iw,w,zb,tp,zp,a,c,N,sw);w['mat']='relevé' if iw in F3.R else 'extrapolé';stat['volume']=stat.get('volume',0)+1;continue
     if AT!='vis' and str(iw) in fac:
         e=fac[str(iw)];zt=e['z1'];h=e['z1']-e['z0'];g=lambda x,z:[e['u0']+(e['u1']-e['u0'])*x,e['v0']+(e['v1']-e['v0'])*np.clip((zt-z)/h,0,1)];uv=np.array([g(0,zb),g(1,zb),g(1,zc),g(0,za)]);mat='fac%d'%e['p'];C=np.ones((4,3));stat['fac']+=1
@@ -320,6 +322,7 @@ if CENTRE: # rien d'accroché ni de posé devant la façade de l'Hôtel des Monn
 if CENTRE:massifs.retire(INST,FM);passage.retire(INST);roche.lanternes(INST,_z)
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
+if F3:F3.DV.degage(INST,W)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()))
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))

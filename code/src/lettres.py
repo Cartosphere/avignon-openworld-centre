@@ -7,6 +7,7 @@ F='C:/Windows/Fonts/';POL=dict(serif=['GARABD.TTF','georgiab.ttf','BASKVILL.TTF'
 import os
 POL={k:[f for f in v if os.path.exists(F+f)] for k,v in POL.items()}
 FAM=dict(restaurant='serif lin bloc',cafe='serif bloc',bar='bloc lin',pub='bloc',fast_food='lin bloc',ice_cream='lin serif',hotel='serif',guest_house='serif',theatre='serif lin',cinema='bloc',jewelry='serif',art='serif lin',gallery='serif lin',antiques='serif',books='serif',wine='serif',alcohol='serif',deli='serif',bakery='serif bloc',pastry='serif',chocolate='serif',perfumery='serif lin')
+PO=dict(b=['bahnschrift.ttf','ARIALNB.TTF'],G=['GILB____.TTF','trebucbd.ttf'],s=['GARABD.TTF','georgiab.ttf'],r=['ROCK.TTF','georgiab.ttf'],R=['ariblk.ttf','arialbd.ttf'])
 H=48;MG=7;SUR=4;LAR=2048 # hauteur de cellule, marge, suréchantillonnage, largeur d'atlas
 MIN={'de','du','des','la','le','les','et','à','au','aux',"l'","d'"}
 def cellule(L,f):
@@ -55,6 +56,14 @@ def main(out,voisin=None):
             for sg in(1,-1):
                 m=r*sg;X=np.array([[0,-.62],[.2,0],[0,.62],[-.2,0]]);rr=np.array([-m[1],m[0],0]);Q.append((q+m*.05+X[:,:1]*rr+X[:,1:]*[0,0,1.],m,c,(.15,.15*T[c].shape[0]/T[c].shape[1]),X,R,(.95,.95,.93),1,.8,0))
             boite(q-n*.36,an,.05,.05,.3,FER);continue
+        if 'fg' in s: # devantures relevées : police, teinte et corps imposés
+            f=next(f for f in PO[s['pol']] if os.path.exists(F+f));bg=np.array(s['col']);lu=s['lu']
+            if g=='drapeau':
+                L=coupe(s['nom']) if len(s['nom'])>9 else [s['nom']];c=cel(L,f);boite(p,an+np.pi/2,s['l'],s['h'],.07,bg)
+                for sg in(1,-1):quad(p+r*sg*.038,an+np.pi/2*sg,s['l']-.02,s['h']-.02,c,bg,s['fg'],1,lu,s['h']*(1.25 if len(L)<2 else .98))
+                boite(p-n*.04+[0,0,s['h']/2+.03],an+np.pi/2,s['l']+.08,.03,.03,FER)
+            else:quad(p,an,s['l'],s['ht']*1.6,cel([s['nom']],f),(.5,.5,.5),s['fg'],0,lu,s['ht']*2.)
+            continue
         fam=rg.choice(FAM.get(g,'lin serif bloc').split());f=rg.choice(POL[fam]);t=s['nom'];t=t.upper() if (fam!='serif' and rg.random()<.6 and len(t)<20 and '&' not in t) else t;c=cel([t],f);bg=np.array(s['col']);y=float(bg@[.3,.59,.11])
         if s['fond']:fg=[(.95,.93,.87),(.93,.80,.52),(.97,.97,.96)][rg.integers(3)] if y<.5 else [(.13,.12,.11),(.30,.10,.09),(.09,.16,.24)][rg.integers(3)]
         else:fg=[(.12,.11,.10),(.20,.15,.11),(.10,.14,.17)][rg.integers(3)]

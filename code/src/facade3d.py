@@ -4,6 +4,7 @@ import numpy as np,pickle,os,json,triangle as tr
 from shapely.geometry import LineString,Point
 from shapely import STRtree
 from scipy.spatial import cKDTree
+import devantures as DV
 hx=lambda s:np.array([int(s[i:i+2],16)/255 for i in(0,2,4)])
 MURS=dict(H='E6D9BF DFD3BD D9CFBE E9DFC9 CFC3AE E3D2B0 D8CCBA'.split(),C='D8C8A6 CDBFA2 E0D0AC C6B797 D9CDB4 D2BE97'.split(),A='DCCFB2 D3C6AA E3D8BF CFC0A0'.split(),
  P='E8C98C E3B778 EBD3A6 E9BFA0 D99E78 F0E0C0 E6D6BC D8A46A EFDDB2 DDC3A8 E2A98C F1E8D6 C98F5E D9D0BE'.split(),M='ECE8DE E4DDCF F2EFE8 D8D3C8 E6D8C2 CFCBC2'.split())
@@ -16,6 +17,7 @@ HAUSS={'Rue de la République','Cours Jean Jaurès','Cours Jean-Jaurès',"Place 
 CLASS={'Rue Joseph Vernet','Rue Joseph-Vernet','Rue Petite Fusterie','Rue Saint-Agricol','Rue Dorée','Place du Palais','Rue Violette','Rue Félicien David','Rue de Taulignan'}
 pack=lambda c:float((int(np.clip(c[0],0,1)*255+.5)<<16)|(int(np.clip(c[1],0,1)*255+.5)<<8)|int(np.clip(c[2],0,1)*255+.5))
 class F3:
+    DV=DV
     def __init__(s,W,B,B_mono,TV,kt,rues,seed=5):
         s.R=pickle.load(open('data/fac/releve.pkl','rb')) if os.path.exists('data/fac/releve.pkl') else {};s.W=W;s.TV=TV;s.kt=kt;s.inst={};s.log={};s.cx=None;s.n=dict(lues=0,regle=0,fen=0,fen_vu=0,fam={});s.B=B;s.PV=np.zeros((1,3));s.PP=np.zeros((1,3));s.st={}
         J=json.load(open('data/batiment.json'));J=J if isinstance(J,list) else J['features'];s.date={}
@@ -26,6 +28,7 @@ class F3:
         for i,r in s.R.items():
             b=W[i]['b']
             if b not in s.lu or r['L']>s.R[s.lu[b]]['L']:s.lu[b]=i
+        s.bati=DV.bati(W)
     def rue(s,q):
         if s.tv is None:return ''
         j=s.tv.nearest(Point(q));return s.V[j][1] if s.V[j][0].distance(Point(q))<14 else ''
@@ -41,11 +44,14 @@ class F3:
         elif r and r['joint']>12 and H>9:f='C'
         elif H>13.5 and g.random()<.55:f='C' if g.random()<.6 else 'H'
         else:f='P'
+        Z=s.bati.get(b)
+        if Z:f=Z['f']
         c=hx(g.choice(MURS[f]));
         if r is not None: # teinte vue : gardée à parité, sauf éclairage nocturne jaune
             m=np.array(r['mur'])
             if m[0]-m[2]<.36:k=.62 if f in 'PC' else .45;y=m.mean();m=np.clip(y+(m-y)*1.35,0,1);c=c*(1-k)+m*k
         c=np.clip(c*g.uniform(.94,1.05),.3,.97);t=dict(f=f,mur=c,ref=r,g=g,taille=f in 'HA' or (f=='C' and g.random()<.75) or bool(r and r['joint']>14))
+        if Z:c=t['mur']=Z['mur'];t['taille']=Z['taille']
         pal=[hx(x) for x in VOL[f]];v=None
         if r is not None:
             v=[e['volet'] for e in r['etages'] if 'volet' in e];v=np.median(np.array(v),0) if v else None
@@ -53,7 +59,7 @@ class F3:
         t['bois']=hx(g.choice(BOIS[f]));t['porte']=hx(g.choice(PORT[f]));t['fer']=hx(g.choice(SER[f]));t['ens']=hx(g.choice(ENS));cl=np.clip(c*1.09+.035,0,.98);t['pierre']=cl if f in 'HCA' else (np.array([.97,.95,.90]) if g.random()<.35 else np.clip(c*.35+np.array([.84,.79,.69])*.65,0,1))
         t['fen']=dict(H='fen_h',C='fen_c',A='fen_c',P='fen_c' if g.random()<.45 else 'fen_p',M='fen_m')[f]
         t['cad']=dict(H=g.choice(['cad_h','cad_f','cad_s']),C=g.choice(['cad_arc','cad_f','cad_s','cad_arc','cad_l']),A='cad_l',P=g.choice(['cad_0','cad_0','cad_b','cad_l']),M='cad_0')[f]
-        t['vt']='volet_p' if f in 'HC' or g.random()<.6 else 'volet_b';t['gt']=dict(H='garde_h',C='garde_h' if g.random()<.5 else 'garde_f',A='garde_f',P='garde_f',M='garde_m')[f];s.st[b]=t;s.n['fam'][f]=s.n['fam'].get(f,0)+1;return t
+        t['vt']='volet_p' if f in 'HC' or g.random()<.6 else 'volet_b';t['gt']=dict(H='garde_h',C='garde_h' if g.random()<.5 else 'garde_f',A='garde_f',P='garde_f',M='garde_m')[f];t['cad']=Z.get('cad',t['cad']) if Z else t['cad'];s.st[b]=t;s.n['fam'][f]=s.n['fam'].get(f,0)+1;return t
     def pose(s,t,p,z,a,sc,o,col=None):
         k=16777215. if col is None else pack(col)
         if s.cx:s.cx[2].append((t,float((np.asarray(p)-s.cx[0])@s.cx[1]),float(z),float(sc[1]),float(sc[2]),None if col is None else np.asarray(col).tolist()))
@@ -104,14 +110,17 @@ class F3:
         L=w['L'];u=(c-a)/L;b=w['b'];r=s.R.get(iw);lu=r is not None and bool(r['etages'] or r['rdc']);zref=r['z0'] if lu else w['z0'];H=float(np.median(zp))-zref;T=s.style(b,w,H);f=T['f'];g=np.random.default_rng(iw+5)
         if not lu:r=s.regle(w,H,T);s.n['regle']+=1
         else:s.n['lues']+=1
-        CO=s.COM.get(iw,[]);r=s.commerces(r,[e for e in CO if e['vit']],L,lu) if any(e['vit'] for e in CO) else r
-        col,cl=T['mur'],T['pierre'];an=float(np.arctan2(N[1],N[0]));top=lambda x:float(np.interp(x,tp,zp));Q=lambda x,e=0.:a+u*x+N*e;pied=lambda x:float(np.median(s.TV[s.kt.query(Q(x,.8),k=3)[1],2]));O=[];s.cx=(np.asarray(a),u,[]);mat='taille' if T['taille'] else 'enduit';im=lambda x0,x1,z0,z1:all(x1<o[0]-.12 or x0>o[1]+.12 or z1<o[2]-.12 or z0>o[3]+.12 for o in O)
-        def ouvre(x0,x1,z0,z1):
-            if x0<.12 or x1>L-.12 or z1>min(top(x0),top(x1))-.18 or z0<zb+.02 or not im(x0,x1,z0,z1):return False
+        dv=DV.FAC.get((DV.SEC,iw)) if lu else None
+        if dv:r=DV.etages(dv,r)
+        CO=[] if dv else s.COM.get(iw,[]);r=s.commerces(r,[e for e in CO if e['vit']],L,lu) if any(e['vit'] for e in CO) else r
+        col,cl=T['mur'],T['pierre'];an=float(np.arctan2(N[1],N[0]));top=lambda x:float(np.interp(x,tp,zp));Q=lambda x,e=0.:a+u*x+N*e;pied=lambda x:float(np.median(s.TV[s.kt.query(Q(x,.8),k=3)[1],2]));O=[];s.cx=(np.asarray(a),u,[]);mat='taille' if T['taille'] else 'enduit';im=lambda x0,x1,z0,z1,m=.12:all(x1<o[0]-m or x0>o[1]+m or z1<o[2]-.12 or z0>o[3]+.12 for o in O)
+        def ouvre(x0,x1,z0,z1,m=.12):
+            if x0<.12 or x1>L-.12 or z1>min(top(x0),top(x1))-.18 or z0<zb+.02 or not im(x0,x1,z0,z1,m):return False
             O.append((x0,x1,z0,z1));return True
         def fen(x,z,l,h,v,cad,t=None):
             s.pose(t or T['fen'],Q(x,-.17),z,an,(1,l,h),v,T['bois']);s.pose('vitre',Q(x,-.19),z,an,(1,l,h),v,T['bois'])
             if cad:s.pose(cad,Q(x),z,an,(1,l,h),v,cl)
+        if dv:DV.rdc(s,S,dv,L,u,an,Q,pied,ouvre,O,zref,cl,col,mat,f)
         E_=r['etages'];ne=len(E_)
         for i,e in enumerate(E_):
             z0,z1=e['z0']+zref,e['z1']+zref;h=z1-z0
@@ -159,7 +168,7 @@ class F3:
                     y0,y1=x0+k*p+.14,x0+(k+1)*p-.14
                     if f=='A':m=(y0+y1)/2;q_=min(y1-y0,2.7)/2;y0,y1=m-q_,m+q_
                     if ouvre(y0,y1,zs+.02,zs+hv):
-                        ok+=1;s.pose('vitrine',Q((y0+y1)/2,-.14),zs,an,(1,y1-y0,hv),v,en*.55 if f!='M' else T['fer']);s.pose('vitre_b',Q((y0+y1)/2,-.18),zs,an,(1,y1-y0,hv),v)
+                        ok+=1;s.pose('vitrine',Q((y0+y1)/2,-.14),zs,an,(1,y1-y0,hv),v,en*.55 if f!='M' else T['fer']);s.pose('vitre_b',Q((y0+y1)/2,-.18),zs,an,(1,y1-y0,hv),v,DV.genre(nm))
                         if f=='A':s.pose('cad_gr',Q((y0+y1)/2),zs,an,(1,y1-y0,hv),v,cl)
                 if ok and hm-hv>.4 and f!='A':
                     e=min(.6,hm-hv-.08);X0,X1=x0,x1
@@ -224,7 +233,10 @@ class F3:
         if f in 'HC' and L>5 and zmin-zref>8: # chaînes d'angle
             nz=int((zmin-.7-zref-.2)/.42)
             for k in range(nz):
-                for x_ in(0,1):l_=.62 if k%2 else .42;s.bloc(Q(l_/2+.02 if x_==0 else L-l_/2-.02,.02),an,l_/2,.045,zref+.1+k*.42,zref+.1+k*.42+.385,cl*(.97 if k%2 else 1.))
+                for x_ in(0,1):
+                    l_=.62 if k%2 else .42;xa=0. if x_==0 else L-l_-.02;za=zref+.1+k*.42
+                    if dv and any(xa<o[1]+.05 and xa+l_+.02>o[0]-.05 and za<o[3] and za+.4>o[2] for o in O):continue
+                    s.bloc(Q(l_/2+.02 if x_==0 else L-l_/2-.02,.02),an,l_/2,.045,zref+.1+k*.42,zref+.1+k*.42+.385,cl*(.97 if k%2 else 1.))
             bd+= [(.02,.55,zref+.1,zmin-.7,cl.tolist()),(L-.55,L-.02,zref+.1,zmin-.7,cl.tolist())]
         # soubassement
         if f in 'HP' and L>2 and (f=='H' or b%3==0):
@@ -276,7 +288,7 @@ def protos(*_):
     m=M()
     for q in((-.5,-.46,0,1),(.46,.5,0,1),(-.46,.46,.95,1),(-.46,.46,0,.05),(-.02,.02,.05,.95)):f(m,*q,0,.05)
     f(m,-.5,.5,.93,1.,.03,.07);P['fen_m']=m.fin()
-    for n,c in(('vitre',(.10,.12,.14)),('vitre_b',(.16,.14,.11))):m=M();m.add([[0,-.5,0],[0,.5,0],[0,.5,1],[0,-.5,1]],[[0,1,2],[0,2,3]],c);P[n]=m.fin()
+    for n,c in(('vitre',(.10,.12,.14)),('vitre_b',(1.,1.,1.))):m=M();m.add([[0,-.5,0],[0,.5,0],[0,.5,1],[0,-.5,1]],[[0,1,2],[0,2,3]],c);P[n]=m.fin()
     # encadrements
     m=M();f(m,-.56,.56,-.05,0,-.02,.10);P['cad_0']=m.fin()
     m=M();f(m,-.58,.58,-.05,0,-.02,.12);f(m,-.59,-.5,0,1,-.01,.022);f(m,.5,.59,0,1,-.01,.022);f(m,-.59,.59,1,1.055,-.01,.022);P['cad_b']=m.fin()
@@ -366,4 +378,4 @@ def protos(*_):
     m=M()
     for q in((-.5,-.465,0,1),(.465,.5,0,1),(-.465,.465,.955,1),(-.465,.465,0,.16),(-.465,.465,.76,.79),(-.17,-.145,.16,.955),(.145,.17,.16,.955)):f(m,*q,0,.06)
     for y in(-.31,0,.31):f(m,y-.12,y+.12,.035,.13,.06,.015,(.85,.85,.85))
-    P['vitrine']=m.fin();return P
+    P['vitrine']=m.fin();P.update(DV.protos(M));return P
