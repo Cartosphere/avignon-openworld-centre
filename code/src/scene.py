@@ -282,12 +282,14 @@ if CENTRE:
 A=np.load('data/arbres.npy').copy();kc=[]
 if CENTRE:import verger as VG,passage;VG.place(s,AT=='vis');A=passage.arbres(VG.arbres(A,AT=='vis'));FM=massifs.mairie(s,None,F3 is None,_z);massifs.saint_pierre(s,F3 is None,_z);passage.place(s,_z,F3 is None)
 # le LiDAR donne le centre du houppier : un tronc tombé sur la chaussée revient au bord du trottoir
-_ch=pickle.load(open('data/rue.pkl','rb'))['ch'].buffer(.75)
+_ch=pickle.load(open('data/rue.pkl','rb'))['ch'].union(pickle.load(open('data/voies_pavees.pkl','rb'))).buffer(.75)
 for _i in range(len(A)):
     _p=points(A[_i,0],A[_i,1])
     if A[_i,3]>=1.8 and _ch.contains(_p):
         _b=_ch.boundary;_q=np.array(_b.interpolate(_b.project(_p)).coords[0][:2])
         if np.hypot(*(_q-A[_i,:2]))<3.8:A[_i,:2]=_q
+if CENTRE:
+    import arbres_rue;print('arbres ramenés au bord',len(arbres_rue.ecarte(A,'site/data/profil.png',352,[b['P'].buffer(0) for b in pickle.load(open('data/bat.pkl','rb'))])))
 
 import itertools
 def ico(sub=1):

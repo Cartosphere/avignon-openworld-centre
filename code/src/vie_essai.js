@@ -1,0 +1,6 @@
+// Essai, dans la visite, de chaque case, point de route et place : la capsule du visiteur y tient-elle, et à quelle hauteur ? (à exécuter dans la page ; reçoit data/_vie1.json, renvoie trois tableaux de flottants)
+(async()=>{const j=await fetch('data/_vie1.json',{cache:'reload'}).then(r=>r.json()),a=__a,env=(n,A)=>fetch('http://127.0.0.1:8797/cap/'+n,{method:'POST',mode:'no-cors',body:new Blob([A.buffer])});
+const N=j.P.length/3,V=new Float32Array(N).fill(-99);for(let i=0;i<N;i++){const p=a.M(j.P[i*3],j.P[i*3+1],j.P[i*3+2]),y=a.libre(p.x,p.y+1,p.z,.12);if(y!==null)V[i]=y;if(i%20000===0)await new Promise(r=>setTimeout(r,0))}await env('vie_pied',V);
+const R=[];let bl=0,kb=0;for(const r of j.R)for(const q of r.p){const p=a.M(q[0],q[1],q[2]),y=a.libre(p.x,p.y+.6,p.z,.4);if(y===null)bl++;R.push(p.x,y??-99,p.z)}await env('vie_route',new Float32Array(R));
+const K=[];for(const k of j.K){const o=[a.M(k[0],k[1],k[3])];for(const s of[-1.75,1.75])o.push(a.M(k[0]+Math.cos(k[2])*s,k[1]+Math.sin(k[2])*s,k[3]));const y=o.map((p,i)=>a.libre(p.x,p.y+.8,p.z,i?.5:.55));if(y.includes(null)){kb++;K.push(0,-99,0,0,0,0,0,0,0)}else o.forEach((p,i)=>K.push(p.x,y[i],p.z))}await env('vie_parc',new Float32Array(K));
+return{cases:N,libres:V.filter(v=>v>-99).length,route:R.length/3,genes:bl,places:j.K.length,occupees:kb}})()

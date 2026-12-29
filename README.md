@@ -18,7 +18,7 @@
 
 ## Fidélité
 
-Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinées en 3D d'après des photos Panoramax ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. Ornements, mobilier et plantes sont en partie interprétés, et les passages du tram ne suivent pas l'horaire réel. Cette maquette n'est pas un document de mesure.
+Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinées en 3D d'après des photos Panoramax ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. Dans 137 rues, le revêtement est lu sur des photos Panoramax ; ailleurs il vient d'OpenStreetMap. Ornements, mobilier et plantes sont en partie interprétés. Passants, voitures et passages du tram sont inventés. Cette maquette n'est pas un document de mesure.
 
 La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n'est pas encore proposée à OpenWorld France.
 
@@ -35,7 +35,7 @@ La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n
 |---|---|
 | Code et visite | [PolyForm Noncommercial 1.0.0](LICENSE) : usage non commercial. Pour un usage commercial, contactez Cartosphere. |
 | Relevés 3D de Cartosphere, dont le jardin du Rocher des Doms (`visite/data/parc*.bin`) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) |
-| Modèles 3D (`*.glb`) et données tirées d'OpenStreetMap (enseignes, plaques de rue, mobilier, arbres, voies du tram, tracé de la balade) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Modèles 3D (`*.glb`) et données tirées d'OpenStreetMap (enseignes, plaques de rue, mobilier, arbres, voies du tram, tracé de la balade, revêtements, stationnement et itinéraires) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Three.js et three-mesh-bvh (`visite/js/`) | MIT, voir `visite/js/LICENCES.txt` |
 
 Contient des données d'OpenStreetMap, © les contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), disponibles sous licence ODbL.

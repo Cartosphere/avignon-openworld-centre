@@ -36,6 +36,23 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 - Extrapolés aussi : milieu de l'Opéra côté rue Corneille, flancs de l'hôtel de ville, face sud des Halles, garde-corps du belvédère du Rocher, plantes des parterres de la mairie.
 - Photos de référence : Panoramax, Licence Ouverte 2.0 et CC BY-SA 4.0. Aucune façade photo n'est collée ; seuls de petits échantillons de matière viennent des photos en Licence Ouverte.
 
+### Revêtements des rues
+
+`code/src/revet.py` donne à chaque rue un profil parmi 14 : enrobé et trottoirs clairs, ruelle bordée de pierre, caniveau central, pavés entre trottoirs de dalles, dalles blondes à bandes sombres, etc. Les sources sont prises dans cet ordre :
+
+1. Photos Panoramax : 301 vues lues rue par rue, soit 137 rues et environ 53 % du linéaire. Une rue qui change de revêtement a plusieurs profils.
+2. Étiquettes OpenStreetMap (`surface`, `highway`), puis type de voie, pour le reste.
+3. Orthophoto IGN : contrôle de la clarté et de la teinte par profil dans le secteur du centre. Elle ne tranche pas entre deux revêtements, car les rues étroites y sont à l'ombre.
+
+Le résultat est une image par secteur (`visite/data/profil.png` : profil, distance à l'axe, distance au bord), dessinée à l'affichage par `visite/revet.js`. 31 vues ont été comparées à leur photo. Les largeurs, les joints, les reprises d'enrobé et les regards sont interprétés. Les cartes OpenWorld France gardent l'ancien sol.
+
+### Voitures et passants
+
+- Passants : 835 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
+- Voitures : 49 itinéraires selon les sens de circulation d'OpenStreetMap, 547 places tirées des parkings et du stationnement cartographiés. Elles freinent devant le visiteur, les passants, le tram et les autres voitures.
+- Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel. Les feux tricolores ne sont pas simulés.
+- Deux cases du panneau « Lumière » les masquent. Les cartes OpenWorld France n'en ont pas.
+
 ### Parvis de la gare et tramway
 
 - Plan du parvis (`code/gare/src/esplanade.py`) : orthophoto actuelle de l'IGN. Voies, quais et arbres : OpenStreetMap. Altitudes : LiDAR HD. Formes du mobilier, des abris et des pavillons : photos Panoramax de 2024 à 2026.
@@ -47,7 +64,7 @@ Les matières viennent d'échantillons de photos Panoramax (voir « Lumière et 
 
 ## Lumière et matières
 
-- Matières : `code/src/preleve.py` redresse des échantillons de pierre, d'enduit, de dalle et d'enrobé pris sur 18 photos Panoramax (octobre 2024, SOGEFI, Licence Ouverte 2.0). `code/src/matieres.py` en tire des textures répétables de 2 048 pixels, posées pierre par pierre. Joints, pavés et calades sont recomposés ; béton et stabilisé sont dessinés.
+- Matières : `code/src/preleve.py` redresse des échantillons de pierre, d'enduit et de dalle pris sur 18 photos Panoramax (octobre 2024, SOGEFI, Licence Ouverte 2.0). `code/src/matieres.py` en tire des textures répétables de 2 048 pixels, posées pierre par pierre. Joints, pavés et calades sont recomposés ; enrobé (`enrobe.py`), béton et stabilisé sont dessinés.
 - Lumière indirecte : `code/src/lumiere.py` calcule la part de ciel visible et le rebond du soleil sur une grille de 4 m, à six heures de la journée ; `lumiere_pack.py` les assemble pour la visite (fichiers `lum_*.bin`). À relancer si les bâtiments changent.
 - Vitres : elles reflètent la rue autour du visiteur. Les pièces et rayonnages derrière sont inventés.
 - Gouttières, descentes d'eau, salissures et coulures sont extrapolées.

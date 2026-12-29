@@ -39,7 +39,7 @@ for t,g in ways:
 AN=np.where(TY>0,AN,AA)
 # places entièrement pavées sur les photos : aucune terre nue entre deux cheminements
 for _p,_t,_g in(([(-10.8,44.8),(24.9,50.3),(17.7,97.3),(15.4,109.2),(-18.8,101.),(-17.5,90.)],1,(2,3)),([(-10.8,44.8),(-8.,9.),(3.2,13.),(1.7,-14.2),(-.6,-54.3),(-2.5,-117.),(29.5,-117.),(30.9,-66.),(32.6,-15.8),(29.15,-7.7),(25.5,26.),(24.9,50.3)],1,(2,3,4)),([(28.1,.4),(31.6,.2),(30.6,11.6),(26.75,11.2)],2,()),([(37.6,18.4),(36.4,6.6),(39.8,-3.1),(57.5,-1.),(57.5,18.6)],2,()),([(176.6,12.),(191.,8.),(191.,32.),(178.,31.),(176.6,24.)],1,(1,2,3)),([(181.,18.),(170.,21.),(160.5,28.),(157.5,36.),(162.5,37.),(166.,31.5),(173.,31.),(176.2,29.),(176.4,24.),(182.,22.5)],3,())):
-    _q=np.zeros_like(TY);cv2.fillPoly(_q,[np.round(px(np.array(_p))).astype('i4')],1);TY[(_q>0)&~np.isin(TY,_g)]=_t+1
+    _q=np.zeros_like(TY);cv2.fillPoly(_q,[np.round(px(np.array(_p))).astype('i4')],1);TY[(_q>0)&~np.isin(TY,_g)]=_t+1;_fo=np.maximum(globals().get('_fo',np.zeros_like(TY)),_q);np.save('data/force.npy',_fo)
 # limites de revêtement adoucies : la classe majoritaire à 1,2 m, sans l'escalier des pixels
 _cl=[v for v in np.unique(TY) if v];_m=[cv2.GaussianBlur((TY==v).astype('f4'),(0,0),1.1*PM) for v in _cl];TY=np.where(TY>0,np.array(_cl,'u1')[np.argmax(np.stack(_m),0)],0).astype('u1');del _m
 print('revêtements (m²)',{k:int((TY==v+1).sum()/PM**2) for k,v in dict(enrobé=0,pavés=1,dalles=2,calade=3,stabilisé=4,béton=5).items()})
@@ -118,7 +118,7 @@ print('grand axe : bornes',nbp)
 # ---- caniveau central des rues pavées étroites (extrapolé)
 cn=0
 for t,g in ways:
-    if t['highway'] in('pedestrian','living_street') and surf(t) in(1,2,3) and g.length>12:
+    if t['highway'] in('pedestrian','living_street') and surf(t) in(1,2,3) and g.length>1e9:
         if any(k in t.get('name','') for k in('Peyrolerie','Amirande','Vice')):continue # caniveaux latéraux sur les photos
         q=line_interpolate_point(g,np.arange(0,g.length,2.));q=np.array([p.coords[0][:2] for p in q]);lar=np.array([bat.distance(Point(p)) for p in q])
         if len(q)<3 or not .9<np.median(lar)<3.6:continue
@@ -226,5 +226,5 @@ for t,g in ways:
 # devantures voiturables : potelets le long des trottoirs étroits (extrapolé) — uniquement où OSM signale déjà des bornes à moins de 40 m
 bo=np.array([i[:2] for i in INST.get('borne',[])]);
 print({k:(len(v),sum(i[5] for i in v)) for k,v in INST.items()},'(total, cartographiés)')
-TYi=np.where(TY>0,TY,0);cv2.imwrite('site/data/pave.png',np.dstack([np.zeros_like(TY),np.round(AN/np.pi*255).astype('u1'),TYi*30]))
+TYi=np.where(TY>0,TY,0);cv2.imwrite('data/pave_base.png',np.dstack([np.zeros_like(TY),np.round(AN/np.pi*255).astype('u1'),TYi*30]))
 pickle.dump(dict(mailles=MA,inst=INST,tro=tro,ch=CH),open('data/rue.pkl','wb'));print('triangles sol',sum(len(m[2]) for m in MA))
