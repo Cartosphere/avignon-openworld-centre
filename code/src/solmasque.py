@@ -60,4 +60,6 @@ for n,x,y,a,b,c,dm in L:
 zs=lambda x,y:float(mnt[int(y+420),int(x+430)])
 O.insert(1,['Parvis de la cathédrale',44.5,9,72,11,62]);O.insert(4,['Sur le pont',-92.5,204.8,-172,315,25.5])
 for n,a,b in(['Rue de la Banasterie',(258.4,77.7),(268.6,121.5)],['Rue de la Balance',(-65.5,-30.9),(-68.6,-75.8)],['Rue Saint-Étienne',(-219,-98.3),(-257,-74.2)],['Rue Racine',(-118.9,-152.3),(-117,-107.3)],['Rue Joseph-Vernet',(-199.1,-170.3),(-208.6,-214.3)]):O.append([n,*a,*b,zs(*b)+4])
+for o in O:
+    if o[0].startswith('Pont Saint-Bénézet, depuis'):o[1:3]=[-44,229]  # au sec : le point calculé tombait dans le Rhône
 json.dump(O,open('site/data/lieux.json','w',encoding='utf8'),ensure_ascii=False)

@@ -53,6 +53,15 @@ Les matières viennent d'échantillons de photos Panoramax (voir « Lumière et 
 - Gouttières, descentes d'eau, salissures et coulures sont extrapolées.
 - Les cartes OpenWorld France reçoivent les nouvelles matières, mais ni la lumière calculée, ni les reflets, ni les gouttières : l'éclairage dépend du site.
 
+### Le temps qu'il fait
+
+Panneau « Lumière » de la visite : clair, mistral, brume, pluie, neige. Tout est calculé à l'affichage par `visite/meteo.js`, aucun relevé météo n'est utilisé.
+
+- Pluie : la chaussée mouillée reflète l'image déjà affichée ; hors champ, elle reprend la rue filmée autour du visiteur. Les flaques sont placées au hasard, pas relevées.
+- Neige : elle se pose sur ce qui regarde le ciel, sauf à l'abri. Le scan du jardin des Doms est alors remplacé par le jardin modélisé, un scan ne pouvant pas blanchir.
+- Lien direct vers une ambiance : `visite/?temps=pluie&heure=21.8#République`.
+- Les cartes OpenWorld France n'ont pas ces effets.
+
 ## Jardin du Rocher des Doms
 
 Dans la visite, le jardin s'affiche avec le relevé 3DGS de l'auteur (24 avril 2026, 3,6 millions de splats, environ 6 100 m²) dès que l'on marche le long du parcours scanné. Ailleurs dans le jardin, et en vue d'ensemble, on voit la maquette modelée. Le sol de marche et le contour du bassin viennent du maillage du même relevé ; l'eau du bassin, absente du relevé, est ajoutée. Les franges bleues du ciel au bord des feuilles sont corrigées.
