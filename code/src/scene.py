@@ -44,6 +44,7 @@ for i,b in enumerate(B):
     r=np.random.default_rng(i);teint[i]=np.array([1,1,1])*r.uniform(.86,1.02)+np.array([.03,0,-.04])*r.normal()
 mono=lambda i:B[i]['nature'] in('Château','Eglise','Chapelle','Monument','Tour, donjon') or i in(292,43)
 RO=pickle.load(open('data/roofs.pkl','rb'));TP=pickle.load(open('data/toits_plus.pkl','rb'))
+import remparts as RP;RP.tours(B,RO,TOURS-{791},1.65)
 if os.path.exists('data/pal_A.npz'):import verger as VG;VG.batiment_nord(W,RO,TP)
 SP_=next((i for i,b in enumerate(B) if b['nature']=='Chapelle' and np.hypot(b['P'].centroid.x-138,b['P'].centroid.y+249)<9),-9)
 def CL(i,P):
@@ -216,10 +217,11 @@ for iw,w,tp,zp,sol_,zl in TR:
                 if pal and t1-t0>8 and z_-zb>15:M.courtine(s,A_,C_,N,zb,z_);e_=.55
                 M.creneaux(s,'pierre',A_+N*e_,C_+N*e_,z_-.1,N,1.3,.85,1.25,.5,.5)
 print(stat)
+if CENTRE:import anges;anges.place(s)
 import escaliers as ES;ES.pose(s,B,350,F3 is None)
 if CENTRE:HO.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,M.sol,M)
 s.clair=False;import stpierre
-if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);M.cathedrale(s);import cathedrale as CA,parvis,roche,massifs;CA.cathedrale(s,F3 is None);SOL.place(s,None,F3 is None);from tin import Tin;_ti=Tin(T['v'],T['f']);_z=lambda x,y:float(np.ma.filled(_ti(x,y),_TV[_kt.query([x,y])[1],2]));parvis.place(s,F3 is None,_z);roche.place(s,_z,F3 is None);M.beffroi(s,B[369]['P']);M.remparts(s,REM,np.array([60,-60.]))
+if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);M.cathedrale(s);import cathedrale as CA,parvis,roche,massifs;CA.cathedrale(s,F3 is None);SOL.place(s,None,F3 is None);from tin import Tin;_ti=Tin(T['v'],T['f']);_z=lambda x,y:float(np.ma.filled(_ti(x,y),_TV[_kt.query([x,y])[1],2]));parvis.place(s,F3 is None,_z);roche.place(s,_z,F3 is None);M.beffroi(s,B[369]['P']);import remparts as RP;RP.place(s,REM,(60,-60),B,M.sol,lambda p:'arc')
 dk=lambda p:float(np.nan_to_num(M.D[int((p[1]+420)/.5),int((p[0]+430)/.5)],nan=0));X=np.linspace(0,1,40);a_,b_=np.array([-72.5,177.2]),np.array([-172.,315.5]);zz=np.array([dk(a_+(b_-a_)*t) for t in X]);k=(zz>23)&(zz<28);co=np.polyfit(X[k],zz[k],2);print('tablier',np.polyval(co,[0,.5,1]).round(1))
 M.pont(s,zw,lambda p:float(np.polyval(co,np.clip(((p-a_)@(b_-a_))/((b_-a_)@(b_-a_)),0,1))-.7))
 # murs de soutènement du rocher : parapet

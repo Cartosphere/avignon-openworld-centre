@@ -44,10 +44,26 @@ loc=lambda x,z:(x*cg+z*sg,x*sg-z*cg)
 OB=[(*loc(a,b),r) for a,b,r in OB]
 for d,(ox,oy) in OF.items():
     for a in np.load(d+'arbres.npy'):OB.append((a[0]+ox,a[1]+oy,.75))
-cand&=1-ras(unary_union([Point(a,b).buffer(r+.2) for a,b,r in OB]));j,i=np.nonzero(cand);P=np.c_[i+X0+.5,Y1-j-.5];z=zs(P);o=~np.isnan(z);P,z=P[o],z[o];zP=z
+cand&=1-ras(unary_union([Point(a,b).buffer(r+.2) for a,b,r in OB]));cand&=1-ras(affinity.translate(unary_union([b for _,b in pickle.load(open('gare/data/massifs.pkl','rb'))]).buffer(.45),-50,-742)) # massifs plantés du parvis
+j,i=np.nonzero(cand);P=np.c_[i+X0+.5,Y1-j-.5];z=zs(P);o=~np.isnan(z);P,z=P[o],z[o];zP=z
 cout=np.where(ras(CH)>0,9,np.where(cv2.distanceTransform(cand,cv2.DIST_L2,3)<1.4,2,1)).astype('u1')
 cen=[ras(LineString(q).buffer(2.2)) for t,q,_ in wy if t['highway'] in('pedestrian','living_street') and 0];print('cases',len(P))
-np.savez_compressed('vie/pied.npz',P=P,cout=cout[(Y1-P[:,1]-.5).round().astype(int),(P[:,0]-X0-.5).round().astype(int)])
+# escaliers praticables : OSM et emmarchements de la maquette ; partout ailleurs une forte pente est un talus
+esc=unary_union([LineString(q).buffer(max(1.6,float(str(t.get('width','3')).split()[0].replace(',','.'))/2+.6)) for t,q,_ in wy if t['highway']=='steps'])
+for d,(ox,oy) in OF.items():
+    for l in pickle.load(open(d+'ruptures.pkl','rb')).values():
+        if l['t']=='marches':
+            b=LineString(l['p'])
+            if 'n_' in l:from sol import emprise;b=b.union(emprise(l))
+            esc=esc.union(affinity.translate(b.buffer(1.5 if 'n_' in l else 2.),ox,oy))
+# herbe et roche : masque du sol tiré de l'orthophoto, sauf revêtement connu ou cheminement cartographié
+vert=np.zeros(len(P),bool);ch_=unary_union([LineString(q).buffer(1.4) for t,q,_ in wy])
+for d,hh,(ox,oy) in(('site/data/',352,(0,0)),('site/data/gare/',394,(-50,-742))):
+    M=cv2.imread(d+'masque.png').astype(float)/255;K=cv2.imread(d+'pave.png')[:,:,2];F=cv2.imread(d+'profil.png')[:,:,2];u,w=P[:,0]-ox+hh,hh-(P[:,1]-oy);de=(u>=0)&(w>=0)&(u<2*hh)&(w<2*hh)&((P[:,1]>-350) if hh==352 else (P[:,1]<=-350));g=lambda I:I[(w[de]*I.shape[0]/(2*hh)).astype(int),(u[de]*I.shape[1]/(2*hh)).astype(int)]
+    m=g(M);v_=m[:,1];nu=1-m.max(1);vert[de]=((v_>.5)|(nu>.5))&(g(K)<12)&(g(F)==0)
+print('herbe et roche',int(vert.sum()),'cases')
+rr=lambda g:ras(g)[(Y1-P[:,1]-.5).round().astype(int),(P[:,0]-X0-.5).round().astype(int)]
+np.savez_compressed('vie/pied.npz',esc=rr(esc),vert=(vert&(rr(ch_)==0)).astype('u1'),P=P,cout=cout[(Y1-P[:,1]-.5).round().astype(int),(P[:,0]-X0-.5).round().astype(int)])
 # ---- voitures : graphe orienté, itinéraires de bord à bord
 NON=('no','private','permit');G={};PT={};cle=lambda p:(round(p[0],1),round(p[1],1))
 deg={}

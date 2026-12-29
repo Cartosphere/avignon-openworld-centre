@@ -6,7 +6,14 @@ from scipy.sparse.csgraph import dijkstra,connected_components
 from scipy import ndimage as nd
 rng=np.random.default_rng(3);f32=lambda n:np.fromfile('pub_img/%s.png'%n,'<f4');q=np.load('vie/pied.npz');P,co=q['P'],q['cout'].astype(float);y=f32('vie_pied');assert len(y)==len(P)
 R=json.load(open('site/data/repere.json'));cg,sg,k=np.cos(R['g']),np.sin(R['g']),R['k'];tr=lambda p:np.c_[(p[:,0]*cg+p[:,1]*sg)*k,(p[:,0]*sg-p[:,1]*cg)*k]
-j=json.load(open('site/data/_vie1.json'));ok=(y>-6.4);P,co,y=P[ok],co[ok],y[ok];ix=(P[:,0]+440).astype(int);iy=(348-P[:,1]).astype(int);G=np.full((1480,790),-1);G[iy,ix]=np.arange(len(P));I=[];J=[];C=[]
+j=json.load(open('site/data/_vie1.json'));ok=(y>-6.4)
+# talus et pelouses : pente mesurée sur 2 m, hors escaliers
+_g=np.full((1482,792),np.nan);_a,_b=(348-P[:,1]).astype(int)+1,(P[:,0]+440).astype(int)+1;_g[_a[ok],_b[ok]]=y[ok]
+def _p(u,v):
+    with np.errstate(invalid='ignore'):a=np.abs(_g[_a+u,_b+v]-_g[_a-u,_b-v])/2;b=np.fmax(np.abs(_g[_a+u,_b+v]-y),np.abs(_g[_a-u,_b-v]-y));return np.where(np.isnan(a),np.nan_to_num(b),a)
+_s=np.hypot(_p(0,1),_p(1,0));tal=ok&(_s>.19)&(q['esc']==0);_m=np.zeros_like(_g);_m[_a[tal],_b[tal]]=1;_n=nd.uniform_filter(_m,3)[_a,_b]>.4 # un talus fait plusieurs mètres, une bordure non
+ok&=~(tal&_n)&(q['vert']==0);print('cases retirées : talus',int((tal&_n).sum()),'pelouses',int((q['vert']>0).sum()))
+P,co,y=P[ok],co[ok],y[ok];ix=(P[:,0]+440).astype(int);iy=(348-P[:,1]).astype(int);G=np.full((1480,790),-1);G[iy,ix]=np.arange(len(P));I=[];J=[];C=[]
 for dx,dy in((1,0),(0,1),(1,1),(1,-1)):
     a=np.arange(len(P));X,Y=ix+dx,iy+dy;m=(X<790)&(Y>=0)&(Y<1480);b=np.full(len(P),-1);b[m]=G[Y[m],X[m]];m=(b>=0)&(np.abs(y-y[b])<.62)
     if dx and dy:m&=(G[iy,np.minimum(X,789)]>=0)&(G[np.clip(Y,0,1479),ix]>=0)

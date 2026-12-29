@@ -108,7 +108,7 @@ def remparts(s,lignes,sortie):
             creneaux(s,'pierre',a+N*.55,b+N*.55,zt,N,1.25,.8,1.1,.42,.75)
             if L>2:s.quad('pierre',[[*(ai+N*.3),zt],[*(bi+N*.3),zt],[*(bi+N*.3),zt+.02],[*(ai+N*.3),zt+.02]])
 
-def machicoulis(s,a,c,N,z,mat='pierre',sail=.55,pas=1.0):
+def machicoulis(s,a,c,N,z,mat='pierre',sail=.55,pas=1.0,ext=(0.,0.)):
     """couronnement de tour : consoles, arcs, parapet en encorbellement, merlons ; z = niveau de la terrasse"""
     a=np.asarray(a,'f8');c=np.asarray(c,'f8');L=np.hypot(*(c-a))
     if L<1.5:return creneaux(s,mat,a,c,z,N)
@@ -117,13 +117,13 @@ def machicoulis(s,a,c,N,z,mat='pierre',sail=.55,pas=1.0):
         q=a+u*min(max(i*p,.12),L-.12);boite(s,mat,q+N*sail*.3,u,.13,sail*.3,z-1.55,z-.98,True);boite(s,mat,q+N*sail*.5,u,.13,sail*.5,z-1.,z-.42,True)
     A,C=a-u*sail*.0+N*sail,c+N*sail;sens=np.array([u[1],-u[0]])@N>0
     if not sens:A,C=C,A;u=-u
-    prof=[[0,z-.42]]
+    e0,e1=ext if sens else ext[::-1];prof=[[-e0,z-.42]]
     for i in range(n):
         m=(i+.5)*p;w=p/2-.13;prof.append([i*p+.13 if i else .131,z-.42])
         prof+=[[m-w*np.cos(t),z-.42+w*.62*np.sin(t)] for t in np.linspace(.35,np.pi-.35,5)]
         prof.append([(i+1)*p-.13-(0 if i<n-1 else .001),z-.42])
-    prof+=[[L,z-.42],[L,z+.9],[0,z+.9]];mur(s,mat,A,C,0,0,(),prof=np.array(prof))
-    m=(a+c)/2;s.quad(mat,[[*A,z-.05],[*C,z-.05],[*(C-N*(sail+.4)),z-.05],[*(A-N*(sail+.4)),z-.05]]);creneaux(s,mat,a+N*sail,c+N*sail,z+.45,N,1.35,.85,1.25,.45,.45)
+    prof+=[[L+e1,z-.42],[L+e1,z+.9],[-e0,z+.9]];mur(s,mat,A,C,0,0,(),prof=np.array(prof))
+    m=(a+c)/2;U_=(C-A)/L;A2,C2=A-U_*e0,C+U_*e1;Q_=[[*A2,z-.05],[*C2,z-.05],[*(C2-N*(sail+.4)),z-.05],[*(A2-N*(sail+.4)),z-.05]];s.quad(mat,Q_);s.quad(mat,[[*p_[:2],z-.12] for p_ in Q_[::-1]]);u_=(c-a)/L;creneaux(s,mat,a+N*sail-u_*max(0,ext[0]-.01),c+N*sail+u_*max(0,ext[1]-.01),z+.45,N,1.35,.85,1.25,.45,.45)
 def courtine(s,a,c,N,zb,zt,mat='pierre',ep=.55):
     """mur de forteresse : contreforts reliés par des arcs brisés, baies étroites"""
     a=np.asarray(a,'f8');c=np.asarray(c,'f8');L=np.hypot(*(c-a));u=(c-a)/L

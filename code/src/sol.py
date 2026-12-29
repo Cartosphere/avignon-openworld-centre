@@ -23,8 +23,8 @@ def config():
     for k,y in enumerate((-22.,-26.75,-32.,-37.75,-47.75)):L.append(dict(n='palier%d'%k,t='marches',p=o(y,3.4,33.4+.02*k,-3.,17.5),g=.4))
     L+=[dict(n='sud',t='marches',p=[(-.6,-54.3),(30.4,-56.)],g=.38),
         # entrée du Palais : mur, montée au nord, escalier au sud
-        dict(n='entree',t='mur',p=[(30.4,-56.),(30.9,-66.),(31.0,-80.),(30.5,-88.7),(30.1,-97.8)],par=.22,grille=True),
-        dict(n='entree_marches',t='marches',p=[(30.5,-88.7),(37.6,-88.9)],g=.40,n_=22),
+        dict(n='entree',t='mur',p=[(30.4,-56.),(31.0,-59.4),(30.9,-61.5),(30.6,-66.),(30.62,-69.5),(30.85,-73.5),(31.0,-77.),(30.92,-79.5),(30.6,-82.5),(30.3,-85.5),(29.95,-87.9),(28.05,-96.6)],par=.08,grille=True), # tracé, fruit et volée d'après le relevé 3D de la place (22 marches de 15,5 cm)
+        dict(n='entree_marches',t='marches',p=[(29.95,-87.9),(40.76,-89.92)],g=.396,n_=22,c=(.70,.68,.63)),
         # double escalier de la fontaine
         dict(n='palier_f',t='mur',p=[(29.15,-7.7),(27.8,2.7),(27.0,8.6),(25.6,19.6)],par=.0),
         dict(n='f_nord',t='marches',p=[(26.75,11.2),(30.6,11.6)],g=.45,n_=18),dict(n='f_sud',t='marches',p=[(28.05,.4),(31.6,.2)],g=.43,n_=18),
@@ -34,7 +34,7 @@ def config():
         dict(n='s5',t='mur',p=[(-29.2,90.3),(-27.,90.8),(-23.8,89.6),(-19.,60.8),(-15.6,46.3),(-12.3,32.8),(-10.6,27.)],par=.95)]
     # dalles planes
     S1=Polygon([(-10.8,44.8),(24.9,50.3),(17.7,97.3),(15.4,109.2),(-18.8,101.),(-17.5,90.)]);S2=Polygon([(-10.8,44.8),(-8.6,o(27.6,-8.6,0,9.5,10.5)[0][1]),(28.,o(27.6,0,28.,9.5,10.5)[1][1]),(24.9,50.3)])
-    S3=Polygon([(3.2,13.),(1.7,-14.2),(32.6,-15.8),(29.15,-7.7),(27.8,2.7),(27.,8.6),(25.6,19.6),(25.5,25.6),(5.,22.2)]);S5=Polygon([(-.6,-54.3),(30.4,-56.),(30.9,-66.),(31.,-80.),(30.5,-88.7),(30.1,-97.8),(29.5,-117.),(-2.5,-117.)])
+    S3=Polygon([(3.2,13.),(1.7,-14.2),(32.6,-15.8),(29.15,-7.7),(27.8,2.7),(27.,8.6),(25.6,19.6),(25.5,25.6),(5.,22.2)]);S5=Polygon([(-.6,-54.3),(30.4,-56.),(31.0,-59.4),(30.9,-61.5),(30.6,-66.),(30.62,-69.5),(30.85,-73.5),(31.0,-77.),(30.92,-79.5),(30.6,-82.5),(30.3,-85.5),(29.95,-87.9),(28.05,-96.6),(28.05,-117.),(-2.5,-117.)])
     R=Polygon([(-34,122),(-34,86),(-22,60),(-19,44),(-14,20),(-14,-126),(41,-126),(41,-62),(60,-62),(60,-10),(56,20),(48,46),(37,83),(36,123)])
     from shapely import affinity
     from shapely.geometry import shape
@@ -102,7 +102,7 @@ def terrain():
                 l['p'][e]=c
     if not GARE:
         q={l['n']:l['p'] for l in C['L']};fs,fn,en=q['f_sud'],q['f_nord'],q['entree_marches'];C['paliers']=[(Polygon([fs[0],fs[-1],fn[-1],fn[0],(27.,8.6),(27.8,2.7)]),85),(Polygon([(50.,18.6),(39.9,18.4),(37.5,16.2),(38.3,13.),(37.2,9.8),(36.4,6.6),(37.5,3.1),(39.7,0.),(39.8,-3.1),(48.2,-3.75),(48.4,-.6),(57.5,-.6),(57.5,18.6)]),40)]
-        C['etend']={2:Polygon([fs[0],fs[-1],(32.6,-7.6),(33.,-15.8),(29.15,-7.7)]).union(Polygon([fn[0],fn[-1],(29.6,19.8),(28.6,26.),(25.5,25.6),(25.6,19.6)])),3:Polygon([en[0],en[-1],(41,-88.9),(41,-99),(30.05,-99)])}
+        C['etend']={2:Polygon([fs[0],fs[-1],(32.6,-7.6),(33.,-15.8),(29.15,-7.7)]).union(Polygon([fn[0],fn[-1],(29.6,19.8),(28.6,26.),(25.5,25.6),(25.6,19.6)])),3:Polygon([en[0],en[-1],(41,-89.97),(41,-99),(28.05,-99),(28.05,-96.6)])}
     Zt=unary_union(C['Z']);D=[box(-1e4,-1e4,1e4,1e4)]
     N=Niveau(C,U,mnt,X0,Y0,[emprise(l) for l in C['L'] if 'n_' in l])
     # maille contrainte
@@ -144,6 +144,9 @@ def terrain():
             for t in g:Fn[t,list(F[t]).index(i)]=len(NQ)
             NQ.append((V[i],V[i]+c*.06))
     xy=np.array([a for a,_ in NQ]);z=N(np.array([b for _,b in NQ]))
+    for l in C['L']:
+        if l['n']=='entree_marches':
+            a=np.array(l['p'],float);d=a[-1]-a[0];n_=np.array([d[1],-d[0]])/np.hypot(*d);l['pied']=float(np.median(N(np.array([a[0]+d*t+n_*(l['g']*(l['n_']-1)+.35) for t in(.2,.4,.6,.8)]))));print('pied de l’escalier d’entrée %.2f'%l['pied'])
     # raccord au terrain voisin sur le bord de la zone
     def orig(p_):
         from tin import Tin
@@ -192,21 +195,23 @@ def marches(s,l,leger):
     g,R=chaine(l)
     if not R:return 0
     D=max(float((r[4]-r[5]).max()) for r in R)
+    if 'pied' in l:D=float(np.median([h for r in R for h in r[4]]))-l['pied']
+    C_=np.array(l.get('c',MARCHE))
     if D<.05:return 0
     n_=l.get('n_');h=D/n_ if n_ else l.get('h') or D/max(1,int(np.ceil(D/.18-.05)));n=n_ or max(1,int(np.ceil(D/h-1e-6)));t=l['g'];up=np.array([0,0,1.])
     X=[r[0] for r in R]+[R[-1][1]];H=[r[4][0] for r in R]+[R[-1][4][1]];P=[r[2] for r in R]+[R[-1][3]];N=R[len(R)//2][6]
     if leger or n_ or len(X)>2:
         L_=np.linspace(X[0],X[-1],2 if leger or n_ else max(2,int((X[-1]-X[0])/6)+1));H=np.interp(L_,X,H);P=np.c_[np.interp(L_,X,[p[0] for p in P]),np.interp(L_,X,[p[1] for p in P])]
-    if n_:H=np.full(len(H),float(np.median(H)))
+    if n_:H=np.full(len(H),float(np.median([h for r in R for h in r[4]]))) # le coin contre la façade peut avoir pris le niveau du bas
     for i in range(len(P)-1):
         A,B=P[i],P[i+1];a,b=H[i],H[i+1];q=lambda p,e,z:[*(p+N*e),z]
         if not n_:face(s,'taille',[q(A,-t,a+.012),q(B,-t,b+.012),q(B,0,b+.012),q(A,0,a+.012)],up,MARCHE)
         for k in range(n):
             e=k*t;za,zb=a-k*h+.012,b-k*h+.012;bas=.03 if k<n-1 else .25
-            face(s,'taille',[q(A,e,za),q(B,e,zb),q(B,e,zb-h-bas),q(A,e,za-h-bas)],[*N,0],tuple(np.array(MARCHE)*.88))
-            if k<n-1:face(s,'taille',[q(A,e,za-h),q(B,e,zb-h),q(B,e+t,zb-h),q(A,e+t,za-h)],up,tuple(np.array(MARCHE)*(1-.05*(k%2))))
+            face(s,'taille',[q(A,e,za),q(B,e,zb),q(B,e,zb-h-bas),q(A,e,za-h-bas)],[*N,0],tuple(C_*.88))
+            if k<n-1:face(s,'taille',[q(A,e,za-h),q(B,e,zb-h),q(B,e+t,zb-h),q(A,e+t,za-h)],up,tuple(C_*(1-.05*(k%2))))
     for p,z,o in((P[0],H[0],P[0]-P[-1]),(P[-1],H[-1],P[-1]-P[0])):
-        for k in range(n-1):face(s,'taille',[[*(p+N*k*t),z-n*h-.2],[*(p+N*(k+1)*t),z-n*h-.2],[*(p+N*(k+1)*t),z-(k+1)*h+.012],[*(p+N*k*t),z-(k+1)*h+.012]],[*o,0],MARCHE)
+        for k in range(n-1):face(s,'taille',[[*(p+N*k*t),z-n*h-.2],[*(p+N*(k+1)*t),z-n*h-.2],[*(p+N*(k+1)*t),z-(k+1)*h+.012],[*(p+N*k*t),z-(k+1)*h+.012]],[*o,0],tuple(C_))
     return n
 def volee(RU,n,y):
     """niveau de la volée n à l'ordonnée y (escaliers droits, orientés nord-sud)"""
@@ -226,14 +231,15 @@ def murs(s,l,leger,RU,mat):
     ht_=H+par
     if l['n']=='entree':
         for i,p in enumerate(X):
-            if p[1]<-88.6:ht_[i]=max(volee(RU,'entree_marches',p[1]),lo[i])+par
+            if p[1]<-87.95: # le couronnement suit le nez des marches
+                m_=RU['entree_marches'];a_=np.array(m_['p'],float);d_=a_[-1]-a_[0];e_=(p-a_[0])@np.array([d_[1],-d_[0]])/np.hypot(*d_);h_=float(np.median([h for r in chaine(m_)[1] for h in r[4]]));ht_[i]=max(h_-(h_-m_['pied'])*np.clip(e_/(m_['g']*(m_['n_']-1)),0,1),lo[i])+par
     if l['n']=='palier_f':
         for i,p in enumerate(X):ht_[i]=(volee(RU,'f_nord',p[1]) if p[1]>5 else volee(RU,'f_sud',p[1]))+.92
     for i,r in enumerate(R):
         a,b,n=X[i],X[i+1],N_[i];ht=ht_[i:i+2];h_=hi[i:i+2];l_=lo[i:i+2]
         if l['n'] not in('entree','palier_f') and max(r[4]-r[5])<.18:top.append(None);continue
         m=(M_[i],M_[i+1]);zb=np.minimum(h_,l_)-.5;q=lambda j,d,z:[*((a,b)[j]+m[j]*d),z];ar=h_-.4 if l['n']!='palier_f' else zb
-        face(s,mat,[q(0,e,zb[0]),q(1,e,zb[1]),q(1,e,ht[1]),q(0,e,ht[0])],[*n,0]);face(s,mat,[q(0,-e,ar[0]),q(1,-e,ar[1]),q(1,-e,ht[1]),q(0,-e,ht[0])],[*-n,0])
+        f_=[e+(.10*(ht[j]-zb[j]) if l['n']=='entree' else 0) for j in(0,1)];face(s,mat,[q(0,f_[0],zb[0]),q(1,f_[1],zb[1]),q(1,e,ht[1]),q(0,e,ht[0])],[*n,0]);face(s,mat,[q(0,-e,ar[0]),q(1,-e,ar[1]),q(1,-e,ht[1]),q(0,-e,ht[0])],[*-n,0])
         k=.06 if not leger else 0;hc=.14
         face(s,mat,[q(0,e+k,ht[0]+hc),q(1,e+k,ht[1]+hc),q(1,-e-k,ht[1]+hc),q(0,-e-k,ht[0]+hc)],[0,0,1])
         for d,o in((e+k,1),(-e-k,-1)):face(s,mat,[q(0,d,ht[0]),q(1,d,ht[1]),q(1,d,ht[1]+hc),q(0,d,ht[0]+hc)],[*(n*o),0])
@@ -275,6 +281,14 @@ def place(s,vit,leger):
                     for i in range(m):
                         p=a+(b-a)*(i/m);q=a+(b-a)*((i+1)/m);L.poutre([*p,z(i/m,0)],[*p,z(i/m,.92)],.022,.022,F)
                         if not leger:c=(p+q)/2;w=[[*(c-(q-p)/2*np.cos(x)),z((i+.5)/m,.92+.09*np.sin(x))] for x in np.linspace(0,np.pi,4)];[L.poutre(w[j],w[j+1],.018,.018,F) for j in range(3)]
+    if 'entree_marches' in RU: # main courante côté façade, bloc et potelets au pied, plaque de bronze du mur
+        l=RU['entree_marches'];a=np.array(l['p'],float);d=(a[-1]-a[0])/np.hypot(*(a[-1]-a[0]));n_=np.array([d[1],-d[0]]);H=float(np.median([h for r in chaine(l)[1] for h in r[4]]));F=(.055,.045,.040);g=l['g']*(l['n_']-1);z=lambda e:H-(H-l['pied'])*np.clip(e/g,0,1)
+        q=lambda t,e,h:[*(a[0]+d*t+n_*e),z(e)+h];E=np.linspace(-.25,g+.1,8)
+        for e0,e1 in zip(E[:-1],E[1:]):L.poutre(q(6.25,e0,.95),q(6.25,e1,.95),.04,.04,F)
+        for e in E:L.poutre(q(6.25,e,-.1),q(6.25,e,.95),.028,.028,F)
+        s.clair=True;c=a[0]+n_*(g+.75)-d*.1;boite(s,'pierre',c,d,.34,.24,l['pied']-.2,l['pied']+.33,True);s.clair=False
+        for t in(1.3,3.,4.7):p=a[0]+d*t+n_*(g+1.5);L.poutre([*p,l['pied']-.2],[*p,l['pied']+.95],.07,.07,(.05,.05,.055))
+        L.poutre([30.10,-83.25,31.1],[30.17,-82.4,31.1],.1,.5,(.16,.13,.055))
     L.pose(s,'mobilier');print('sol : %d marches, %d murs'%(n,sum(l['t']=='mur' for l in RU.values())))
 if __name__=='__main__':
     terrain()

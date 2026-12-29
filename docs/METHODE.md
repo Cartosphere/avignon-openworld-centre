@@ -26,6 +26,13 @@ Le panneau « Sources » de la visite le détaille. En bref : volumes et hauteur
 
 Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale et basilique Saint-Pierre sont modelés d'après le LiDAR, la BD TOPO et des photos de référence ; leurs ornements sont interprétés. Les escaliers suivent OpenStreetMap et les hauteurs du LiDAR.
 
+### Remparts, tour des Anges, musée lapidaire
+
+- Remparts (`code/src/remparts.py`) : tracé de la BD TOPO recalé sur le LiDAR HD, chemin de ronde, parapets, merlons et tours aux hauteurs relevées mètre par mètre. Là où les arbres cachent le mur, la hauteur voisine est prolongée. Mâchicoulis à arcs côté Rhône, rang de corbeaux côté gare, d'après des photos Panoramax ; le rythme des créneaux est interprété.
+- Tour des Anges (`code/src/anges.py`), à l'est du palais : corps, étage en retrait et toit aux cotes du LiDAR ; arcs et fenêtres d'après des photos de Wikimedia Commons, consultées et non reproduites.
+- Musée lapidaire (`code/gare/src/lapidaire.py`), rue de la République : volumes du LiDAR, façade redessinée d'après des photos Panoramax et, pour l'étage, Wikimedia Commons. Sculptures simplifiées, inscription de la frise omise, côtés et arrière sans leurs fenêtres.
+- Escalier d'entrée du palais (`code/src/sol.py`) : 22 marches et mur redessinés sur le relevé 3D.
+
 ### Sol, place du Palais et abords
 
 - Sol : `code/src/sol.py` ajoute des arêtes franches au modèle de terrain, là où il arrondissait marches et murs. Place du Palais en trois dalles séparées par des marches, mur de l'entrée du palais (rampe d'un côté, marches de l'autre), murs du Rocher des Doms. Chaque dalle est plane et garde la légère pente mesurée par le LiDAR (1,6 à 3,7 %).
@@ -48,7 +55,7 @@ Le résultat est une image par secteur (`visite/data/profil.png` : profil, dista
 
 ### Voitures et passants
 
-- Passants : 835 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
+- Passants : 850 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette, hors talus, pelouses et massifs (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
 - Voitures : 49 itinéraires selon les sens de circulation d'OpenStreetMap, 547 places tirées des parkings et du stationnement cartographiés. Elles freinent devant le visiteur, les passants, le tram et les autres voitures.
 - Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel. Les feux tricolores ne sont pas simulés.
 - Deux cases du panneau « Lumière » les masquent. Les cartes OpenWorld France n'en ont pas.

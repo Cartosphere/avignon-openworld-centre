@@ -80,5 +80,5 @@ def creneaux(s,mat,a,c,z,N,plein=1.1,vide=.75,h=1.15,ep=.5,base=.5):
     """parapet + merlons au droit du nu extérieur ; N normale sortante"""
     a=np.asarray(a,'f8');c=np.asarray(c,'f8');L=np.hypot(*(c-a))
     if L<1.2:return
-    u=(c-a)/L;m=(a+c)/2-N*ep/2;boite(s,mat,m,u,L/2,ep/2,z-.05,z+base);n=max(1,int(round((L+vide)/(plein+vide))));p=(L-(n-1)*vide)/n
+    u=(c-a)/L;m=(a+c)/2-N*ep/2;boite(s,mat,m,u,L/2,ep/2,z-.05,z+base,True);n=max(1,int(round((L+vide)/(plein+vide))));p=(L-(n-1)*vide)/n
     for i in range(n):boite(s,mat,a+u*(p/2+i*(p+vide))-N*ep/2,u,p/2,ep/2,z+base,z+base+h)

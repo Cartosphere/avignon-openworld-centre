@@ -32,7 +32,7 @@ for r in T['eau']:
     if len(r)<3:continue
     t=tr.triangulate(dict(vertices=r,segments=[(i,(i+1)%len(r)) for i in range(len(r))]),'p');q=t['vertices'];F=t['triangles'];P=q[F];n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);F=np.where((n>0)[:,None],F,F[:,::-1]);s.add('eau',np.c_[q,np.full(len(q),zw)],F,q/20.)
 # --- bâti
-import esplanade as ESP;ESP.prepare(394.);SKIP={158}|ESP.ANC;MONU=set();TOURS={i for i,b in enumerate(B) if b['nature']=='Tour, donjon'};GARE=[i for i,b in enumerate(B) if b['P'].area>3000 and -330<b['P'].centroid.y<-300 and abs(b['P'].centroid.x+40)<40]
+import esplanade as ESP;ESP.prepare(394.);pickle.dump([(n_,b_) for n_,b_,_ in ESP.BEDS],open('data/massifs.pkl','wb'));SKIP={158,1410}|ESP.ANC;MONU=set();TOURS={i for i,b in enumerate(B) if b['nature']=='Tour, donjon'};GARE=[i for i,b in enumerate(B) if b['P'].area>3000 and -330<b['P'].centroid.y<-300 and abs(b['P'].centroid.x+40)<40]
 def clamp(b,c,r,z):
     k=np.hypot(*(b['toit_p'][:,:2]-c).T)<r;b['toit_p'][k,2]=np.minimum(b['toit_p'][k,2],z)
 pass
@@ -42,6 +42,7 @@ for i,b in enumerate(B):
     r=np.random.default_rng(i);teint[i]=np.array([1,1,1])*r.uniform(.86,1.02)+np.array([.03,0,-.04])*r.normal()
 mono=lambda i:B[i]['nature'] in('Château','Eglise','Chapelle','Monument','Tour, donjon') or i in GARE
 RO=pickle.load(open('data/roofs.pkl','rb'));TP=pickle.load(open('data/toits_plus.pkl','rb'))
+import remparts as RP;RP.tours(B,RO,TOURS,2.15)
 SP_=next((i for i,b in enumerate(B) if b['nature']=='Chapelle' and np.hypot(b['P'].centroid.x-138,b['P'].centroid.y+249)<9),-9)
 def CL(i,P):
     if i==-1:
@@ -195,7 +196,9 @@ for iw,w,tp,zp,sol_,zl in TR:
         for t0,t1,z0_,z1_ in zip(tp[:-1],tp[1:],zp[:-1],zp[1:]):
             if t1-t0<1.6 or abs(z1_-z0_)>.5:continue
             A_,C_=a+u*t0,a+u*t1;z_=(z0_+z1_)/2;haute=True
-            if haute:M.machicoulis(s,A_,C_,N,z_)
+            if haute:
+                ex=lambda p,g:.54 if not B[i]['P'].buffer(.05).contains(__import__('shapely').Point(p+g*u*.4-N*.4)) else 0.
+                M.machicoulis(s,A_,C_,N,z_,ext=(ex(A_,-1) if t0<.01 else 0.,ex(C_,1) if t1>L-.01 else 0.))
             else:
                 e_=.12
                 if pal and t1-t0>8 and z_-zb>15:M.courtine(s,A_,C_,N,zb,z_);e_=.55
@@ -205,7 +208,8 @@ import escaliers as ES;ES.pose(s,B,392,F3 is None)
 if CENTRE:HO.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,M.sol,M)
 s.clair=False;import stpierre
 if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);
-M.remparts(s,REM,np.array([18,60.]))
+import remparts as RP;RP.place(s,REM,(18,60),B,M.sol,lambda p:'arc' if p[1]>0 else 'plat')
+import lapidaire;lapidaire.place(s)
 import gare_modele as GM
 GM.gare(s,float(M.sol(-20.,-309.)[0]),(lambda t,q,z,N,l,h:F3.pose(t,q,z,float(np.arctan2(N[1],N[0])),(1,l,h),1)) if F3 else None)
 import halles as HA;_g=HA.halles(s,lambda x,y:M.sol(float(x),float(y)),F3 is None,GM.texte)
