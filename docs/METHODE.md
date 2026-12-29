@@ -4,7 +4,7 @@
   La touche E, ou le bouton « À vélo », fait monter à vélo : Z pour pédaler, S pour freiner, Q et D pour tourner, Maj pour accélérer, Espace pour sonner.
   Le bouton « Balade » propose un parcours en 8 étapes (1,7 km à vélo, puis 500 m à pied dans le jardin, où le vélo est interdit) et 10 détails à repérer. L'avancement reste dans le navigateur du visiteur, rien n'est envoyé.
 - Deux cartes au format OpenWorld France (`openworld.json`, `openworld/carte.glb`, `openworld/apercu.jpg`) : le centre dans ce dépôt, la gare dans [avignon-openworld-gare](https://github.com/Cartosphere/avignon-openworld-gare).
-  La visite pèse environ 200 Mo, dont 44 Mo pour le jardin du Rocher des Doms (22 Mo sur téléphone).
+  Les fichiers de la visite pèsent environ 200 Mo. En ligne, compressés par l'hébergeur, il faut environ 85 Mo pour démarrer, puis 44 Mo pour le jardin du Rocher des Doms (22 Mo sur téléphone).
 - `code/` : scripts de fabrication (Python et Three.js). Ils attendent les données sources, qui ne sont pas incluses.
 
 ## Avant de proposer les cartes
