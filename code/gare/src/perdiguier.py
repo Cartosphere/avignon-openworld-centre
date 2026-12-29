@@ -1,5 +1,5 @@
 """Square Agricol Perdiguier : allées de gravier, jardin en contrebas à l'emplacement du cloître, pelouse, monuments, bancs, kiosque et clôtures.
-Positions : OpenStreetMap et LiDAR HD ; formes : photos Panoramax. Plantes une à une et statues : volumes simplifiés."""
+Positions : OpenStreetMap et LiDAR HD ; formes : photos Panoramax. Statues : statuaire.py."""
 from zones import *
 from ordre import Fac,arc,toit
 SUD=[(3.9,-47.8),(54.2,-51.8),(55.5,-52.)];OUE=[(5.8,-6.2),(4.7,-28.4),(4.4,-30.7),(3.9,-47.8)];NOR=[(40.8,25.2),(64.1,23.5),(78.4,24.8),(92.7,26.5)]
@@ -13,7 +13,7 @@ HB=[P([(5.,-41.9),(9.6,-41.9),(9.6,-47.),(5.,-46.8)]),P([(12.8,-41.2),(27.,-42.)
 IDS={812};K_=None
 def prepare(bat):
     global K_;K_=Zone(PAR,bat,[(CRX,ZC),(EO,ZC)],2.4);return K_
-def beds():return [('sq%d'%i,g) for i,g in enumerate(HB)]+[('bassin1',P([(23.3,-9.5),(22.9,-14.5),(27.8,-14.8),(28.2,-9.8)])),('bassin2',P([(16.1,-15.6),(15.8,-20.6),(20.7,-20.9),(21.,-15.9)])),('car1',P([(16.4,-14.),(21.,-14.3),(21.4,-9.4),(16.7,-9.1)])),('car2',P([(22.6,-20.9),(27.3,-21.2),(27.6,-16.5),(22.9,-16.1)])),('sofa',box(46.4,-11.8,49.6,-8.2)),('kiosque',P([(74.7,-18.0),(74.9,-24.8),(72.7,-28.1),(73.5,-31.3),(70.3,-31.9),(68.3,-30.1),(65.4,-23.6),(65.7,-17.3)]))]+[('mg%d'%i,Point(c).buffer(1.)) for i,c in enumerate(((55.8,-39.2),(30.4,-47.2),(10.2,-27.8),(66.2,7.2),(75.3,-33.9),(87.3,-23.7),(89.,-10.4),(41.3,-13.5)))]
+def beds():return [('sq%d'%i,g) for i,g in enumerate(HB)]+[('bassin1',P([(23.3,-9.5),(22.9,-14.5),(27.8,-14.8),(28.2,-9.8)])),('bassin2',P([(16.1,-15.6),(15.8,-20.6),(20.7,-20.9),(21.,-15.9)])),('car1',P([(16.4,-14.),(21.,-14.3),(21.4,-9.4),(16.7,-9.1)])),('car2',P([(22.6,-20.9),(27.3,-21.2),(27.6,-16.5),(22.9,-16.1)])),('sofa',box(46.4,-11.8,49.6,-8.2)),('kiosque',P([(74.7,-18.0),(74.9,-24.8),(72.7,-28.1),(73.5,-31.3),(70.3,-31.9),(68.3,-30.1),(65.4,-23.6),(65.7,-17.3)]))]+[('mg%d'%i,Point(c).buffer(1.)) for i,c in enumerate(((55.8,-39.2),(17.1,-45.9),(39.4,-48.2),(10.2,-27.8),(66.2,7.2),(75.3,-33.9),(87.3,-23.7),(89.,-10.4),(41.3,-13.5)))]
 def clotures():return [LineString(SUD),LineString(OUE[:2]+[(4.6,-29.)]),LineString([(4.35,-32.4),(3.9,-47.8)]),LineString(NOR[:2]+[(76.4,24.6)]),LineString([(80.4,25.),(92.7,26.5)])]
 def arbres(A):
     """contreforts pris pour des arbres par le relevé ; sujets manquants du cloître"""
@@ -81,8 +81,7 @@ def place(s,vis,GT,INST):
     for k in range(3):a=k*np.pi/3;Lq.tube([[c[0]+.95*np.cos(a)*np.cos(w),c[1]+.8*np.sin(a)*np.cos(w),z+2.2+.85*np.sin(w)] for w in np.linspace(0,np.pi,11)],.022,(.85,.86,.86),5)
     for e in(-1,1):Lq.bloc(c+[e*1.05,.0],(0,1),.7,.025,z+.35,z+.95,BL)
     # sculpture noire à trois pieds
-    c=np.array([41.3,-13.5]);z=zt(*c,.05);N_=(.012,.012,.013)
-    for k in range(3):a=.4+k*2.094;Lq.tube([[c[0]+np.cos(a)*r,c[1]+np.sin(a)*r,z+h_] for r,h_ in((1.,0),(.75,.9),(.35,1.7),(.05,2.3),(-.25,2.9))],.09,N_,7)
+    import statuaire as ST;ST.sculpture_noire(s,(41.3,-13.5),zt(41.3,-13.5,.05))
     # cabine rouge, boîte à livres
     c=np.array([9.4,-40.9]);z=zt(*c);RG=(.42,.012,.012);Lq.bloc(c,(1,0),.45,.45,z,z+.12,(.03,.03,.03));Lq.bloc(c,(1,0),.46,.46,z+2.12,z+2.42,RG);Lq.bloc(c,(1,0),.40,.40,z+2.42,z+2.52,RG)
     for a in(-1,1):
@@ -94,12 +93,9 @@ def place(s,vis,GT,INST):
         s.quad('sombre',[[*(c+d*.385+w*k*.36),z+h_] for k,h_ in((-1,.5),(1,.5),(1,2.1),(-1,2.1))]);GT(s,'LIVRES',lambda a,b,k:[*(c+d*(.47+k)-w*a*-1),z+2.22+b],.09,(.95,.95,.92),)
     Lq.pose(s,'mobilier')
     # ---- monuments
-    buste(s,(55.8,-39.2),(-.35,1.),zt(55.8,-39.2),3.0);buste(s,(66.2,7.2),(-1.,-.4),zt(66.2,7.2),2.2);buste(s,(75.3,-33.9),(-.3,1.),zt(75.3,-33.9),1.9);buste(s,(10.2,-27.8),(.95,.3),zT,1.35,(.17,.18,.17),.75) if 0 else buste(s,(12.9,-27.4),(1.,.5),zt(12.9,-27.4),1.35,(.20,.21,.20),.75)
-    statue(s,(87.3,-23.7),(-1,.3),zt(87.3,-23.7),1.1,drape=False);statue(s,(89.,-10.4),(-1,-.2),zt(89,-10.4),1.1,drape=False);statue(s,(90.2,-17.5),(-1,0),zt(90.2,-17.5),1.);statue(s,(85.3,-4.3),(-1,-.5),zt(85.3,-4.3),1.1);statue(s,(78.6,-55.4),(0,1),zt(78.6,-55.4),1.1)
-    c=np.array([30.4,-47.2]);z=zt(*c);s.clair=True;s.teinte=(1.,.92,.74);A=Fac(s,c+[.58,.16],c+[-.58,.16],z) # khatchkar : stèle à croix fleurie
-    boite(s,'pierre',c,(1,0),1.15,.62,z-.2,z+.36,True);boite(s,'pierre',c,(1,0),.55,.16,z+.36,z+2.55,True);boite(s,'pierre',c+[0,.03],(1,0),.60,.21,z+2.55,z+2.9,True);m=A.L/2;t=np.linspace(0,np.pi,13);A.ruban([(m-.4,.6),(m-.4,1.95)]+[(m-.4*np.cos(k),1.95+.4*np.sin(k)) for k in t]+[(m+.4,1.95),(m+.4,.6)],-.01,.035,.07);A.bx(m-.06,m+.06,1.,2.15,.04);A.bx(m-.27,m+.27,1.66,1.78,.04);A.bosse(m,.78,.2,.2,.05)
-    for x,z_ in((-.3,1.72),(.3,1.72),(0,2.2),(0,.98)):A.bosse(m+x,z_,.08,.08,.04)
-    for k in range(7):A.bosse(m-.42+.14*k,2.68,.055,.08,.05,.05,8)
+    import statuaire as ST;ST.perdiguier(s,(55.8,-39.2),(-.35,1.),zt(55.8,-39.2));ST.aubanel(s,(66.2,7.2),(-1.,-.4),zt(66.2,7.2));ST.roumanille(s,(75.3,-33.9),(-.3,1.),zt(75.3,-33.9));ST.requien(s,(12.9,-27.4),(1.,.5),zt(12.9,-27.4),None)
+    for n_,c_,u_ in(('flutiste',(87.3,-23.7),(-1,.3)),('athlete',(89.,-10.4),(-1,-.2)),('antique',(90.2,-17.5),(-1,0)),('lyre',(85.3,-4.3),(-1,-.5)),('melpomene',(78.6,-55.4),(0,1))):ST.statue(s,n_,c_,u_,zt(*c_))
+    ST.khatchkar(s,(17.1,-45.9),(-.87,.5),zt(17.1,-45.9));ST.heros(s,(39.4,-48.2),(.35,1.),zt(39.4,-48.2))
     s.clair=False;s.teinte=None
     # ---- kiosque-buvette et sa terrasse
     R=np.array([(74.7,-18.),(74.9,-24.8),(72.7,-28.1),(73.3,-31.3),(70.3,-31.9),(68.3,-30.1),(65.4,-23.6),(65.7,-17.3)])[::-1];z=zt(63.5,-20.)

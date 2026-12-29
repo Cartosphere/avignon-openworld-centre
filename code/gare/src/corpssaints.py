@@ -209,7 +209,7 @@ def place(s,vis,GT,B,INST):
 def signes(SIG,W,B):
     """enseignes : retire celles des façades redessinées, ajoute les cafés absents faute de mur attribué"""
     U=unary_union([B[i]['P'].buffer(1.3) for i in(942,851,343,1411,863,411,1028,956)]);k=[q for q in SIG if q['g']=='plaque' or not U.contains(Point(q['p'][:2]))];nb=len(SIG)-len(k)
-    for nom,genre,x,y,col in(('Au Chineur','restaurant',141.,-113.6,(.18,.26,.20)),('Le 17 Place aux Vins','bar',143.9,-91.2,(.30,.05,.08)),('Le St Pierre','pub',164.,-7.2,(.09,.14,.12)),('Violette','restaurant',147.8,-3.4,(.32,.20,.36))):
+    for nom,genre,x,y,col in(('Au Chineur','restaurant',141.,-113.6,(.18,.26,.20)),('Le 17 Place aux Vins','bar',143.9,-91.2,(.30,.05,.08)),('Le St Pierre','pub',164.,-7.2,(.09,.14,.12))):
         if any(nom.lower()==q['nom'].lower() for q in k):continue
         L=[]
         for w in W:
@@ -219,7 +219,7 @@ def signes(SIG,W,B):
         if not L:continue
         d,s_,_,w,u=min(L)
         if d>2.5:continue
-        l=min(4.6,w['L']-.5);p=w['a']+u*np.clip(s_,l/2+.2,w['L']-l/2-.2)+w['N']*.06;q=dict(k[0]);q.update(nom=nom,g=genre,p=[float(p[0]),float(p[1]),float(w['z0']+3.05)],an=float(np.arctan2(w['N'][1],w['N'][0])),l=float(l),h=.55,col=list(col),fond=1,vu=1);k.append(q);nb+=0
+        l=min(4.6,w['L']-.5);p=w['a']+u*np.clip(s_,l/2+.2,w['L']-l/2-.2)+w['N']*.06;q=dict(k[0]);q.update(nom=nom,g=genre,p=[float(p[0]),float(p[1]),float(w['z0']+3.05)],an=float(np.arctan2(w['N'][1],w['N'][0])),l=float(l),h=.55,col=list(col),fond=1,vu=1);k.append(q);print('enseigne ajoutée',nom,w['b'],round(d,2),np.round(p,1),round(l,1))
     print('enseignes : retirées',nb,'total',len(k));SIG[:]=k
 def toiture(RO,TP):
     """Célestins : le bas-côté sud, lu trop haut, revient à la hauteur du LiDAR (34 m) sous le mur de la nef"""

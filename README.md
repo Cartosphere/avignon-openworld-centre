@@ -27,6 +27,7 @@ La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n
 - IGN : LiDAR HD, BD TOPO, BD ORTHO (Licence Ouverte 2.0)
 - © les contributeurs OpenStreetMap (ODbL 1.0)
 - Panoramax : campagne d'octobre 2024, producteur SOGEFI (Licence Ouverte 2.0) ; autres photos de 2017 à 2026 comme référence de formes (Licence Ouverte 2.0 et CC BY-SA 4.0)
+- Fotoshi : photos de @jlzimmermann (CC BY 4.0), consultées et non reproduites, pour les monuments du square Agricol-Perdiguier et une devanture de la place des Corps-Saints
 - Relevés 3D de Cartosphere : place du Palais, rue Banasterie, Rocher des Doms
 
 ## Licences

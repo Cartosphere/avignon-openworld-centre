@@ -154,6 +154,7 @@ class F3:
                 en=T['ens'];ok=0;nm=q.get('nom');gn=np.random.default_rng(sum(map(ord,nm['nom']))*31+7) if nm else None
                 if nm:en=hx(gn.choice(ENS))
                 if q['ens'] and lu:m=np.array(q['ens']);y=m.mean();m=np.clip(y+(m-y)*1.8,.05,.92);en=m if np.ptp(m)>.10 else en*.65+m*.35
+                if nm and nm.get('ens'):en=np.array(nm['ens'],float)
                 n=max(1,int(np.ceil(t/(4.3 if f!='A' else 3.2))));p=t/n;hv=min(3.0 if f in 'HA' else 2.7,hm-(.62 if f!='A' else .3))
                 if hv<1.8:hv=hm-.12
                 if nm and hm-hv<.5 and hm-.5>=1.75:hv=hm-.5

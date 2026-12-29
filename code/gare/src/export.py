@@ -47,6 +47,8 @@ def mat(m):
     elif m=='tronc':p.update(baseColorFactor=[.16,.12,.085,1])
     elif m=='mobilier':d['doubleSided']=False;p['roughnessFactor']=.7
     elif m=='feuille':pass
+    elif m=='bronze':p.update(metallicFactor=.35,roughnessFactor=.42)
+    elif m=='statue':p['roughnessFactor']=.72
     G['materials'].append(d);return len(G['materials'])-1
 def lisse(V,F):
     n=np.zeros_like(V);f=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])
@@ -100,8 +102,8 @@ for m,(V,F,U,C) in M.items():
     U=np.c_[U[:,0],1-U[:,1]].astype('f4');K=[np.round(X,3),np.round(U,4)]
     if C is not None:K.append(np.round(C,2).astype('f4'))
     _,i,j=np.unique(np.concatenate(K,1),axis=0,return_index=True,return_inverse=True);X=X[i];U=U[i];C=None if C is None else C[i];f=j.ravel()[f]
-    tot+=len(f);noeud=[];TX=m not in('eau','bassin','jardin_halles','jardin_gare','sombre','or','tronc','feuille','trottoir')
-    N=lisse(X.astype('f8'),f) if m in('sol','feuille','or','sol_pave','sol_dalle','sol_calade') or m.startswith('relief') else None
+    tot+=len(f);noeud=[];TX=m not in('statue','bronze','eau','bassin','jardin_halles','jardin_gare','sombre','or','tronc','feuille','trottoir')
+    N=lisse(X.astype('f8'),f) if m in('statue','bronze','sol','feuille','or','sol_pave','sol_dalle','sol_calade') or m.startswith('relief') else None
     # découpe en blocs <65535 sommets (tri spatial)
     ce=X[f].mean(1);cell=((ce[:,0]+400)//(175 if not OW else 900)).astype(int)*10+((ce[:,2]+400)//(175 if not OW else 900)).astype(int);o=np.argsort(cell,kind='stable');f=f[o];cell=cell[o];pr=[]
     MI=mat(m);deb=0
@@ -115,7 +117,7 @@ for m,(V,F,U,C) in M.items():
         if TX:at['TEXCOORD_0']=acc(U[us].astype('<f4'),5126,'VEC2')
         if N is not None:at['NORMAL']=acc(np.c_[np.round(N[us]*127).astype('i1'),np.zeros(len(us),'i1')],5120,'VEC3',norm=True,stride=4);ext.add('KHR_mesh_quantization')
         if C is not None:
-            c=np.clip(C[us],0,1);c=c**2.2 if m in('feuille','jardin_halles','jardin_gare','enduit','taille','sol_pave','sol_dalle','sol_calade') else c ;at['COLOR_0']=acc(np.c_[np.round(c*255).astype('u1'),np.full(len(us),255,'u1')],5121,'VEC4',norm=True)
+            c=np.clip(C[us],0,1);c=c**2.2 if m in('statue','bronze','feuille','jardin_halles','jardin_gare','enduit','taille','sol_pave','sol_dalle','sol_calade') else c ;at['COLOR_0']=acc(np.c_[np.round(c*255).astype('u1'),np.full(len(us),255,'u1')],5121,'VEC4',norm=True)
         pr.append(dict(attributes=at,indices=acc(ix.reshape(-1),5123,'SCALAR',t=34963),material=MI));deb=fin
     G['meshes'].append(dict(name=m,primitives=pr));G['nodes'].append(dict(mesh=len(G['meshes'])-1,name=m,**(dict(scale=[QP]*3) if OW else {})));G['scenes'][0]['nodes'].append(len(G['nodes'])-1)
 from proto import tous

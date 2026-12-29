@@ -84,11 +84,11 @@ def massif(s,J,g,dens,rng,Z,esp=('laurier','romarin','lavande','rose'),h=1.):
             q=(x+rng.uniform(-.35,.35)*dens,y+rng.uniform(-.35,.35)*dens)
             if not g.contains(Point(q)):continue
             r,e,c,te=T[esp[rng.integers(len(esp))]];k=rng.uniform(.8,1.25);r*=k;e*=k*h;z=Z.un(*q,.04) if callable(Z) else Z;a=rng.uniform(0,6.3)
-            J.rev(q,[(r*.62,z-.05),(r*.66,z+e*.45),(1e-3,z+e*.8)],6,tuple(np.array(c)*.7));VG.feuilles((*q,z+e*.5),(np.cos(a),np.sin(a)),r*1.05,r,e*.55,int(170*r*e+45),.21,te);n+=1
+            J.rev(q,[(r*.50,z-.05),(r*.60,z+e*.22),(r*.42,z+e*.45),(1e-3,z+e*.56)],7,tuple(np.array(c)*.55));VG.feuilles((*q,z+e*.5),(np.cos(a),np.sin(a)),r*1.05,r,e*.55,int(170*r*e+45),.21,te);n+=1
     return n
 def pot(J,c,z,r=.42,h=.72,rng=None,arb=.9,col=(.40,.155,.075)):
     """grand pot de terre cuite et son arbuste"""
-    J.rev(c,[(r*.68,z),(r*.96,z+h*.86),(r*1.08,z+h*.87),(r*1.08,z+h),(r*.9,z+h),(r*.86,z+h*.88),(1e-3,z+h*.88)],14,col);J.rev(c,[(r*.5,z+h*.8),(r*.75,z+h+arb*.45),(1e-3,z+h+arb*.85)],7,(.035,.06,.022));VG.feuilles((*c,z+h+arb*.48),(1,0),r*1.35,r*1.35,arb*.56,190,.2,(.85,1.,.85))
+    J.rev(c,[(r*.68,z),(r*.96,z+h*.86),(r*1.08,z+h*.87),(r*1.08,z+h),(r*.9,z+h),(r*.86,z+h*.88),(1e-3,z+h*.88)],14,col);J.rev(c,[(r*.5,z+h*.8),(r*.70,z+h+arb*.25),(r*.5,z+h+arb*.5),(1e-3,z+h+arb*.62)],8,(.028,.048,.018));VG.feuilles((*c,z+h+arb*.48),(1,0),r*1.35,r*1.35,arb*.56,190,.2,(.85,1.,.85))
 def buste(s,c,u,z,h,t=(.88,.86,.80),tete=.62):
     """piédestal mouluré et buste ; u : direction du regard"""
     s.clair=True;s.teinte=t;u=np.asarray(u,float);u/=np.hypot(*u);v=np.array([-u[1],u[0]]);c=np.asarray(c,float);b=lambda a,d,z0,z1,k=0.:boite(s,'pierre',c+u*k,u,a,d,z+z0,z+z1,True)

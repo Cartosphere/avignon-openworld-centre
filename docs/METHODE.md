@@ -36,7 +36,8 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 ### Saint-Martial, square Perdiguier, cité administrative, Corps-Saints
 
 - Temple Saint-Martial et office de tourisme (`code/gare/src/stmartial.py`) : clocher, contreforts et façades redessinés aux hauteurs du LiDAR.
-- Square Agricol-Perdiguier (`code/gare/src/perdiguier.py`) : jardin en contrebas, bassins, arcs du cloître, pelouse, bancs, monuments, buvette et grilles, placés d'après OpenStreetMap et le LiDAR. Statues et plantes simplifiées.
+- Square Agricol-Perdiguier (`code/gare/src/perdiguier.py`) : jardin en contrebas, bassins, arcs du cloître, pelouse, bancs, monuments, buvette et grilles, placés d'après OpenStreetMap et le LiDAR. Plantes simplifiées.
+- Bustes, statues et inscriptions du square (`code/gare/src/statuaire.py`, `bustes.py`, `sculpte.py`) : sculptés par calcul d'après des photos Fotoshi de @jlzimmermann (CC BY 4.0), consultées et non reproduites. Ressemblance approchée ; trois statues antiques ne suivent que leur description OpenStreetMap, et un pagne a été ajouté à deux statues.
 - Cité administrative (`code/gare/src/cite.py`) : façades, combles, pavillon de l'horloge, grille et portail.
 - Place des Corps-Saints (`code/gare/src/corpssaints.py`) : façade et portails des Célestins, chapelle, fontaine aux Cygnes et douze terrasses. Emprises et noms viennent d'OpenStreetMap et peuvent dater ; nombre de tables, couleurs et type de mobilier sont interprétés. Façades de la place éclaircies d'après photos.
 - Outils communs : `code/gare/src/zones.py` (sols, grilles, plantations) et `code/gare/src/ordre.py` (ordres d'architecture).
@@ -70,6 +71,7 @@ Le résultat est une image par secteur (`visite/data/profil.png` : profil, dista
 
 ### Voitures et passants
 
+- Silhouettes (`code/src/passants.py` -> `visite/data/passants.bin`) : six modèles imaginaires, aucune personne réelle, en deux niveaux de détail. Visages, cheveux et tissus sont colorés dans la page (`visite/vie.js`).
 - Passants : 850 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette, hors talus, pelouses et massifs (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
 - Voitures : 49 itinéraires selon les sens de circulation d'OpenStreetMap, 547 places tirées des parkings et du stationnement cartographiés. Elles freinent devant le visiteur, les passants, le tram et les autres voitures.
 - Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel. Les feux tricolores ne sont pas simulés.
