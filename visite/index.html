@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avignon à pied</title><meta name="description" content="Avignon en 3D à hauteur de piéton : palais des Papes, centre ancien, gare et tramway."><meta property="og:type" content="website"><meta property="og:title" content="Avignon en 3D, à hauteur de piéton"><meta property="og:description" content="Une visite à pied ou à vélo dans le navigateur, par Cartosphere."><meta property="og:url" content="https://cartosphere.github.io/avignon-openworld-centre/"><meta property="og:image" content="https://cartosphere.github.io/avignon-openworld-centre/docs/images/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./js/three.module.js","three/addons/":"./js/addons/","three-mesh-bvh":"./js/three-mesh-bvh.js"}}</script></head>
+<body>
+<canvas id="vue" tabindex="0" aria-label="Maquette 3D du centre d'Avignon. Flèches ou ZQSD pour marcher, E pour prendre le vélo, souris pour regarder."></canvas>
+<div id="noms" aria-hidden="true"></div>
+<h1>Avignon <span id="lieu"></span></h1>
+<p id="aide">Cliquez pour regarder autour de vous. <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches pour marcher, <kbd>Maj</kbd> pour courir, <kbd>Espace</kbd> pour sauter, <kbd>F</kbd> pour voler, <kbd>E</kbd> pour prendre le vélo.</p>
+<div id="charge" role="status"><p>Avignon se construit… <output id="pc">0 %</output></p></div>
+<nav id="barre" aria-label="Commandes">
+ <button id="b-pied" aria-pressed="true">À pied</button><button id="b-velo" aria-pressed="false">À vélo</button><button id="b-maq" aria-pressed="false"><span class="long">Vue d'ensemble</span><span class="court">Vue</span></button>
+ <button popovertarget="p-bal" id="b-bal">Balade</button><button popovertarget="p-lieux" id="b-lieux">Lieux</button><button popovertarget="p-lum" id="b-lum">Lumière</button><button popovertarget="p-cred" id="b-cred">Sources</button>
+</nav>
+<section id="p-bal" popover aria-labelledby="h-bal">
+ <h2 id="h-bal">Du palais au Rhône</h2>
+ <p>Huit étapes, 1,7 km à vélo puis 500 m à pied. En chemin, dix détails à repérer : regardez-les un instant, ils s'inscrivent dans le carnet.</p>
+ <p class="act"><button id="b-go" class="fort">Commencer la balade</button><button id="b-zero" class="lien" hidden>Tout effacer</button></p>
+ <h3>Étapes</h3><ol id="l-et"></ol>
+ <h3>Carnet <span id="n-de"></span></h3><ul id="l-de"></ul>
+</section>
+<dialog id="etape" popover="manual" aria-labelledby="e-t"><button id="e-x" aria-label="Fermer la fiche">×</button><p id="e-n"></p><h2 id="e-t"></h2><p id="e-p"></p><p id="e-i"></p><button id="e-suite" class="fort"></button></dialog>
+<div id="cap" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2.5 19.5 20 12 16.2 4.5 20Z"/></svg><p><span id="c-n"></span> <b id="c-d"></b></p></div>
+<div id="loupe" hidden aria-hidden="true"></div>
+<div id="trouve" role="status"><p id="t-n"></p><p id="t-t"></p><p id="t-p"></p></div>
+<p id="dit" role="status"></p><p id="annonce" role="status"></p>
+<nav id="p-lieux" popover aria-label="Lieux"></nav>
+<div id="p-lum" popover aria-label="Lumière">
+ <label for="heure">Heure <output id="h-txt"></output></label><input type="range" id="heure" min="6.5" max="24" step="0.1" value="17.2">
+ <label class="c"><input type="checkbox" id="c-noms" checked> Noms des monuments</label>
+ <label class="c"><input type="checkbox" id="c-photo"> Points de vue photo Panoramax</label>
+ <label class="c"><input type="checkbox" id="c-fin" checked> Rendu détaillé</label>
+</div>
+<div id="p-cred" popover aria-label="Sources"></div>
+<dialog id="d-photo"><form method="dialog"><button aria-label="Fermer la photo">Fermer</button></form><img id="i-photo" alt=""><p id="t-photo"></p></dialog>
+<script type="module" src="main.js"></script></body></html>

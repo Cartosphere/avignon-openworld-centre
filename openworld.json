@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Open3DWorld/openworldfrance/main/format/openworld.schema.json",
+  "format": "openworld",
+  "version": 1,
+  "commune": {
+    "nom": "Avignon",
+    "code_insee": "84007"
+  },
+  "carte": {
+    "titre": "Avignon : Palais des Papes, Rocher des Doms et centre ancien",
+    "auteur": "Cartosphere",
+    "code": "https://github.com/Cartosphere/avignon-openworld-centre",
+    "techno": "Python, LiDAR HD, Panoramax, Three.js",
+    "style": "realiste",
+    "apercu": "openworld/apercu.jpg",
+    "demo": "https://cartosphere.github.io/avignon-openworld-centre/"
+  },
+  "licences": {
+    "code": "PolyForm Noncommercial 1.0.0",
+    "modeles": "ODbL 1.0"
+  },
+  "origine": {
+    "lat": 43.9514747,
+    "lon": 4.8064602,
+    "altitude_m": 20.0
+  },
+  "emprise": {
+    "ouest": -382,
+    "est": 382,
+    "sud": -382,
+    "nord": 382
+  },
+  "modele": "openworld/carte.glb",
+  "sources": [
+    {
+      "nom": "IGN LiDAR HD",
+      "licence": "Licence Ouverte 2.0"
+    },
+    {
+      "nom": "IGN BD TOPO",
+      "licence": "Licence Ouverte 2.0"
+    },
+    {
+      "nom": "IGN BD ORTHO",
+      "licence": "Licence Ouverte 2.0"
+    },
+    {
+      "nom": "Panoramax, campagne octobre 2024, producteur SOGEFI",
+      "licence": "Licence Ouverte 2.0"
+    },
+    {
+      "nom": "© les contributeurs OpenStreetMap",
+      "licence": "ODbL 1.0"
+    },
+    {
+      "nom": "Relevés 3D de l'auteur (place du Palais, Rocher des Doms, rue Banasterie)",
+      "licence": "CC BY-NC 4.0 pour les relevés ; formes simplifiées dans la carte : ODbL 1.0"
+    },
+    {
+      "nom": "Panoramax, photos de 2017 à 2024 (référence de formes)",
+      "licence": "Licence Ouverte 2.0 et CC BY-SA 4.0"
+    }
+  ],
+  "totem": {
+    "nom": "Palais des Papes",
+    "lien": "https://github.com/Open3DWorld/FranceTotem/tree/main/totems/84-avignon"
+  },
+  "autorisation_affichage": false
+}

@@ -1,0 +1,41 @@
+# Avignon en 3D, à hauteur de piéton
+
+**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied ou à vélo, de jour comme de nuit. De préférence sur ordinateur ; la visite complète pèse environ 200 Mo.
+
+![Palais des Papes](docs/images/palais.jpg)
+
+| | |
+|---|---|
+| ![Rue de la République](docs/images/republique.jpg) | ![Tramway devant les remparts](docs/images/tram.jpg) |
+| ![Palais des Papes, la nuit](docs/images/palais_nuit.jpg) | ![Vue d'ensemble](docs/images/ensemble.jpg) |
+
+## Contenu
+
+- `visite/` : la visite (Three.js, fichiers statiques). En local : `node demarrer.mjs` dans ce dossier.
+- `openworld.json` et `openworld/` : la carte du centre, au format [OpenWorld France](https://github.com/Open3DWorld/openworldfrance). La carte de la gare est dans [avignon-openworld-gare](https://github.com/Cartosphere/avignon-openworld-gare).
+- `code/` : les scripts de fabrication (Python). Les données sources ne sont pas incluses.
+- `docs/METHODE.md` : la méthode détaillée, avec ce qui est relevé et ce qui est interprété.
+
+## Fidélité
+
+Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinées en 3D d'après des photos Panoramax ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. Ornements, mobilier et plantes sont en partie interprétés, et les passages du tram ne suivent pas l'horaire réel. Cette maquette n'est pas un document de mesure.
+
+La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n'est pas encore proposée à OpenWorld France.
+
+## Sources
+
+- IGN : LiDAR HD, BD TOPO, BD ORTHO (Licence Ouverte 2.0)
+- © les contributeurs OpenStreetMap (ODbL 1.0)
+- Panoramax : campagne d'octobre 2024, producteur SOGEFI (Licence Ouverte 2.0) ; autres photos de 2017 à 2026 comme référence de formes (Licence Ouverte 2.0 et CC BY-SA 4.0)
+- Relevés 3D de Cartosphere : place du Palais, rue Banasterie, Rocher des Doms
+
+## Licences
+
+| Élément | Licence |
+|---|---|
+| Code et visite | [PolyForm Noncommercial 1.0.0](LICENSE) : usage non commercial. Pour un usage commercial, contactez Cartosphere. |
+| Relevés 3D de Cartosphere, dont le jardin du Rocher des Doms (`visite/data/parc*.bin`) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) |
+| Modèles 3D (`*.glb`) et données tirées d'OpenStreetMap (enseignes, plaques de rue, mobilier, arbres, voies du tram, tracé de la balade) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Three.js et three-mesh-bvh (`visite/js/`) | MIT, voir `visite/js/LICENCES.txt` |
+
+Contient des données d'OpenStreetMap, © les contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), disponibles sous licence ODbL.
