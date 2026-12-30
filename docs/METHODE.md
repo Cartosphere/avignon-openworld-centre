@@ -2,7 +2,7 @@
 
 - `visite/` : la visite. Lancer `node demarrer.mjs` dans ce dossier, puis ouvrir http://127.0.0.1:8791/. Les fichiers sont statiques et peuvent être déposés tels quels sur un hébergement web.
   La touche E, ou le bouton « À vélo », fait monter à vélo : Z pour pédaler, S pour freiner, Q et D pour tourner, Maj pour accélérer, Espace pour sonner.
-  Le bouton « Balade » propose un parcours en 8 étapes (1,7 km à vélo, puis 500 m à pied dans le jardin, où le vélo est interdit) et 10 détails à repérer. L'avancement reste dans le navigateur du visiteur, rien n'est envoyé.
+  Le bouton « Balade » propose un parcours en 8 étapes (1,7 km à vélo, puis 500 m à pied dans le jardin, où le vélo est interdit) et 10 détails à repérer. L'avancement reste dans le navigateur du visiteur, il n'est pas envoyé.
 - Deux cartes au format OpenWorld France (`openworld.json`, `openworld/carte.glb`, `openworld/apercu.jpg`) : le centre dans ce dépôt, la gare dans [avignon-openworld-gare](https://github.com/Cartosphere/avignon-openworld-gare).
   La visite se télécharge au fil de la marche. Mesuré place de l'Horloge : 44 Mo sur téléphone, dont 16 Mo avant les premières textures ; 86 Mo sur ordinateur, dont 22 Mo. Le jardin du Rocher des Doms, la Villa Créative et les autres quartiers s'ajoutent quand on s'en approche.
 - `code/` : scripts de fabrication (Python et Three.js). Ils attendent les données sources, qui ne sont pas incluses.
@@ -160,6 +160,10 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 - Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
 - `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université.
+
+## Mesure d'audience
+
+`visite/compteur.js` compte les visites avec l'Umami de Cartosphere, sans cookie. Il ne s'active que sur `cartosphere.github.io` : une copie locale ou déposée ailleurs n'envoie rien. Il note aussi le temps de chargement, les lieux choisis dans la liste, la balade, le vélo, les sources et la surprise trouvée.
 
 ## Rue de la Banasterie
 

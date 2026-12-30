@@ -15,7 +15,7 @@ export async function oeuf({P,N,nuit,dit}){const J=await fetch('data/oeuf.json')
  const O={G,get actif(){return on>0},
   /** vrai si le regard ou le doigt vise le repère, à moins de 7 m */
   vise(p,cam){if(!G.visible||cam.position.distanceTo(C)>7)return false;X.setFromCamera(p,cam);return X.ray.distanceSqToPoint(C)<.16},
-  lance(){if(on>0)return;on=22;tour=1;u.set(P.x,P.z,0,1);fiche('Cartosphere','La ville devient une carte','Courbes tous les 25 cm au sol, tous les mètres sur les murs. Tout revient dans un instant.',9000)},
+  lance(){if(on>0)return;on=22;dispatchEvent(new Event('cartosphere:clin'));tour=1;u.set(P.x,P.z,0,1);fiche('Cartosphere','La ville devient une carte','Courbes tous les 25 cm au sol, tous les mètres sur les murs. Tout revient dans un instant.',9000)},
   suit(dt,cam){const d=cam.position.distanceTo(C);G.visible=d<90;if(G.visible){e+=dt;tour=Math.max(0,tour-dt*.45);const k=1-Math.min(1,Math.max(0,(d-3)/5));v.position.y=1.32+.03*Math.sin(e*1.7)+.05*k;t.rotation.y+=dt*(.5+k*1.2+tour*9);v.rotation.y=Math.sin(e*.6)*.28*(1-k)+tour*tour*12.566;
     if(d<3.6&&!vu){vu=true;fiche('Bien trouvé','Cartosphere est ici','Vous êtes à l’arrière de la Villa Créative. Touchez le repère, ou appuyez sur Entrée.',9000)}if(d>14)vu=false}
    if(on>0){on-=dt;const w=22-on;u.z=2+w*w*2.2+w*6;u.w=Math.min(1,on/2.5);if(on<=0)u.w=0}}};
