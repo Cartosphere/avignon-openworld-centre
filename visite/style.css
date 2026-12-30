@@ -48,3 +48,4 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #viseur{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 20px);padding:10px 12px;border-radius:12px;background:var(--pierre);color:var(--encre)}
 #viseur[hidden]{display:none}#viseur p{margin:0 0 0 4px}#v-pc{min-width:3ch;font-variant-numeric:tabular-nums}
 .viseur #barre,.viseur #aide,.viseur #noms,.viseur #cap,.viseur #loupe,.viseur #dit{visibility:hidden}
+#barre[inert]{opacity:.45}

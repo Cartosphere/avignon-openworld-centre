@@ -17478,6 +17478,7 @@ class WebGLRenderer {
 			const frontFaceCW = ( object.isMesh && object.matrixWorld.determinantAffine() < 0 );
 
 			const program = setProgram( camera, scene, geometry, material, object );
+			if ( program === null ) return; // Cartosphere : matiere encore en preparation
 
 			state.setMaterial( material, frontFaceCW );
 
@@ -18848,6 +18849,20 @@ class WebGLRenderer {
 					_nodesHandler.onUpdateProgram( material, program, materialProperties );
 
 				}
+
+			}
+
+			// Cartosphere : si renderer.attente existe, un objet dont la matiere n'est pas prete est saute au lieu de figer la page
+			if ( _this.attente ) {
+
+				if ( ( _this.attente.tout || materialProperties.vu !== true ) && program.isReady() === false ) {
+
+					_this.attente.n ++;
+					return null;
+
+				}
+
+				materialProperties.vu = true;
 
 			}
 

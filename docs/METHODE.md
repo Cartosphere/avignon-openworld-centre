@@ -158,6 +158,7 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 - Trois niveaux, choisis selon l'appareil et modifiables dans « Lumière » : léger (téléphone), standard, ultra. La visite baisse d'elle-même la définition si l'image ralentit.
 - La ville détaillée est découpée en 178 dalles d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
 - Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
+- Première ouverture : les matières (une cinquantaine de programmes graphiques) se préparent toutes en même temps au lieu d'une par une, et la page ne se fige plus. Mesuré en local sur un PC : 17,6 secondes avant, 8,3 après. Cela tient à deux courts ajouts signés « Cartosphere » dans `visite/js/three.module.js`, à reporter si three.js est mis à jour, et à `matieres()` dans `visite/main.js`.
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
 - `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université.
 
