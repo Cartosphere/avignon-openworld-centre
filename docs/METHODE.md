@@ -77,6 +77,14 @@ Le résultat est une image par secteur (`visite/data/profil.png` : profil, dista
 - Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel. Les feux tricolores ne sont pas simulés.
 - Deux cases du panneau « Lumière » les masquent. Les cartes OpenWorld France n'en ont pas.
 
+### Carrousel de la place de l'Horloge
+
+- Emplacement : contour OpenStreetMap (way 234587008). Toiture : cône ajusté sur le LiDAR HD, 5,2 m de rayon, sommet à environ 7 m du sol.
+- Formes et couleurs : photos Panoramax de 2017 et 2024 (CC BY-SA 4.0), consultées et non reproduites. Douze travées, deux étages, chevaux blancs, nacelles à ailes et dauphins, nacelles à parasol, escalier rouge, caisse « La Belle Époque ».
+- Fabrication : panneaux en relief (`code/src/carrousel.py`), chevaux sculptés (`code/src/carrousel_cheval.py`), réunis par `code/src/carrousel_pack.py`. La structure, l'éclairage et la rotation sont dans `visite/carrousel.js`.
+- Il tourne 78 secondes, s'arrête 20 secondes et s'illumine la nuit. Le visiteur, le vélo et les passants le contournent : 9 trajets sur 845 déviés par `code/src/carrousel_trajets.py`, à relancer après `vie2.py`.
+- Interprété : paysages peints, nombre et place des chevaux et des nacelles, vitesse. Absent : grilles de fermeture et barrière. Les cartes OpenWorld France n'ont pas le carrousel.
+
 ### Parvis de la gare et tramway
 
 - Plan du parvis (`code/gare/src/esplanade.py`) : orthophoto actuelle de l'IGN. Voies, quais et arbres : OpenStreetMap. Altitudes : LiDAR HD. Formes du mobilier, des abris et des pavillons : photos Panoramax de 2024 à 2026.
