@@ -34,8 +34,12 @@
  <label class="c"><input type="checkbox" id="c-voit" checked> Voitures</label>
  <label class="c"><input type="checkbox" id="c-pass" checked> Passants</label>
  <label class="c"><input type="checkbox" id="c-photo"> Points de vue photo Panoramax</label>
- <label class="c"><input type="checkbox" id="c-fin" checked> Rendu détaillé</label>
+ <fieldset class="temps"><legend>Qualité d'image</legend>
+  <label><input type="radio" name="qualite" value="auto" checked><span>Auto</span></label><label><input type="radio" name="qualite" value="leger"><span>Légère</span></label><label><input type="radio" name="qualite" value="standard"><span>Standard</span></label><label><input type="radio" name="qualite" value="ultra"><span>Ultra</span></label>
+ </fieldset>
+ <button id="b-photo" class="fort">Prendre une photo <kbd>P</kbd></button>
 </div>
+<div id="viseur" hidden><p role="status"><span id="v-t">L'image s'affine…</span></p><output id="v-pc"></output><button id="v-ok" class="fort">Enregistrer l'image</button><button id="v-x" class="fort">Reprendre la visite</button></div>
 <div id="p-cred" popover aria-label="Sources"></div>
 <dialog id="d-photo"><form method="dialog"><button aria-label="Fermer la photo">Fermer</button></form><img id="i-photo" alt=""><p id="t-photo"></p></dialog>
 <script type="module" src="main.js"></script></body></html>

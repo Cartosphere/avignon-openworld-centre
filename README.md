@@ -1,6 +1,6 @@
 # Avignon en 3D, à hauteur de piéton
 
-**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied ou à vélo, de jour comme de nuit. De préférence sur ordinateur : environ 87 Mo à charger au départ, puis 44 Mo de plus en entrant dans le jardin du Rocher des Doms (22 Mo sur téléphone).
+**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied ou à vélo, de jour comme de nuit. La ville se charge au fil de la marche. Place de l'Horloge : environ 86 Mo sur ordinateur, 44 Mo sur téléphone. Les relevés 3D s'ajoutent quand on s'en approche : jardin du Rocher des Doms (44 Mo, ou 22 Mo sur téléphone) et Villa Créative (37 Mo, ou 10 Mo).
 
 ![Palais des Papes](docs/images/palais.jpg)
 
@@ -18,7 +18,7 @@
 
 ## Fidélité
 
-Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinées en 3D d'après des photos Panoramax ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. Dans 137 rues, le revêtement est lu sur des photos Panoramax ; ailleurs il vient d'OpenStreetMap. Ornements, mobilier et plantes sont en partie interprétés. Passants, voitures et passages du tram sont inventés. Cette maquette n'est pas un document de mesure.
+Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinées en 3D d'après des photos Panoramax ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque, comme les 3 105 façades courantes du quartier des Teinturiers et de l'université. Dans 137 rues, le revêtement est lu sur des photos Panoramax ; ailleurs il vient d'OpenStreetMap. Ornements, mobilier et plantes sont en partie interprétés. Passants, voitures et passages du tram sont inventés. Cette maquette n'est pas un document de mesure.
 
 La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n'est pas encore proposée à OpenWorld France.
 
@@ -28,15 +28,15 @@ La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n
 - © les contributeurs OpenStreetMap (ODbL 1.0)
 - Panoramax : campagne d'octobre 2024, producteur SOGEFI (Licence Ouverte 2.0) ; autres photos de 2017 à 2026 comme référence de formes (Licence Ouverte 2.0 et CC BY-SA 4.0)
 - Fotoshi : photos de @jlzimmermann (CC BY 4.0), consultées et non reproduites, pour les monuments du square Agricol-Perdiguier, les devantures de la rue de la République et une devanture de la place des Corps-Saints
-- Relevés 3D de Cartosphere : place du Palais, rue Banasterie, Rocher des Doms
+- Relevés 3D de Cartosphere : place du Palais, rue Banasterie, Rocher des Doms, Villa Créative
 
 ## Licences
 
 | Élément | Licence |
 |---|---|
 | Code et visite | [PolyForm Noncommercial 1.0.0](LICENSE) : usage non commercial. Pour un usage commercial, contactez Cartosphere. |
-| Relevés 3D de Cartosphere, dont le jardin du Rocher des Doms (`visite/data/parc*.bin`) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) |
-| Modèles 3D (`*.glb`) et données tirées d'OpenStreetMap (enseignes, plaques de rue, mobilier, arbres, voies du tram, tracé de la balade, revêtements, stationnement et itinéraires) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| Relevés 3D de Cartosphere, dont le jardin du Rocher des Doms (`visite/data/parc*.bin`) et la Villa Créative (`visite/data/villa*.bin`) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) |
+| Modèles 3D (`*.glb`, `visite/data/dalles/`, `visite/data/loin/`) et données tirées d'OpenStreetMap (enseignes, plaques de rue, mobilier, arbres, voies du tram, tracé de la balade, revêtements, stationnement et itinéraires) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Three.js et three-mesh-bvh (`visite/js/`) | MIT, voir `visite/js/LICENCES.txt` |
 
 Contient des données d'OpenStreetMap, © les contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright), disponibles sous licence ODbL.

@@ -64,7 +64,7 @@ for r in j['R']:
     X[:,1]=nd.gaussian_filter1d(X[:,1],1.);ro.append(ajoute(X)+[[int(v*10) for v in r['v'][::3]]])
 print('itinéraires gardés',len(ro),'/',len(j['R']),'points gênés',bl)
 K=f32('vie_parc').reshape(-1,9);K=K[K[:,1]>-90];pk=[]
-_q=np.c_[K[:,0]*cg+K[:,2]*sg,K[:,0]*sg-K[:,2]*cg]/k;import shapely as _s;_pl=_s.union_all([_s.Polygon(np.array(p)-[50,742]).buffer(2) for p in([(149.5,-5.),(158.,-4.),(166.,-14.),(178.,-33.),(183.5,-41.),(178.5,-46.),(171.,-52.),(176.,-80.),(180.,-91.),(165.,-92.),(168.8,-124.),(148.,-126.),(141.,-124.),(142.,-108.),(144.,-90.),(147.,-66.),(151.5,-40.)],[(4,-47),(92,-55),(92,25),(41,24),(16,5),(6,-2)])]);_m=~_s.contains_xy(_pl,_q);print('véhicules retirés des places piétonnes',int((~_m).sum()));K=K[_m]
+_q=np.c_[K[:,0]*cg+K[:,2]*sg,K[:,0]*sg-K[:,2]*cg]/k;import shapely as _s;_pl=_s.union_all([_s.Polygon(np.array(p)-[50,742]).buffer(2) for p in([(149.5,-5.),(158.,-4.),(166.,-14.),(178.,-33.),(183.5,-41.),(178.5,-46.),(171.,-52.),(176.,-80.),(180.,-91.),(165.,-92.),(168.8,-124.),(148.,-126.),(141.,-124.),(142.,-108.),(144.,-90.),(147.,-66.),(151.5,-40.)],[(4,-47),(92,-55),(92,25),(41,24),(16,5),(6,-2)],[(259,108),(268,106),(274,124),(262,127)])]);_m=~_s.contains_xy(_pl,_q);print('véhicules retirés des places piétonnes',int((~_m).sum()));K=K[_m]
 for c in K:
     u=c[6:9]-c[3:6];s=1 if rng.random()<.5 else -1;u=u*s;pk+=[round(float(c[0]),2),round(float((c[1]+c[4]+c[7])/3),2),round(float(c[2]),2),round(float(np.arctan2(u[0],u[2])),3),round(float(np.arctan2(u[1],np.hypot(u[0],u[2]))),3)]
 as_=[];C_=np.concatenate(CH);T_=np.concatenate(TB)

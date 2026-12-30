@@ -1,0 +1,23 @@
+// Mode Photo : la scène se fige, puis l'image est la moyenne de dizaines de rendus légèrement décalés.
+// Chaque rendu déplace le soleil dans son disque et l'œil d'une fraction de pixel : pénombres vraies, feuillages nets, ombres de contact sans grain.
+import * as T from 'three';import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';import {Q} from './qualite.js';
+const hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
+class Cumul extends Pass{constructor(){super();this.enabled=false;this.n=0;this.fige=false;this.u={t:{value:null},p:{value:null},k:{value:1}};const V='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+  this.m=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.u,vertexShader:V,fragmentShader:'varying vec2 vUv;uniform sampler2D t,p;uniform float k;void main(){vec4 c=texture2D(t,vUv);gl_FragColor=k>=1.?c:mix(texture2D(p,vUv),c,k);}',depthTest:false,depthWrite:false}));
+  this.c={t:{value:null}};this.d=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.c,vertexShader:V,fragmentShader:'varying vec2 vUv;uniform sampler2D t;void main(){gl_FragColor=vec4(texture2D(t,vUv).rgb,1.);}',depthTest:false,depthWrite:false}))}
+ setSize(w,h){this.w=w;this.h=h;this.rend();this.n=0}
+ rend(){this.a?.dispose();this.b?.dispose();this.a=this.b=null}
+ render(r,W,R){if(!this.a){const o={type:r.extensions.has('EXT_color_buffer_float')?T.FloatType:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter};this.a=new T.WebGLRenderTarget(this.w,this.h,o);this.b=new T.WebGLRenderTarget(this.w,this.h,o)}
+  if(!this.fige){this.u.t.value=R.texture;this.u.p.value=this.a.texture;this.u.k.value=1/(++this.n);r.setRenderTarget(this.b);this.m.render(r);[this.a,this.b]=[this.b,this.a]}
+  this.c.t.value=this.a.texture;r.setRenderTarget(this.renderToScreen?null:W);this.d.render(r)}}
+export function photo(X){const{rd,cam,sol,comp,uAO,U,avant,taille,etat}=X,$=s=>document.querySelector(s),cum=new Cumul(),N={leger:32,standard:64,ultra:96}[Q.nom],P={cum,on:false,n:0,N};let g=null;
+ const a=new T.Vector3(),b=new T.Vector3(),ray=uAO.ray;
+ P.entre=()=>{if(P.on||etat.film)return;document.exitPointerLock?.();for(const p of document.querySelectorAll('[popover]:popover-open'))p.hidePopover();g={s:sol.shadow.radius,v:etat.vue()};P.on=true;P.n=0;cum.enabled=true;cum.n=0;cum.fige=false;sol.shadow.radius=.6;P.pr=Q.nom==='leger'?null:Math.min(Q.nom==='ultra'?2.5:2,Math.max(devicePixelRatio,Q.nom==='ultra'?2:1),Math.sqrt(9.5e6/(innerWidth*innerHeight)));taille();document.body.classList.add('viseur');$('#viseur').hidden=false;$('#v-x').focus()};
+ P.sort=()=>{if(!P.on)return;P.on=false;P.pr=null;cum.enabled=false;cam.clearViewOffset();uAO.jj.value=0;sol.shadow.radius=g.s;taille();cum.rend();etat.vue(g.v);document.body.classList.remove('viseur');$('#viseur').hidden=true;X.ombre(true);$('#vue').focus()};
+ P.tour=t=>{if(P.n>=N)return;const i=++P.n,S=U.soleil.value,w=innerWidth,h=innerHeight,p=rd.getPixelRatio();cam.setViewOffset(w,h,(hal(i,2)-.5)/p,(hal(i,3)-.5)/p,w,h);
+  a.set(-S.z,0,S.x).normalize();b.crossVectors(S,a);const r=.0068*Math.sqrt(hal(i,5)),q=hal(i,7)*Math.PI*2;sol.position.copy(sol.target.position).addScaledVector(S,700).addScaledVector(a,Math.cos(q)*r*700).addScaledVector(b,Math.sin(q)*r*700);sol.updateMatrixWorld();rd.shadowMap.needsUpdate=true;uAO.jj.value=hal(i,11);
+  avant(t);comp.render();$('#v-pc').textContent=P.n<N?Math.round(100*P.n/N)+' %':'';$('#v-t').textContent=P.n<N?"L'image s'affine…":"L'image est prête.";};
+ P.image=()=>{cum.fige=true;comp.render();const c=document.createElement('canvas'),s=rd.domElement;c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);cum.fige=false;const e=Math.max(11,c.height/62);x.font=`${e}px "Segoe UI",system-ui,sans-serif`;x.textAlign='right';x.fillStyle='#fff';x.shadowColor='#000a';x.shadowBlur=e*.5;x.fillText('Avignon à pied, Cartosphere. Données IGN, OpenStreetMap',c.width-e,c.height-e);return c};
+ $('#v-ok').onclick=()=>P.image().toBlob(f=>{const l=document.createElement('a'),u=URL.createObjectURL(f);l.href=u;l.download='avignon-'+etat.lieu().normalize('NFD').replace(/[^\w]+/g,'-').toLowerCase()+'.png';l.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)},'image/png');
+ $('#v-x').onclick=P.sort;$('#b-photo').onclick=P.entre;
+ addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input[type=text],dialog:modal *'))return;if(P.on){if(e.code==='Escape'||e.code==='KeyP'||/^(Arrow|Key[WASDQZ])/.test(e.code)){e.preventDefault();P.sort()}}else if(e.code==='KeyP')P.entre()});return P}

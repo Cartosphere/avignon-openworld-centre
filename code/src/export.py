@@ -44,7 +44,7 @@ def mat(m):
     if m=='sol':p['baseColorTexture']=t(jpg(ortho_carte() if OW else ortho(),2048 if OW else 3520,54 if OW else 88),False)
     elif m in TU: # tuile éclaircie : la teinte vient de l'orthophoto (couleurs de sommets)
         n_=m.split('_')[1];b_=np.asarray(Image.open(f'data/tex/sol_{n_}.png').convert('RGB')).astype(float)/255;b_=b_/b_.mean((0,1))*(.82 if n_=='tuile' else .70);p['baseColorTexture']=t(jpg((b_.clip(0,1)*255).astype('u1'),512,70)) if n_ not in TD else dict(index=TD[n_][0]);nt=TD[n_][1] if n_ in TD else tex(jpg(f'data/tex/sol_{n_}_n.png',512,70));d['normalTexture']=dict(index=nt,scale=.8);TD[n_]=(p['baseColorTexture']['index'],nt)
-    elif m in('pierre','rempart','tuile','enduit','taille'):
+    elif m in("pierre","rempart","rempart2","tuile","enduit","taille"):
         p['baseColorTexture']=t(jpg(f'data/tex/{m}.png',512 if OW else 2048,70 if OW else 86));
         if not OW or m=='pierre':d['normalTexture']=t(jpg(f'data/tex/{m}_n.png',512 if OW else 1024,72 if OW else 88));d['normalTexture']['scale']=.8
     elif m=='taille_claire':p['baseColorTexture']=dict(index=[q for q in G['materials'] if q['name']=='taille'][0]['pbrMetallicRoughness']['baseColorTexture']['index']) if any(q['name']=='taille' for q in G['materials']) else t(jpg('data/tex/taille.png',512,80));p['baseColorFactor']=[.93**2.2,.87**2.2,.75**2.2,1]

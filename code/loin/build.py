@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from shapely import affinity,contains_xy,STRtree,make_valid
 from concurrent.futures import ProcessPoolExecutor
 OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km dans le repère local
-SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392)])
+SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392)])
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
 def zp(x,y):return mc(mp,[(CY+D-np.asarray(y))/(2*D)*1601-.5,(np.asarray(x)-CX+D)/(2*D)*1601-.5],order=1,mode='nearest')
 def zl(x,y):return mc(ml,[(CY+52000-np.asarray(y))/104000*1401-.5,(np.asarray(x)-CX+52000)/104000*1401-.5],order=1,mode='nearest')

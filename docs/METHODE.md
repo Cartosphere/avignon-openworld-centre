@@ -4,7 +4,7 @@
   La touche E, ou le bouton « À vélo », fait monter à vélo : Z pour pédaler, S pour freiner, Q et D pour tourner, Maj pour accélérer, Espace pour sonner.
   Le bouton « Balade » propose un parcours en 8 étapes (1,7 km à vélo, puis 500 m à pied dans le jardin, où le vélo est interdit) et 10 détails à repérer. L'avancement reste dans le navigateur du visiteur, rien n'est envoyé.
 - Deux cartes au format OpenWorld France (`openworld.json`, `openworld/carte.glb`, `openworld/apercu.jpg`) : le centre dans ce dépôt, la gare dans [avignon-openworld-gare](https://github.com/Cartosphere/avignon-openworld-gare).
-  Les fichiers de la visite pèsent environ 200 Mo. En ligne, compressés par l'hébergeur, il faut environ 87 Mo pour démarrer, puis 44 Mo pour le jardin du Rocher des Doms (22 Mo sur téléphone).
+  La visite se télécharge au fil de la marche. Mesuré place de l'Horloge : 44 Mo sur téléphone, dont 16 Mo avant les premières textures ; 86 Mo sur ordinateur, dont 22 Mo. Le jardin du Rocher des Doms, la Villa Créative et les autres quartiers s'ajoutent quand on s'en approche.
 - `code/` : scripts de fabrication (Python et Three.js). Ils attendent les données sources, qui ne sont pas incluses.
 
 ## Avant de proposer les cartes
@@ -22,7 +22,7 @@ Limites du format : 500 000 triangles et 15 Mo.
 
 ## Ce qui est relevé, ce qui ne l'est pas
 
-Le panneau « Sources » de la visite le détaille. En bref : volumes et hauteurs viennent du LiDAR HD de l'IGN ; 911 façades sont redessinées d'après les photos Panoramax d'octobre 2024 ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque.
+Le panneau « Sources » de la visite le détaille. En bref : volumes et hauteurs viennent du LiDAR HD de l'IGN ; 911 façades sont redessinées d'après les photos Panoramax d'octobre 2024 ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. S'y ajoutent 3 105 façades du quartier des Teinturiers et de l'université, toutes dessinées par règles pour l'instant.
 
 Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale et basilique Saint-Pierre sont modelés d'après le LiDAR, la BD TOPO et des photos de référence ; leurs ornements sont interprétés. Les escaliers suivent OpenStreetMap et les hauteurs du LiDAR.
 
@@ -119,7 +119,7 @@ Un second relevé (24 avril 2026, 10 h 24) couvre la partie nord et le belvédè
 
 Le format OpenWorld France n'accepte pas les splats. Dans la carte, le jardin est donc modelé : couleurs du sol, contour du bassin et forme des houppiers tirés du relevé ; kiosque, statue, margelle et barrière redessinés à leurs dimensions.
 
-La ville au-delà des deux secteurs vient de la BD TOPO et de la BD ORTHO : volumes simples, floue de près.
+La ville au-delà des trois secteurs vient de la BD TOPO et de la BD ORTHO : volumes simples, floue de près.
 
 ## Jardins du Palais des Papes
 
@@ -153,6 +153,40 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 | Carte centre | 2,3 % |
 | Carte gare | 0,4 % |
 
+## Qualité d'image et téléchargement
+
+- Trois niveaux, choisis selon l'appareil et modifiables dans « Lumière » : léger (téléphone), standard, ultra. La visite baisse d'elle-même la définition si l'image ralentit.
+- La ville détaillée est découpée en 178 dalles d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
+- Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
+- Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
+- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université.
+
+## Rue de la Banasterie
+
+`code/src/banasterie.py` : chapelle des Pénitents Noirs de la Miséricorde et mur de l'ancienne prison Sainte-Anne. Les volumes viennent du relevé 3D de l'auteur et du LiDAR HD, car la BD TOPO ignore le mur et simplifie trop l'emprise de la chapelle. Le grand relief de la façade est une interprétation, pas une copie.
+
+## Rue des Teinturiers, université, Villa Créative
+
+Troisième secteur de la visite, à l'est (`code/est/src`, fichiers dans `visite/data/est/`). Les cartes OpenWorld France ne le contiennent pas.
+
+- Rue des Teinturiers (`teinturiers.py`) : canal creusé dans le terrain, parapets, passerelles, pompe, portail des Pénitents Gris. Tracé, largeurs et niveau de l'eau viennent du LiDAR HD, les formes de photos Panoramax consultées et non reproduites. Les quatre roues tournent dans la page (`visite/roues.js`) ; vitesse et détails interprétés.
+- Université (`univ.py`) : façade, parvis et hall d'entrée. Le mur ouest et le plafond du hall ne sont visibles sur aucune photo ; ils sont complétés par symétrie. `code/src/hall_sol.py` pose les dalles du hall, à relancer après `revet.py`.
+- Villa Créative (`code/src/villa3dgs.py`) : relevé 3DGS de l'auteur, environ 7 000 m². 2,95 millions de splats sur ordinateur (37 Mo), 0,83 million sur téléphone (10 Mo), chargés à l'approche. Ciel pris dans les arbres effacé, véhicules garés floutés.
+- Façades courantes : 3 105, dessinées par règles d'architecture, aucune lue sur photo pour l'instant. Enseignes et plaques de rue d'après OpenStreetMap.
+- Passants : 152 trajets (`code/src/vie_est.py`, à relancer après `vie2.py`). Pas de voitures en circulation dans ce secteur.
+
+### Intérieurs
+
+Un intérieur n'est ajouté que s'il existe des photos, un plan ou un relevé fiables. Le hall de l'université est le premier. Il n'est dessiné qu'à proximité de la porte.
+
+### Ajouter un quartier
+
+1. Télécharger LiDAR HD, BD TOPO, BD ORTHO et OpenStreetMap pour un carré d'environ 750 m.
+2. Lancer la même chaîne : terrain, bâtiments, revêtements, scène, export, dalles, lumière.
+3. Lire les façades sur Panoramax, puis modeler à la main les monuments. C'est l'étape la plus longue et la seule qui distingue un quartier fidèle d'un quartier plausible.
+
+Au-delà des secteurs détaillés, la ville existe déjà en volumes simples.
+
 ## Droits sur les relevés
 
-Les reliefs du Palais des Papes, la rue Banasterie et le Rocher des Doms s'appuient sur les relevés 3D de l'auteur. Les relevés sont sous licence CC BY-NC 4.0 ; les formes simplifiées fondues dans les cartes suivent l'ODbL.
+Les reliefs du Palais des Papes, la rue Banasterie, le Rocher des Doms et la Villa Créative s'appuient sur les relevés 3D de l'auteur. Les relevés sont sous licence CC BY-NC 4.0 ; les formes simplifiées fondues dans les cartes suivent l'ODbL.

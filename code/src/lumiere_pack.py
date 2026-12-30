@@ -1,10 +1,10 @@
 """Assemble les deux secteurs en une seule grille (repère du centre), compacte en octets."""
 import numpy as np,gzip,json
 from concurrent.futures import ThreadPoolExecutor as X
-a,b=np.load('data/lum.npz'),np.load('gare/data/lum.npz');x0,y0,nx,ny=-448,-1140,202,374;NZ=14
+a,b,e_=np.load('data/lum.npz'),np.load('gare/data/lum.npz'),np.load('est/data/lum.npz');x0,y0,nx,ny=-448,-1140,396,374;NZ=14
 A=np.zeros((NZ,ny,nx,7,4),'f4');Z=np.zeros((ny,nx),'f4');V=np.zeros((ny,nx),bool)
 from scipy import ndimage as nd
-for D,dx,dy in((b,-50,-742),(a,0,0)): # le centre passe par-dessus la gare
+for D,dx,dy in((e_,734,-350),(b,-50,-742),(a,0,0)): # le centre passe par-dessus la gare
     H=float(D['H']);n=int(2*H/4);X_=x0+(np.arange(nx)+.5)*4-dx;Y_=y0+(np.arange(ny)+.5)*4-dy;i=(X_+H)/4-.5;j=(Y_+H)/4-.5;ii=np.where((i>=0)&(i<=n-1))[0];jj=np.where((j>=0)&(j<=n-1))[0];J,I=np.meshgrid(j[jj],i[ii],indexing='ij')
     for k in range(NZ):
         for s in range(7):

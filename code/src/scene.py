@@ -34,7 +34,7 @@ for r in T['eau']:
     if len(r)<3:continue
     t=tr.triangulate(dict(vertices=r,segments=[(i,(i+1)%len(r)) for i in range(len(r))]),'p');q=t['vertices'];F=t['triangles'];P=q[F];n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);F=np.where((n>0)[:,None],F,F[:,::-1]);s.add('eau',np.c_[q,np.full(len(q),zw)],F,q/20.)
 # --- bâti
-SKIP={148,379,895};import sol as SOL;from roche import contient as _ROCH;MONU={2,1,891,892,893};TOURS={142,373,376,377,378,380,791}
+SKIP={148,379,895,521};import sol as SOL;from roche import contient as _ROCH;MONU={2,1,891,892,893};TOURS={142,373,376,377,378,380,791}
 def clamp(b,c,r,z):
     k=np.hypot(*(b['toit_p'][:,:2]-c).T)<r;b['toit_p'][k,2]=np.minimum(b['toit_p'][k,2],z)
 clamp(B[895],np.array([72,11.2]),9.5,79);k=(np.abs(B[895]['toit_p'][:,0]-72)<7.6)&(np.abs(B[895]['toit_p'][:,1]-11.2)<7.6);clamp(B[895],np.array([72,11.2]),8.6,64.5);clamp(B[895],np.array([104,15.]),5,61.5);clamp(B[369],np.array([-92,-241.]),12,53.2)
@@ -224,6 +224,7 @@ import escaliers as ES;ES.pose(s,B,350,F3 is None)
 if CENTRE:HO.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,M.sol,M)
 s.clair=False;import stpierre
 if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);M.cathedrale(s);import cathedrale as CA,parvis,roche,massifs;CA.cathedrale(s,F3 is None);SOL.place(s,None,F3 is None);from tin import Tin;_ti=Tin(T['v'],T['f']);_z=lambda x,y:float(np.ma.filled(_ti(x,y),_TV[_kt.query([x,y])[1],2]));parvis.place(s,F3 is None,_z);roche.place(s,_z,F3 is None);M.beffroi(s,B[369]['P']);import remparts as RP;RP.place(s,REM,(60,-60),B,M.sol,lambda p:'arc')
+if CENTRE:import banasterie as BAN;BAN.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,_z)
 dk=lambda p:float(np.nan_to_num(M.D[int((p[1]+420)/.5),int((p[0]+430)/.5)],nan=0));X=np.linspace(0,1,40);a_,b_=np.array([-72.5,177.2]),np.array([-172.,315.5]);zz=np.array([dk(a_+(b_-a_)*t) for t in X]);k=(zz>23)&(zz<28);co=np.polyfit(X[k],zz[k],2);print('tablier',np.polyval(co,[0,.5,1]).round(1))
 M.pont(s,zw,lambda p:float(np.polyval(co,np.clip(((p-a_)@(b_-a_))/((b_-a_)@(b_-a_)),0,1))-.7))
 # murs de soutènement du rocher : parapet
@@ -284,7 +285,7 @@ if CENTRE:
     import champeaux;_p,_g=(lambda s_,e:PL.G((r['p0']+r['u']*s_+r['N']*e)[None])[0]),r['zs'];champeaux.place(s,_p,lambda y_:y_+r['z0']+PL.dz,F3 is None,lambda s_:float(_g[int(s_/.06)]))
 # --- arbres
 A=np.load('data/arbres.npy').copy();kc=[]
-if CENTRE:import verger as VG,passage;VG.place(s,AT=='vis');A=passage.arbres(VG.arbres(A,AT=='vis'));FM=massifs.mairie(s,None,F3 is None,_z);massifs.saint_pierre(s,F3 is None,_z);passage.place(s,_z,F3 is None)
+if CENTRE:import verger as VG,passage;VG.place(s,AT=='vis');A=BAN.arbres(passage.arbres(VG.arbres(A,AT=='vis')));FM=massifs.mairie(s,None,F3 is None,_z);massifs.saint_pierre(s,F3 is None,_z);passage.place(s,_z,F3 is None)
 # le LiDAR donne le centre du houppier : un tronc tombé sur la chaussée revient au bord du trottoir
 _ch=pickle.load(open('data/rue.pkl','rb'))['ch'].union(pickle.load(open('data/voies_pavees.pkl','rb'))).buffer(.75)
 for _i in range(len(A)):
@@ -319,7 +320,7 @@ if CENTRE: # rien d'accroché ni de posé devant la façade de l'Hôtel des Monn
     for k in [k for k in INST if k.startswith(('store','parasol','lanterne','table','chaise','jardiniere'))]:
         n_=len(INST[k]);INST[k]=[q for q in INST[k] if not dm(q)]
         if len(INST[k])<n_:print('retirés devant les Monnaies',k,n_-len(INST[k]))
-if CENTRE:massifs.retire(INST,FM);passage.retire(INST);roche.lanternes(INST,_z)
+if CENTRE:massifs.retire(INST,FM);passage.retire(INST);roche.lanternes(INST,_z);BAN.lanternes(INST,_z)
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 if F3:F3.DV.degage(INST,W)

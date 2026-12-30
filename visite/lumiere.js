@@ -1,5 +1,5 @@
 // Lumière indirecte précalculée (ciel visible et rebond du soleil), reflets de rue et intérieurs derrière les vitres
-import * as T from 'three';
+import {Q} from './qualite.js';import * as T from 'three';
 const gz=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 export const L={ciel:{value:null},a:{value:null},b:{value:null},m:{value:0},sol:{value:null},bo:{value:new T.Vector4()},di:{value:new T.Vector4()},rep:{value:new T.Vector3()},es:{value:new T.Color()},on:{value:0},cube:{value:null},pc:{value:new T.Vector3()},pr:{value:0}};
 export const LUMI=`
@@ -34,7 +34,7 @@ export async function charge(d,R,cg,sg){
  const [c,z]=await Promise.all([gz(d+'lum_0.bin'),gz(d+'lum_sol.bin')]);L.ciel.value=t3(c);const q=new Int16Array(z),h=new Uint16Array(q.length);for(let i=0;i<q.length;i++)h[i]=T.DataUtils.toHalfFloat(q[i]/100-R.alt);
  const s=L.sol.value=new T.DataTexture(h,J.nx,J.ny,T.RedFormat,T.HalfFloatType);s.minFilter=s.magFilter=T.LinearFilter;s.unpackAlignment=1;s.needsUpdate=true;
  const C=new Uint8Array(c);let jeton=0;const vol=i=>V[i]??=gz(d+`lum_${i+1}.bin`).then(t3);
- return{async heure(h){const H=J.heures,n=++jeton;let i=0;while(i<H.length-2&&h>H[i+1])i++;const m=Math.min(1,Math.max(0,(h-H[i])/(H[i+1]-H[i]))),[a,b]=await Promise.all([vol(i),vol(i+1)]);if(n!==jeton)return;L.a.value=a;L.b.value=b;L.m.value=m;L.on.value=1},
+ return{async heure(h){const H=J.heures,n=++jeton;let i=0;while(i<H.length-2&&h>H[i+1])i++;const m=Math.min(1,Math.max(0,(h-H[i])/(H[i+1]-H[i])));let a,b;if(Q.nom==='leger'){const c=m<.5?i:i+1;a=b=await vol(c);V.forEach((v,j)=>{if(v&&j!==c){V[j]=null;v.then(t=>t.dispose())}})}else[a,b]=await Promise.all([vol(i),vol(i+1)]);if(n!==jeton)return;L.a.value=a;L.b.value=b;L.m.value=m;L.on.value=1},
   ouvert(p){const x=(p.x*cg+p.z*sg)/R.k,y=(p.x*sg-p.z*cg)/R.k,i=Math.floor((x-J.x0)/J.c),j=Math.floor((y-J.y0)/J.c);if(i<0||j<0||i>=J.nx||j>=J.ny)return .5;const g=q[j*J.nx+i]/100-R.alt,k=Math.min(J.nz-1,Math.max(0,Math.round((p.y-g-J.z0)/J.cz)));return C[((k*J.ny+j)*J.nx+i)*4]/255}}}
 // ---------- vitres : la rue s'y reflète, la pièce se devine derrière
 export const VITRE_V=['varying vec3 vWp,vTg,vNo;varying vec2 vDi;',`
@@ -95,6 +95,6 @@ vec3 vBoutique(int k,vec3 ac,float hz,out float prof){vec3 d=normalize(vWp-camer
  if(k==13){float r=.75+.25*sin(vQ.x*L*38.);c=mix(c,vec3(.55,.52,.46)*r,.55*smoothstep(.16,.30,abs(vQ.x)));}
  return c;}
 `;
-export class Sonde{constructor(sc){this.sc=sc;this.rt=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});this.vide=new T.WebGLCubeRenderTarget(4);this.cc=new T.CubeCamera(.4,2500,this.rt);this.sc.add(this.cc);this.p=new T.Vector3(1e9,0,0);L.cube.value=this.rt.texture;this.f=0}
+export class Sonde{constructor(sc){this.sc=sc;this.rt=new T.WebGLCubeRenderTarget(Q.cube,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});this.vide=new T.WebGLCubeRenderTarget(4);this.cc=new T.CubeCamera(.4,2500,this.rt);this.sc.add(this.cc);this.p=new T.Vector3(1e9,0,0);L.cube.value=this.rt.texture;this.f=0}
  // la rue autour du visiteur est refilmée quand il a avancé de quelques mètres
- suit(rd,p,cache,force){if(!force&&p.distanceTo(this.p)<7)return;this.p.copy(p);this.cc.position.copy(p).y+=1.4;this.cc.updateMatrixWorld();const v=cache.map(o=>o.visible),a=rd.shadowMap.autoUpdate,n=rd.shadowMap.needsUpdate,tm=rd.toneMapping;rd.shadowMap.autoUpdate=false;rd.shadowMap.needsUpdate=false;rd.toneMapping=T.NoToneMapping;L.cube.value=this.vide.texture;L.pr.value=0;for(const o of cache)o.visible=false;this.cc.update(rd,this.sc);cache.forEach((o,i)=>o.visible=v[i]);rd.shadowMap.autoUpdate=a;rd.shadowMap.needsUpdate=n;rd.toneMapping=tm;L.cube.value=this.rt.texture;L.pc.value.copy(this.cc.position);L.pr.value=1}}
+ suit(rd,p,cache,force){if(!force&&p.distanceTo(this.p)<Q.sonde)return;this.p.copy(p);this.cc.position.copy(p).y+=1.4;this.cc.updateMatrixWorld();const v=cache.map(o=>o.visible),a=rd.shadowMap.autoUpdate,n=rd.shadowMap.needsUpdate,tm=rd.toneMapping;rd.shadowMap.autoUpdate=false;rd.shadowMap.needsUpdate=false;rd.toneMapping=T.NoToneMapping;L.cube.value=this.vide.texture;L.pr.value=0;for(const o of cache)o.visible=false;this.cc.update(rd,this.sc);cache.forEach((o,i)=>o.visible=v[i]);rd.shadowMap.autoUpdate=a;rd.shadowMap.needsUpdate=n;rd.toneMapping=tm;L.cube.value=this.rt.texture;L.pc.value.copy(this.cc.position);L.pr.value=1}}

@@ -62,7 +62,7 @@ export async function balade(X){
   for(let i=0;i<n;i++){const ax=pied.x,az=pied.z;vy-=12*t;pied.x+=sx*s*t;pied.z+=sz*s*t;pied.y+=vy*t;pousse();pied.x+=sx*.52;pied.z+=sz*.52;const y=pied.y;pousse();pied.y=Math.min(pied.y,y+.02);pied.x-=sx*.52;pied.z-=sz*.52;
    const h=sous(pied.x,pied.y+.75,pied.z);if(h!==null&&h>=pied.y-(sol&&vy<=0?.32:0)){pied.y=h;vy=0;sol=true}else sol=false;
    if(s>.3){const r=((pied.x-ax)*sx+(pied.z-az)*sz)/t;if(r<s*.92)s=Math.max(0,s+(r-s)*Math.min(1,t*9))}}
-  if(pied.y<-12){va(X.LIEUX[0]);return}if(dans(pied))bon.copy(pied);else{pied.x=bon.x;pied.z=bon.z;s=0}
+  if(pied.y<-12){va(X.LIEUX[0]);return}if(dans(pied))bon.copy(pied);else{pied.copy(bon);s=0}
   if(interdit(pied)){pied.x=x0;pied.z=z0;s=0;descend();dit('Vélo interdit dans le jardin : on le laisse à la grille.',6);lacP=etat.lac;camera(0);return}
   pen+=(pose()-pen)*Math.min(1,dt*7);const pr=douce.matches?0:lim(-Math.atan(s*tr/9.81)*.8,-.3,.3);rou+=(-pr-rou)*Math.min(1,dt*5);yc+=(pied.y-yc)*Math.min(1,dt*(Math.abs(pied.y-yc)>.5?60:16));
   if(K.Space&&ts<=0)sonne();ts=Math.max(0,ts-dt);B.tinte(ts>0?Math.sin(ts*70)*.09*ts:0);

@@ -1,0 +1,83 @@
+"""Découpe les deux modèles en dalles d'environ 100 m, chargées au fil du chemin.
+-> site/data[/gare]/pieces.glb (matières et objets répétés), site/data/dalles/<secteur>_<i>_<j>.bin, site/data/dalles/index.json"""
+import struct,json,gzip,sys,os,numpy as np
+from concurrent.futures import ThreadPoolExecutor
+S=sys.argv[1] if len(sys.argv)>1 else 'site/data';D='site/data';R=json.load(open('site/data/repere.json'));cg,sg,k=np.cos(R['g']),np.sin(R['g']),R['k']
+GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+os.makedirs(D+'/dalles',exist_ok=True)
+def ecrit(P):
+    out=[];meta=[];o=0
+    def met(a,delta=True):
+        nonlocal o
+        a=np.asarray(a);w=a.dtype.itemsize;b=a.reshape(len(a),-1)
+        if delta:b=np.diff(b,axis=0,prepend=np.zeros((1,b.shape[1]),b.dtype)).astype(b.dtype)
+        x=b.T.copy().view('u1').reshape(-1,w).T.tobytes() if w>1 else b.T.tobytes();out.append(x);r=[a.dtype.str[1:],b.shape[1],len(b),o];o+=len(x);return r
+    for mi,ix,A in P:
+        u,q=np.unique(ix,return_index=True);r=u[np.argsort(q)];m=np.empty(r.max()+1,'i4');m[r]=np.arange(len(r));ix=m[ix];d={'m':mi}
+        p=A['POSITION'][r].astype('f8');a,b=p.min(0),p.max(0);e=np.maximum(b-a,1e-3);d['b']=[*a.round(4).tolist(),*e.round(5).tolist()];d['P']=met(np.round((p-d['b'][:3])/d['b'][3:]*65535).clip(0,65535).astype('u2').astype('i2'))
+        if 'TEXCOORD_0' in A:d['U']=met(np.round(A['TEXCOORD_0'][r]*16384).astype('i4'))
+        if 'NORMAL' in A:d['N']=met(A['NORMAL'][r])
+        if 'COLOR_0' in A:d['C']=met(A['COLOR_0'][r])
+        d['I']=met(ix.astype('i4'));meta.append(d)
+    j=json.dumps(meta,separators=(',',':')).encode();return gzip.compress(struct.pack('<I',len(j))+j+b''.join(out),9)
+SUB=('','gare/','est/');OF=[(0,0),(-50,-742),(734,-350)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else [0,1,2]
+index=[d for d in(json.load(open(D+'/dalles/index.json')) if len(SEC)<3 else []) if d['s'] not in SEC]
+def interieurs(s):
+    p=('','gare/','est/')[s]+'data/interieurs.json'
+    return [dict(o,p=np.array(o['p'])+OF[s],c=[o['c'][0]+OF[s][0],o['c'][1]+OF[s][1]]) for o in json.load(open(p))] if os.path.exists(p) else []
+def dedans(P,x,y):
+    k=np.zeros(len(x),bool)
+    for (a,b),(c,d) in zip(P,np.roll(P,-1,0)):k^=((b>y)!=(d>y))&(x<(c-a)*(y-b)/(d-b+1e-12)+a)
+    return k
+for s in SEC:
+    sub=SUB[s];IN=interieurs(s)
+    b=open(f'{S}/{sub}avignon.glb','rb').read();n=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+n]);B=20+n+8;A=j['accessors'];bv=j['bufferViews'];x0,y0,pas,N=GR[s];T={}
+    def lis(i):
+        a=A[i];v=bv[a['bufferView']];t=np.dtype(CT[a['componentType']]);c=NC[a['type']];o=B+v.get('byteOffset',0)+a.get('byteOffset',0);st=v.get('byteStride') or t.itemsize*c
+        if st==t.itemsize*c:return np.frombuffer(b,t,a['count']*c,o).reshape(-1,c)
+        return np.ndarray((a['count'],c),t,b,o,(st,t.itemsize))
+    garde=[]
+    for q in j['nodes']:
+        if q['name'].startswith('p_'):garde.append(q);continue
+        for p in j['meshes'][q['mesh']]['primitives']:
+            X={c:np.array(lis(i)) for c,i in p['attributes'].items()};ix=lis(p['indices']).ravel().reshape(-1,3);c=X['POSITION'][ix].mean(1);x=(c[:,0]*cg+c[:,2]*sg)/k;y=(c[:,0]*sg-c[:,2]*cg)/k
+            t=np.clip((x-x0)//pas,0,N-1).astype(int)*N+np.clip((y-y0)//pas,0,N-1).astype(int)
+            if s==2 and j['materials'][p['material']]['name'] in('sol','trottoir'):
+                q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).max(1);ok=~(((xm<346.)&(y>-346))|((xm<np.where(y>-357,333.,341.))&(y<=-346)));mn_=((X['POSITION'][:,0]*cg+X['POSITION'][:,2]*sg)/k)<352.6;X['POSITION']=X['POSITION'].copy();X['POSITION'][mn_,1]-=np.asarray(.03,X['POSITION'].dtype) if X['POSITION'].dtype.kind=='f' else 0;ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]
+            for n_,o in enumerate(IN):t[dedans(o['p'],x,y)&(c[:,1]+R['alt']>o['z'][0])&(c[:,1]+R['alt']<o['z'][1])]=10000+n_
+            for u in np.unique(t):T.setdefault(int(u),{}).setdefault(p['material'],[]).append((ix[t==u],X))
+    def fais(u):
+        P=[]
+        for mi,l in sorted(T[u].items()):
+            K={}
+            for ix,X in l:K.setdefault(tuple(sorted(X)),[]).append((ix,X))
+            for kk,g in K.items():
+                o=0;I=[];Y={c:[] for c in kk}
+                for ix,X in g:
+                    r,m=np.unique(ix.ravel(),return_inverse=True);I.append(m.ravel()+o);o+=len(r)
+                    for c in kk:Y[c].append(X[c][r])
+                P.append((mi,np.concatenate(I),{c:np.concatenate(v) for c,v in Y.items()}))
+        d=ecrit(P);ns=dict(o=len(d),f=int(sum(len(i)//3 for _,i,_ in P)),p=len(P));nom=f'{s}_{u//N}_{u%N}' if u<10000 else f'{s}_{IN[u-10000]["n"]}';open(f'{D}/dalles/{nom}.bin','wb').write(d)
+        if u>=10000:o=IN[u-10000];return dict(n=nom,s=s,x=round(o['c'][0],1),y=round(o['c'][1],1),t=16,r=o['r'],**ns)
+        return dict(n=nom,s=s,x=x0+(u//N+.5)*pas,y=y0+(u%N+.5)*pas,t=pas,o=len(d),f=int(sum(len(i)//3 for _,i,_ in P)),p=len(P))
+    with ThreadPoolExecutor(8) as e:L=list(e.map(fais,sorted(T)))
+    index+=L
+    # pièces répétées et matières
+    M=[j['meshes'][q['mesh']] for q in garde];w={};wa={};data=bytearray();nb=[];na=[]
+    for q,m in zip(garde,M):
+        q['mesh']=len(w);w[id(m)]=1
+        for p in m['primitives']:
+            for d,c in [(p['attributes'],c) for c in p['attributes']]+[(p,'indices')]:
+                i=d[c]
+                if i not in wa:
+                    a=dict(A[i]);r=lis(i);st=-r.dtype.itemsize*r.shape[1]%4;by=r.tobytes() if not st or c=='indices' else np.pad(r.view('u1').reshape(len(r),-1),((0,0),(0,st))).tobytes();
+                    while len(data)%4:data.append(0)
+                    v=dict(buffer=0,byteOffset=len(data),byteLength=len(by),target=34963 if c=='indices' else 34962)
+                    if st and c!='indices':v['byteStride']=r.dtype.itemsize*r.shape[1]+st
+                    data+=by;a.update(bufferView=len(nb));a.pop('byteOffset',0);nb.append(v);wa[i]=len(na);na.append(a)
+                d[c]=wa[i]
+    while len(data)%4:data.append(0)
+    j.update(meshes=M,nodes=garde,accessors=na,bufferViews=nb,buffers=[dict(byteLength=len(data))]);j['scenes']=[dict(nodes=list(range(len(garde))))];t=json.dumps(j,separators=(',',':')).encode();t+=b' '*(-len(t)%4)
+    open(f'{D}/{sub}pieces.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(t)+len(data))+struct.pack('<I4s',len(t),b'JSON')+t+struct.pack('<I4s',len(data),b'BIN\0')+data)
+    print(sub or '/',len(L),'dalles',round(sum(l['o'] for l in L)/1e6,1),'Mo, max',max(l['o'] for l in L)//1000,'ko, triangles max',max(l['f'] for l in L),'total',sum(l['f'] for l in L),'morceaux max',max(l['p'] for l in L),'; pièces',len(data)//1000,'ko')
+index.sort(key=lambda d:('r' in d,d['s']));json.dump(index,open(D+'/dalles/index.json','w'),separators=(',',':'))

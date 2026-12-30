@@ -1,7 +1,8 @@
+import {Q} from './qualite.js';
 // Enseignes et plaques de rue : quads avec lettres en champ de distance (nettes de près, sans image de logo)
 import * as T from 'three';
 export async function enseignes(d,o,{M,nuit,U}){
- const [b,tx]=await Promise.all([fetch(d+'enseignes.bin').then(r=>r.arrayBuffer()),new T.TextureLoader().loadAsync(d+'enseignes.png')]);
+ const [b,tx]=await Promise.all([fetch(d+'enseignes.bin').then(r=>r.arrayBuffer()),new T.TextureLoader().loadAsync(d+(Q.tex<1?'enseignes_l.png':'enseignes.png'))]);
  tx.flipY=false;tx.colorSpace=T.NoColorSpace;tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.anisotropy=8;tx.needsUpdate=true;
  const D=new Float32Array(b),S=20,n=D.length/S,g=new T.BufferGeometry(),A={position:3,normal:3,uv:2,aCel:4,aFond:3,aLet:3,aOpt:2},B={},O=M(0,0,0);
  for(const k in A)B[k]=new Float32Array(n*A[k]);let q=0;

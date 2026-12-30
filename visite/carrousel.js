@@ -1,3 +1,4 @@
+import {Q} from './qualite.js';
 // Carrousel de la place de l'Horloge : douze travées, deux étages, chevaux, nacelles et caisse. Panneaux et chevaux viennent de src/carrousel*.py ; le reste est tourné ici.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,7 +9,7 @@ const teint=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);
 const revol=(p,c,n=24)=>teint(new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n),c),boite=(l,h,p,c,m)=>{const g=teint(new T.BoxGeometry(l,h,p),c);return m?g.applyMatrix4(m):g},barre=(a,b,r,c,n=8)=>{const d=b.clone().sub(a),g=teint(new T.CylinderGeometry(r,r,d.length(),n,1),c);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));const m=a.clone().add(b).multiplyScalar(.5);return g.translate(m.x,m.y,m.z)};
 const arc=x=>{const W=2*PI*5.3/NB,u=Math.abs(Math.abs(x)/(W/2)*2-1),s=(a,b,t)=>T.MathUtils.smoothstep(t,Math.min(a,b),Math.max(a,b));return 3.13+.30*Math.sqrt(Math.max(0,1-(u/.86)**2.2))+.035*(1-s(.80,.86,u))*s(.60,.72,u)};
 export async function carrousel({d,nuit,U,M,R,pied,cap,cam}){
- const [b,tc,tn]=await Promise.all([fetch(d+'carrousel.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error('carrousel.bin'))),...['c','n'].map(k=>new T.TextureLoader().loadAsync(d+`carrousel_${k}.jpg`))]);
+ const [b,tc,tn]=await Promise.all([fetch(d+'carrousel.bin').then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error('carrousel.bin'))),...['c','n'].map(k=>new T.TextureLoader().loadAsync(d+`carrousel_${k}${Q.tex<1?'_l':''}.jpg`))]);
  tc.colorSpace=T.SRGBColorSpace;for(const t of[tc,tn]){t.flipY=false;t.anisotropy=8}
  const n0=new Uint32Array(b,0,1)[0],H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n0))),o0=4+n0;
  const geo=(n,c)=>{const e=H.p[n],g=new T.BufferGeometry(),p=new Int16Array(b,o0+e.p,e.n*3),q=new Float32Array(e.n*3);for(let i=0;i<q.length;i++)q[i]=p[i]/5000;g.setAttribute('position',new T.BufferAttribute(q,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o0+e.no,e.n*3),3,true));if(e.u!==undefined)g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o0+e.u,e.n*2),2,true));if(e.q!==undefined)g.setAttribute('aQ',new T.BufferAttribute(new Uint8Array(b,o0+e.q,e.n*4),4));g.setIndex(new T.BufferAttribute(new Uint16Array(b,o0+e.i,e.t),1));return g};
@@ -97,4 +98,4 @@ diffuseColor.rgb=c*mix(.42,1.,ao);}`).replace('#include <roughnessmap_fragment>'
  const cs=Math.cos(K.rotation.y),sn=Math.sin(K.rotation.y);function repousse(){if(Math.abs(pied.y-centre.y)>4)return;let x=pied.x-centre.x,z=pied.z-centre.z,d=Math.hypot(x,z),m=R_SOL+cap.r;if(d<m){d=Math.max(d,1e-3);pied.x=centre.x+x/d*m;pied.z=centre.z+z/d*m}
   x=pied.x-lc.x;z=pied.z-lc.z;let u=x*cs-z*sn,w=x*sn+z*cs;const a=1.62+cap.r,c=.78+cap.r;if(Math.abs(u)<a&&Math.abs(w)<c){if(a-Math.abs(u)<c-Math.abs(w))u=Math.sign(u||1)*a;else w=Math.sign(w||1)*c;pied.x=lc.x+u*cs+w*sn;pied.z=lc.z-u*sn+w*cs}}
  anime(0);
- return{G,P,K,CH,centre,AMP,mat:{peint,laque,laiton,robe},repousse,suit(dt,vol){const D=cam.position.distanceTo(centre);const v=D<700;if(v!==vu){vu=v;G.visible=v}if(v){chev[0].visible=D<26;chev[1].visible=D>=26&&D<220;lam.visible=D<260;const n=U.nuit.value;uA.value=.10+.36*n;lum.color.setRGB(1.6+3.6*n,1.12+1.75*n,.55+.62*n);anime(dt)}else t=(t+dt)%(MARCHE+ARRET);if(!vol)repousse()}}}
+ return{G,P,K,CH,centre,AMP,mat:{peint,laque,laiton,robe},repousse,suit(dt,vol){const D=cam.position.distanceTo(centre);const v=D<700;if(v!==vu){vu=v;G.visible=v}if(v){chev[0].visible=D<Q.relais;chev[1].visible=D>=Q.relais&&D<220;lam.visible=D<Q.lampes;const n=U.nuit.value;uA.value=.10+.36*n;lum.color.setRGB(1.6+3.6*n,1.12+1.75*n,.55+.62*n);anime(dt)}else t=(t+dt)%(MARCHE+ARRET);if(!vol)repousse()}}}
