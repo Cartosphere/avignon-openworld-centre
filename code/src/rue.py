@@ -10,7 +10,7 @@ from shapely import STRtree,points,contains_xy,get_parts,line_interpolate_point
 from scipy import ndimage as nd
 import matplotlib.tri as mt
 TR=Transformer.from_crs(4326,2154,always_xy=True);rng=np.random.default_rng(11)
-E=json.load(open('data/osm_rue.json'));B=pickle.load(open('data/bat.pkl','rb'));T=pickle.load(open('data/terrain.pkl','rb'));W,_=pickle.load(open('data/walls.pkl','rb'))
+E=json.load(open('data/osm_rue.json'));B=pickle.load(open('data/bat.pkl','rb'));T=pickle.load(open('data/terrain.pkl','rb'));import sys,shapely,shapely.affinity;import quai_ligne as QL_;T=QL_.terrain(T,0,0);W,_=pickle.load(open('data/walls.pkl','rb'))
 def L(e):g=np.array([[p['lon'],p['lat']] for p in e['geometry'] if p]);x,y=TR.transform(g[:,0],g[:,1]);return np.c_[x-845000,y-6318600]
 def N(e):x,y=TR.transform(e['lon'],e['lat']);return np.array([x-845000,y-6318600])
 CAR=box(-348,-348,348,348);bat=unary_union([b['P'].buffer(0) for b in B]);tb=STRtree([b['P'] for b in B])
@@ -80,14 +80,14 @@ for g in get_parts(CH.intersection(CAR)):
     m=np.zeros_like(TY);_cv.fillPoly(m,[np.round(px(np.asarray(k.coords)[:,:2])).astype('i4') for k in [g.exterior,*g.interiors]],1);TY[m>0]=1
 # un trottoir longe une façade : on écarte les bandes en plein champ
 fb=bat.buffer(1.3);tro=unary_union([g for g in get_parts(tro) if g.intersects(fb)]);print('trottoirs %.0f m²'%tro.area,len(get_parts(tro)),'tronçons')
-tro=tro.simplify(.06).buffer(0)
+tro=tro.simplify(.06).buffer(0);tro=tro.difference(shapely.affinity.translate(QL_.bande(-7.,lambda s:QL_.le(s)+5.),-0,-0)).union(QL_.promenade(0,0,CH).intersection(CAR))
 nappe(tro,'trottoir',.13,(.50,.48,.45));CHb=CH.buffer(.12);nb=0
 for g in get_parts(tro):
     for r in[g.exterior,*g.interiors]:
         q=np.array(r.coords)[:,:2]
         for a,b in zip(q[:-1],q[1:]):
             l=np.hypot(*(b-a))
-            if l<.15 or bat.distance(Point((a+b)/2))<.12:continue
+            if l<.15 or bat.distance(Point((a+b)/2))<.12 or CAR.exterior.distance(Point((a+b)/2))<.02:continue
             n=max(1,int(l/3));P=a+(b-a)*np.linspace(0,1,n+1)[:,None];u=(b-a)/l;o=np.array([u[1],-u[0]])
             if g.contains(Point((a+b)/2+o*.05)):o=-o
             i=P-o*.16;z=zs(P);V=np.r_[np.c_[P,z-.12],np.c_[P,z+.135],np.c_[i,z+.135]];k=np.arange(n);m=n+1;F=np.r_[np.c_[k,k+1,k+1+m],np.c_[k,k+1+m,k+m],np.c_[k+m,k+1+m,k+1+2*m],np.c_[k+m,k+1+2*m,k+2*m]]

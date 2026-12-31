@@ -88,7 +88,7 @@ def encadre(F,x,w,zs,p,l=.42,e=.05,clefs=True,mat=None):
     """claveaux et piédroits appareillés"""
     F.ruban(contour(x,w+l/2,-.3,zs,p,14),-.03,e,l,mat);F.ruban(contour(x,w+l+.06,zs-.1,zs,p,14),-.03,e+.1,.12,mat)
 def plaque(F,GT,t,x,z,h=.13,c=(.80,.80,.76)):
-    w=len(t)*h*.42+.12;F.peint(x-w,x+w,z-.1,z+h+.1,.045,.0,c)
+    w=len(t)*h*(.42 if len(t)<20 else .50)+.12;F.peint(x-w,x+w,z-.1,z+h+.1,.045,.0,c)
     if GT:F.texte(t,x,z,h,GT,(.03,.04,.10),.05)
 def nu(s,q,v,z,cote=1.6):
     """point du parement au droit du passage et normale rentrante"""
@@ -264,7 +264,38 @@ def relief(C,secours):
     V=pickle.load(open('data/terrain.pkl','rb'))['v'].astype(float);k=(np.hypot(*(V[:,None,:2]-np.array(C,float)[None]).transpose(2,0,1))<32).any(1);f=LinearNDInterpolator(V[k,:2],V[k,2])
     def g(x,y):z=float(f(x,y));return z if z==z else secours(x,y)
     return g
-LIEUX=dict(centre=[(-126,143.6),(16.3,205.6),(284,209.8),(-210.5,39.2)],gare=[(247.5,-230),(137.5,-240),(-20,-222)],est=[(273,357.7),(283.3,341.5),(33,-362)])
+PORCHE=(np.array([-350.6,-258.6]),np.array([-336.6,-261.9]),1.55,2.45,.38) # passage de l'Oratoire sous l'immeuble : bouts, demi-largeur, naissance, flèche
+def porche(s,sol):
+    """passage couvert sous un immeuble, entre la rue du Rempart de l’Oulle et la place Maurice-Bonnard. Tracé : OpenStreetMap ; section : estimée d'après une photo libre vue à travers la poterne"""
+    A,B,w,zs,f=PORCHE;D=np.hypot(*(B-A));u=(B-A)/D;l=np.array([-u[1],u[0]]);T=np.linspace(0,D,15);Z=np.array([max(sol(*(A+u*t+l*k)) for k in(-w,0,w)) for t in(0,D)]);z=lambda t:float(np.interp(t,(0,D),Z))+.03
+    arc_=[(x,zs+f*(1-(x/w)**2)) for x in np.linspace(w,-w,13)];S=np.array([(w,-.7),*arc_,(-w,-.7)]);zb=min(Z);S0=S+[0,zb];S0[1:-1,1]+=max(Z)-zb+.03
+    k=percer(s,A,B,S0)
+    # chaque ligne de la voûte s'arrête au nu des façades, qui ne sont pas perpendiculaires au passage
+    from shapely.geometry import LineString
+    P_=next(b['P'] for b in pickle.load(open('data/bat.pkl','rb')) if b['P'].buffer(.1).contains(__import__('shapely').Point((A+B)/2)));BT=[]
+    for x in S[:,0]:
+        g=LineString([A+l*x-u*2,B+l*x+u*2]).intersection(P_.buffer(.03));g=max(getattr(g,'geoms',[g]),key=lambda q:q.length);h=[(np.array(c)-A)@u for c in g.coords];BT.append((min(h),max(h)))
+    for i,(a,b) in enumerate(zip(S[:-1],S[1:])):
+        for r0,r1 in zip(np.linspace(0,1,15)[:-1],np.linspace(0,1,15)[1:]):
+            (p0,p1),(q0,q1)=BT[i],BT[i+1];ta=lambda r:p0+(p1-p0)*r;tb=lambda r:q0+(q1-q0)*r;t0,t1=(ta(r0)+tb(r0))/2,(ta(r1)+tb(r1))/2;q=lambda c,t:[*(A+u*t+l*c[0]),(max(Z)+.03 if c[1]>0 else z(t))+c[1]];C=np.array([.80,.76,.66]) if i in(0,len(S)-2) else np.array([.86,.84,.79]);Q=np.array([q(a,ta(r0)),q(b,tb(r0)),q(b,tb(r1)),q(a,ta(r1))]);nn=np.cross(Q[1]-Q[0],Q[2]-Q[0]);m=np.array([*(A+u*(t0+t1)/2),z((t0+t1)/2)+1.3]);s.quad('enduit',Q if nn@(m-Q.mean(0))>0 else Q[::-1],None,np.repeat([C],4,0))
+    for t0,t1 in zip(T[:-1],T[1:]):s.quad('taille',[[*(A+u*t0-l*w),z(t0)],[*(A+u*t1-l*w),z(t1)],[*(A+u*t1+l*w),z(t1)],[*(A+u*t0+l*w),z(t0)]],None,np.repeat([(.50,.49,.47)],4,0))
+    print('porche de l’Oratoire : %d facettes découpées, %.1f m, sol %.2f à %.2f'%(k,D,*Z))
+def degage_porche(I):
+    """retire portes, fenêtres et gouttières posées dans l'ouverture du porche"""
+    A,B,w,zs,f=PORCHE;D=np.hypot(*(B-A));u=(B-A)/D;l=np.array([-u[1],u[0]]);n=0
+    for k in I:
+        if k=='bloc': # les plinthes qui barrent l'ouverture sont coupées en deux
+            L_=[]
+            for q in I[k]:
+                p=np.array(q[:2],float);d=np.array([-np.sin(q[3]),np.cos(q[3])]);h=q[5]/2;t=(p-A)@u;e=(p-A)@l
+                if q[2]>19 or not -4<t<D+4 or abs(e)>12 or abs(d@l)<.5 or abs(e)>w+h*abs(d@l):L_.append(q);continue
+                c=sorted(((g_-e)/(d@l)) for g_ in(-w,w));n+=1
+                for a_,b_ in((-h,min(h,c[0])),(max(-h,c[1]),h)):
+                    if b_-a_>.08:m=p+d*(a_+b_)/2;L_.append((m[0],m[1],q[2],q[3],q[4],b_-a_,*q[6:]))
+            I[k]=L_;continue
+        g=[q for q in I[k] if not(-1.<(np.array(q[:2],float)-A)@u<D+1. and abs((np.array(q[:2],float)-A)@l)<w+.35 and q[2]<18.4+zs+f+.1)];n+=len(I[k])-len(g);I[k]=g
+    print('porche : éléments retirés',n)
+LIEUX=dict(centre=[(-126,143.6),(16.3,205.6),(284,209.8),(-210.5,39.2),(-343,-260)],gare=[(247.5,-230),(137.5,-240),(-20,-222)],est=[(273,357.7),(283.3,341.5),(33,-362)])
 def place(s,secteur,sol,GT=None,leger=False):
     sol=relief(LIEUX[secteur],sol)
     n=sum(s.ntri().values());d0=0
@@ -277,7 +308,7 @@ def place(s,secteur,sol,GT=None,leger=False):
             else:s.m['rempart'].append((e[0],e[1],e[2],None))
         L[d0:]=g
     if secteur=='centre':
-        rhone(s,sol,GT);rocher_(s,sol,GT,leger);d0=len(s.m['taille']);poterne(s,sol,GT,'Banasterie',(284.05,209.8),(0,-1),.66,2.2,'POTERNE BANASTERIE');poterne(s,sol,GT,'Pompidou',(-210.5,39.2),(.79,-.6),.62,2.55,None,True);meme_pierre()
+        rhone(s,sol,GT);rocher_(s,sol,GT,leger);d0=len(s.m['taille']);poterne(s,sol,GT,'Banasterie',(284.05,209.8),(0,-1),.66,2.2,'POTERNE BANASTERIE');poterne(s,sol,GT,'Pompidou',(-210.5,39.2),(.79,-.6),.62,2.55,None,True);meme_pierre();porche(s,sol)
     elif secteur=='gare':d0=len(s.m.get('taille',[]));michel(s,sol,GT);monclar(s,sol,GT);republique(s,sol,GT);meme_pierre()
     else:d0=len(s.m.get('taille',[]));lazare(s,sol,GT);teinturiers(s,sol,GT);meme_pierre()
     print('portes de ville : %+d triangles'%(sum(s.ntri().values())-n))

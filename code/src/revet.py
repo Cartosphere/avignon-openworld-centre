@@ -6,7 +6,7 @@ from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
 from shapely import STRtree,get_parts
 from scipy import ndimage as nd
-S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O=(os.environ.get('COUTURE','')+S+'/' if os.environ.get('COUTURE') else 'site/data/' if C else 'site/data/'+S+'/');X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else dict(ouest=(844258,6318550,394),sudest=(845734,6317466,394),lyon=(846518,6318250,394),sudouest=(844166,6317766,394),ile=(845042,6319342,394),villeneuve=(844258,6319334,394))[S] if S in('ouest','sudest','lyon','sudouest','ile','villeneuve') else (844950,6317858,394);PM=4;N=2*H*PM
+S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O=(os.environ.get('COUTURE','')+S+'/' if os.environ.get('COUTURE') else 'site/data/' if C else 'site/data/'+S+'/');X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else dict(ouest=(844258,6318550,394),sudest=(845734,6317466,394),lyon=(846518,6318250,394),sudouest=(844166,6317766,394),ile=(845042,6319342,394),villeneuve=(844258,6319334,394),ligne=(845734,6319034,394))[S] if S in('ouest','sudest','lyon','sudouest','ile','villeneuve','ligne') else (844950,6317858,394);PM=4;N=2*H*PM
 TR=Transformer.from_crs(4326,2154,always_xy=True)
 # ---- profils : matière centrale, matière des bords, largeur du filet de pierre (m), caniveau axial (0 non, 1 pierre), bandes sombres (pas m, largeur m)
 # matières : 1 enrobé 2 pavés 3 dalles 4 calade 5 stabilisé 6 béton désactivé 7 dalles blondes polies 9 damier noir et blanc
@@ -32,8 +32,8 @@ def profil(e,t):
     return {'sett':7,'paving_stones':9,'stone':7,'concrete':10,'concrete:plates':10,'paved':10,'unhewn_cobblestone':11,'cobblestone':11}.get(s,0),'OSM'
 from shapely import affinity
 D2,dx,dy=('gare/data/',-50,-742) if C else ('data/',-734,350) if Es else ('data/',50,742) # l'autre secteur, pour que la couture ne coupe aucune chaussée
-NV=dict(centre=(0,0),gare=(-50,-742),est=(734,-350),ouest=(-742,-50),sudest=(734,-1134),lyon=(1518,-350),sudouest=(-834,-834),ile=(42,742),villeneuve=(-742,734));VO=[('data/' if k_=='centre' else k_+'/data/',*o_) for k_,o_ in NV.items()]
-CT=S in('sudest','lyon','sudouest','ile','villeneuve') or bool(os.environ.get('COUTURE')) # COUTURE=dossier : les anciens secteurs avec tous leurs voisins, pour n'en reprendre que les bords
+NV=dict(centre=(0,0),gare=(-50,-742),est=(734,-350),ouest=(-742,-50),sudest=(734,-1134),lyon=(1518,-350),sudouest=(-834,-834),ile=(42,742),villeneuve=(-742,734),ligne=(734,434));VO=[('data/' if k_=='centre' else k_+'/data/',*o_) for k_,o_ in NV.items()]
+CT=S in('sudest','lyon','sudouest','ile','villeneuve','ligne') or bool(os.environ.get('COUTURE')) # COUTURE=dossier : les anciens secteurs avec tous leurs voisins, pour n'en reprendre que les bords
 VO=[(d_,a_-NV[S][0],b_-NV[S][1]) for d_,a_,b_ in VO if 0<max(abs(a_-NV[S][0]),abs(b_-NV[S][1]))<900] if CT else [(D2,dx,dy)]
 E=json.load(open(D+'osm_rue.json',encoding='utf8'));_i={(e['type'],e['id']) for e in E};E+=list({(e['type'],e['id']):e for d_,_,_ in VO for e in json.load(open(d_+'osm_rue.json',encoding='utf8')) if (e['type'],e['id']) not in _i}.values());B=pickle.load(open(D+'bat.pkl','rb'));R=pickle.load(open(D+'rue.pkl','rb'));_z=box(-H-20,-H-20,H+20,H+20);bat=[b['P'].buffer(0) for b in B];_u=unary_union(bat);bat+=[g for b in pickle.load(open(D2+'bat.pkl','rb')) for g in[affinity.translate(b['P'].buffer(0),dx,dy)] if g.intersects(_z) and g.intersection(_u).area<.5*g.area];tb=STRtree(bat);CAR=box(-H,-H,H,H)
 px=lambda q:np.c_[(np.asarray(q)[:,0]+H)*PM*16,(H-np.asarray(q)[:,1])*PM*16].round().astype('i4')
@@ -45,7 +45,7 @@ def facade(p,v,m=12.):
         if not g.is_empty:d=min(d,Point(p).distance(g))
     return d
 ID=np.zeros((N,N),'u1');SC=np.full((N,N),1e9,'f4');AX=np.full((N,N),1e9,'f4');AN=np.zeros((N,N),'f4');U=np.zeros((N,N),'u1');RT=[ID.copy(),SC.copy(),AX.copy(),AN.copy()];TXT=[];aires=np.zeros((N,N),'u1');bilan={}
-_c2=unary_union([affinity.translate(pickle.load(open(d_+'rue.pkl','rb'))['ch'],a_,b_).intersection(box(-H-20,-H-20,H+20,H+20)) for d_,a_,b_ in VO]);_cu=R['ch'].union(_c2.intersection(_z));_y=-347 if C else 395;_co=_cu.buffer(4.5,join_style=2).buffer(-4.5,join_style=2).intersection(box(-H-20,-H-20,H+20,H+20).difference(box(11-H,11-H,H-11,H-11)) if CT else box(-401,-H-20,-383,H+20) if Es else box(-H-20,_y-9,H+20,_y+9));CH=_cu.union(_co);cm=np.zeros((N,N),'u1')
+_c2=unary_union([affinity.translate(pickle.load(open(d_+'rue.pkl','rb'))['ch'],a_,b_).intersection(box(-H-20,-H-20,H+20,H+20)) for d_,a_,b_ in VO]);_cu=R['ch'].union(_c2.intersection(_z));_y=-347 if C else 395;_co=_cu.buffer(4.5,join_style=2).buffer(-4.5,join_style=2).intersection(box(-H-20,-H-20,H+20,H+20).difference(box(11-H,11-H,H-11,H-11)) if CT else box(-401,-H-20,-383,H+20) if Es else box(-H-20,_y-9,H+20,_y+9));_co=_co.union(_cu.buffer(1.6,join_style=2).buffer(-1.6,join_style=2)) if S=='ligne' else _co;CH=_cu.union(_co);cm=np.zeros((N,N),'u1')
 def rempli(m,g,v=1):
     for q in get_parts(g):
         if q.geom_type!='Polygon' or q.is_empty:continue
@@ -54,7 +54,7 @@ force=np.load(D+'force.npy') if __import__('os').path.exists(D+'force.npy') else
 A=[];PO=[];VOI=[];ANG={};e_id=lambda q:tuple(q[0])
 for e in E:
     t=e.get('tags',{})
-    if e['type']!='way' or 'highway' not in t or t.get('tunnel') or t.get('bridge') or len(e.get('geometry',[]))<2:continue
+    if e['type']!='way' or 'highway' not in t or (t.get('tunnel') and not(S=='ligne' and t['tunnel']=='building_passage')) or t.get('bridge') or len(e.get('geometry',[]))<2:continue
     h=t['highway'];q=xy(e)
     if not LineString(q).intersects(CAR):continue
     p,src=profil(e,t)
@@ -113,6 +113,11 @@ pickle.dump(unary_union(VOI) if VOI else Polygon(),open(D+'voies_pavees.pkl','wb
 rempli(cm,CH.intersection(CAR));_m=(cv2.distanceTransform(1-cm,cv2.DIST_L2,5)<.62*PM)&(RT[0]>0);ID[_m]=RT[0][_m];SC[_m]=RT[1][_m];AX[_m]=RT[2][_m];AN[_m]=RT[3][_m];aires[_m]=0
 pl=(aires>0)&~((SC<.2)&(ID!=aires));e_[pl]=-3.2;AX[pl]=3.2
 ID[force>0]=0
+if S in('centre','ligne'): # quai de la Ligne : promenade et quai bas en béton
+    sys.path.insert(0,'src');import quai_ligne as QL_
+    cq=np.zeros((N,N),'u1');rempli(cq,CH)
+    for a_,b_ in((-6.,0.),(0.,lambda s:QL_.le(s)+.4)):
+        m=np.zeros((N,N),'u1');rempli(m,affinity.translate(QL_.bande(a_,b_),-NV[S][0],-NV[S][1]));k=(m>0)&((cq==0)|(a_==0.));ID[k]=10;e_[k]=-3.2;AX[k]=3.2;AN[k]=0.
 G=((AX.clip(-3.18,3.18)+3.2)*40).round().astype('u1');Bc=((e_.clip(-3.18,3.18)+3.2)*40).round().astype('u1');G[ID==0]=255;Bc[ID==0]=0
 cv2.imwrite(O+'profil.png',np.dstack([Bc,G,ID*10]),[cv2.IMWRITE_PNG_COMPRESSION,9])
 pv=cv2.imread(D+'pave_base.png');ce=np.zeros(256,'u1');bo=ce.copy()

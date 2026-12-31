@@ -17,7 +17,7 @@ from shapely import affinity
 REM=[g for q in f if q['properties']['nature_detaillee']=='Rempart' for g in [L2(q).intersection(box(-349.5,-349.5,349.5,349.5))] if not g.is_empty and g.length>3];REM=[h for g in REM for h in getattr(g,'geoms',[g])]
 SOUT=[h for q in f if q['properties']['nature_detaillee']=='Mur de soutènement' or q['properties']['nature']=='Mur de soutènement' for g in [L2(q).intersection(box(-349,-349,349,349))] if not g.is_empty for h in getattr(g,'geoms',[g])]
 # --- terrain
-v,F=T['v'].astype('f8'),T['f']
+import quai_ligne as QL_;T=QL_.terrain(T,0,0);v,F=T['v'].astype('f8'),T['f']
 import escaliers as ES;v,F=ES.creuse(v,F,B,350,.9 if 'owf' in sys.argv else .4)
 o=np.lexsort((v[:,0],));UVS=lambda v:np.c_[(v[:,0]+430)/800,(v[:,1]+420)/900];s.add('sol',v,F,UVS(v))
 if 'owf' not in __import__('sys').argv: # lisière du sol : bande de 60 cm légèrement plus basse, pour raccorder les deux secteurs
@@ -33,6 +33,7 @@ for r in T['eau']:
     r=np.asarray(r)[:-1,:2]
     if len(r)<3:continue
     t=tr.triangulate(dict(vertices=r,segments=[(i,(i+1)%len(r)) for i in range(len(r))]),'p');q=t['vertices'];F=t['triangles'];P=q[F];n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);F=np.where((n>0)[:,None],F,F[:,::-1]);s.add('eau',np.c_[q,np.full(len(q),zw)],F,q/20.)
+QL_.place(s,0,0,'owf' in sys.argv)
 # --- bâti
 import eglises as EG;SKIP={148,379,895,521}|EG.IDS['centre'];import sol as SOL;from roche import contient as _ROCH;MONU={2,1,891,892,893};TOURS={142,373,376,377,378,380,791}
 def clamp(b,c,r,z):
@@ -325,7 +326,7 @@ if CENTRE:massifs.retire(INST,FM);passage.retire(INST);roche.lanternes(INST,_z);
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 if F3:F3.DV.degage(INST,W)
-if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
+if F3:INST.update(F3.inst);PV_.degage_porche(INST) if CENTRE else None;print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()))
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))
 if F3:json.dump(F3.SIG,open('data/enseignes.json','w',encoding='utf8'),ensure_ascii=False);print('enseignes',len(F3.SIG),'sans place',F3.n.get('sans_place',0))

@@ -1,10 +1,10 @@
 """reprend, dans les anciens secteurs, les seules bandes de raccord recalculées avec leurs nouveaux voisins"""
 import cv2,numpy as np,shutil,os,sys
-B=dict(gare=[(378,-394,394,394),(-394,-394,-378,394)],est=[(-394,-394,394,-378),(378,-394,394,394)],ouest=[(-394,-394,394,-378),(378,-394,394,394)],centre=[(-352,-352,-338,352)])
+B=dict(centre=[(338,42,352,352)],est=[(-394,378,394,394)])
 for s,L in B.items():
     d='site/data/' if s=='centre' else 'site/data/%s/'%s
     for f in('profil.png','pave.png'):
-        bak='ref/avant_couture_%s_%s'%(s,f)
+        bak='ref/av_quai/couture_%s_%s'%(s,f)
         if not os.path.exists(bak):shutil.copy(d+f,bak)
         a=cv2.imread(bak,-1);b=cv2.imread('v/cout/%s/%s'%(s,f),-1);H=352 if s=='centre' else 394;q=a.shape[0]/(2*H);assert a.shape==b.shape,(a.shape,b.shape);M=np.zeros(a.shape[:2],bool)
         for x0,y0,x1,y1 in L:M[round((H-y1)*q):round((H-y0)*q),round((x0+H)*q):round((x1+H)*q)]=True

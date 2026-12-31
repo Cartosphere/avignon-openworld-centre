@@ -3,7 +3,7 @@
 import struct,json,gzip,sys,os,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 S=sys.argv[1] if len(sys.argv)>1 else 'site/data';D='site/data';R=json.load(open('site/data/repere.json'));cg,sg,k=np.cos(R['g']),np.sin(R['g']),R['k']
-GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8),(342.,-1526.,98.,8),(1126.,-742.,98.,8),(-1226.,-1226.,98.,8),(-350.,350.,98.,8),(-1134.,342.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8),(342.,-1526.,98.,8),(1126.,-742.,98.,8),(-1226.,-1226.,98.,8),(-350.,350.,98.,8),(-1134.,342.,98.,8),(342.,42.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
 os.makedirs(D+'/dalles',exist_ok=True)
 def ecrit(P):
     out=[];meta=[];o=0
@@ -20,8 +20,8 @@ def ecrit(P):
         if 'COLOR_0' in A:d['C']=met(A['COLOR_0'][r])
         d['I']=met(ix.astype('i4'));meta.append(d)
     j=json.dumps(meta,separators=(',',':')).encode();return gzip.compress(struct.pack('<I',len(j))+j+b''.join(out),9)
-SUB=('','gare/','est/','ouest/','sudest/','lyon/','sudouest/','ile/','villeneuve/');OF=[(0,0),(-50,-742),(734,-350),(-742,-50),(734,-1134),(1518,-350),(-834,-834),(42,742),(-742,734)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else list(range(9))
-index=[d for d in(json.load(open(D+'/dalles/index.json')) if len(SEC)<9 else []) if d['s'] not in SEC]
+SUB=('','gare/','est/','ouest/','sudest/','lyon/','sudouest/','ile/','villeneuve/','ligne/');OF=[(0,0),(-50,-742),(734,-350),(-742,-50),(734,-1134),(1518,-350),(-834,-834),(42,742),(-742,734),(734,434)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else list(range(10))
+index=[d for d in(json.load(open(D+'/dalles/index.json')) if len(SEC)<10 else []) if d['s'] not in SEC]
 def interieurs(s):
     p=SUB[s]+'data/interieurs.json'
     return [dict(o,p=np.array(o['p'])+OF[s],c=[o['c'][0]+OF[s][0],o['c'][1]+OF[s][1]]) for o in json.load(open(p))] if os.path.exists(p) else []
@@ -76,6 +76,8 @@ for s in SEC:
                 q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).max(1);ok=~(((xm<346.)&(y>-346))|((xm<np.where(y>-357,333.,341.))&(y<=-346)));mn_=((X['POSITION'][:,0]*cg+X['POSITION'][:,2]*sg)/k)<352.6;X['POSITION']=X['POSITION'].copy();X['POSITION'][mn_,1]-=np.asarray(.03,X['POSITION'].dtype) if X['POSITION'].dtype.kind=='f' else 0;ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]
             if s==3 and j['materials'][p['material']]['name'] in('sol','trottoir'): # le coin sud-est appartient au secteur de la gare
                 q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).min(1);ym=((q3[:,:,0]*sg-q3[:,:,2]*cg)/k).max(1);ok=~((xm>-443.)&(ym<-349.));ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]
+            if s==9: # le coin nord-ouest appartient au carré de l'île, la lisière ouest au centre
+                q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).max(1);ym=((q3[:,:,0]*sg-q3[:,:,2]*cg)/k).min(1);so=j['materials'][p['material']]['name'] in('sol','trottoir');ok=~((x<434.)&(y>350.)) if not so else ~(((xm<434.5)&(ym>349.5))|((xm<346.)&(y<351.)));ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]
             for n_,o in enumerate(IN):t[dedans(o['p'],x,y)&(c[:,1]+R['alt']>o['z'][0])&(c[:,1]+R['alt']<o['z'][1])]=10000+n_
             for u in np.unique(t):T.setdefault(int(u),{}).setdefault(p['material'],[]).append((ix[t==u],X))
     def fais(u):

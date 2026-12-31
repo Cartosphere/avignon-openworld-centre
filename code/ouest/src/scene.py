@@ -221,6 +221,7 @@ s.clair=False;import stpierre
 if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);
 import remparts as RP;RP.place(s,REM,(700,-300),B,M.sol,lambda p:"arc")
 import gare_texte as GM
+import portes_ville as PV_;PV_.place(s,"ouest",lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),GM.texte,F3 is None)
 # murs de soutènement du rocher : parapet
 for g in SOUT:
     X=np.asarray(g.coords)[:,:2]

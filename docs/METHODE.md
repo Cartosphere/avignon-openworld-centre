@@ -42,7 +42,23 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 - Porte Saint-Roch (`roch()`) : grande arche brisée côté boulevard, voûte en plein cintre plus haute côté rue, bornes à l'entrée. Poterne Raspail. Toutes deux dans le secteur sud-ouest.
 - Relevé : emplacement (OpenStreetMap, LiDAR HD), hauteur des murs et des tours. Estimé d'après des photos Panoramax : largeur et hauteur des passages, moulures. Le relief des rochers est interprété, les plaques sont composées en lettrage neutre.
 - Terrain : `code/src/sol_portes.py` creuse la voie du Rocher et aplanit le parvis de Saint-Agricol ; à relancer après `sol.py`. Reconstruction du secteur de la gare : `code/maj_gare.sh`.
-- Non faits : porte de la Ligne, poternes de l'Oratoire et Saint-Lazare, encore en volumes simples ; vannes de la poterne des Teinturiers.
+- Poterne de l'Oratoire (`code/ouest/src/portes_ville.py`) : poterne du rempart et porche de la place, reliés à pied. Aspect d'après une photo libre de Wikimedia Commons, consultée et non reproduite. Coupe du porche estimée.
+- Porte de la Ligne, porte Saint-Joseph et poterne Saint-Lazare : voir « Quartier de la Ligne ».
+- Non faites : vannes de la poterne des Teinturiers.
+
+## Quartier de la Ligne
+
+Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Banasterie, le Rhône et le boulevard Saint-Lazare (`code/ligne/src`). 559 façades, toutes dessinées par règles.
+
+- Porte de la Ligne (`porte_ligne.py`) : plan de la BD TOPO, hauteurs du LiDAR HD. Bossages, claveaux, pilastres et corniches d'après des photos libres de Wikimedia Commons et de Panoramax, consultées et non reproduites. Intérieur du passage et petite porte latérale : estimés.
+- Porte Saint-Joseph et poterne Saint-Lazare : murs percés, passages traversables. Largeur et hauteur estimées d'après photos.
+- Remparts : hauteurs du LiDAR HD ; courtines avec ou sans mâchicoulis selon les photos.
+- Quai (`code/src/quai_ligne.py`, partagé avec le centre) : 420 m de mur entre le boulevard et le quai bas, tracé et niveaux relevés dans le LiDAR HD (`code/voies/lignes_quai.py`), ainsi que l'emplacement des deux escaliers doubles. Nombre de marches, garde-corps et parements : estimés d'après photos.
+- Souterrain du boulevard du Quai Saint-Lazare (`passages_fer.py`) : rampes et niveaux relevés dans le LiDAR HD. Sous la dalle, invisible pour le LiDAR, la hauteur libre et le niveau de la chaussée sont estimés.
+- Lampadaires du quai (`code/voies/photos_quai.py`, `lampes_quai.py`, `lampes_choix.py`) : sept mâts à crosse placés par recoupement d'une série de photos à 360° de Panoramax (août 2025), recalée sur les portes de la Ligne et Saint-Joseph. Quatre calculs donnent leur place le long du quai à 2 m près au plus. Trois autres mâts, trop incertains (3 à 7 m), ne sont pas posés. Hauteur (8,3 m) et dessin estimés d'après les photos, consultées et non reproduites.
+- Essais non retenus : panneaux repérés automatiquement par Panoramax (position à 1 ou 2 m près, sans recalage), détection des mâts dans le LiDAR (elle confond mâts, descentes d'eau et angles de façade), objets de Mapillary (clé d'accès et logo exigés, réutilisation dans une maquette publiée non précisée).
+- Non faits : bateaux amarrés au quai, feux et panneaux, circulation propre au quartier.
+- Reconstruction : `code/sol_voies.sh ligne`, puis `code/maj_voies.sh ligne`.
 
 ## Passages sous la voie ferrée
 
@@ -191,13 +207,13 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 ## Qualité d'image et téléchargement
 
 - Trois niveaux, choisis selon l'appareil et modifiables dans « Réglages » : léger (téléphone), standard, ultra. La visite baisse d'elle-même la définition si l'image ralentit.
-- La ville détaillée est découpée en 563 dalles (45 Mo en tout) d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
+- La ville détaillée est découpée en 627 dalles (48 Mo en tout) d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
 - L'eau du Rhône est recoupée sur la grille des dalles, pour qu'aucun trou n'apparaisse dans le fleuve pendant le chargement.
 - Le grain des matières (`hg()` dans `visite/main.js`) reste régulier loin du centre ; l'ancienne fonction dessinait des rayures sur l'herbe des talus.
 - Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
 - Première ouverture : les matières (une cinquantaine de programmes graphiques) se préparent toutes en même temps au lieu d'une par une, et la page ne se fige plus. Mesuré en local sur un PC : 17,6 secondes avant, 8,3 après. Cela tient à deux courts ajouts signés « Cartosphere » dans `visite/js/three.module.js`, à reporter si three.js est mis à jour, et à `matieres()` dans `visite/main.js`.
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
-- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle, `code/maj_voies.sh sudest|lyon|sudouest|ile|villeneuve` les trois quartiers le long des voies et les deux carrés de l'île.
+- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle, `code/maj_voies.sh sudest|lyon|sudouest|ile|villeneuve|ligne` les trois quartiers le long des voies, les deux carrés de l'île et le quartier de la Ligne.
 
 ## Mesure d'audience
 

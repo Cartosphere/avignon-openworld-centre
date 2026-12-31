@@ -4,7 +4,7 @@ aspect d'après des photos Panoramax (référence visuelle). Le LiDAR ne voit pa
 import pickle,os,numpy as np,shapely
 from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
-OFF=dict(gare=(-50.,-742.),est=(734.,-350.),sudest=(734.,-1134.),lyon=(1518.,-350.),sudouest=(-834.,-834.),ile=(42.,742.),villeneuve=(-742.,734.))
+OFF=dict(gare=(-50.,-742.),est=(734.,-350.),sudest=(734.,-1134.),lyon=(1518.,-350.),sudouest=(-834.,-834.),ile=(42.,742.),villeneuve=(-742.,734.),ligne=(734.,434.))
 # g, d : bords gauche et droit de la rue (repère centre, même sens) ; T : tabliers (deux arêtes, chacune de gauche à droite) ; h : gabarit libre
 P=[
  dict(n='avenue Monclar',s='gare',g=[(66.9,-1073.),(62.4,-1090.4),(51.8,-1116.3),(43.,-1139.),(40.2,-1146.)],d=[(51.6,-1073.),(44.6,-1091.),(33.,-1118.4),(22.9,-1142.4),(20.8,-1147.5)],zr=17.75,h=4.1,
@@ -52,6 +52,8 @@ ajoute('route de Lyon','lyon',[((1233.8,-102),(1228.1,-115)),((1239.3,-101.6),(1
 ajoute('avenue Eisenhower','sudouest',[((-606,-1093.4),(-585,-1093.6)),((-619,-1132),(-593,-1130)),((-619.2,-1132.4),(-593,-1130.4)),((-625.4,-1147.9),(-594.6,-1141.3)),((-625.6,-1148.3),(-594.7,-1141.7)),((-630.6,-1157.8),(-597.2,-1150.4))],
   g=[(-582.5,-1083.),(-585.8,-1093.5),(-589.4,-1111.),(-592.9,-1131.),(-594.7,-1141.5),(-597.4,-1151.),(-598.6,-1154.5)],d=[(-602.2,-1083.),(-605.3,-1093.5),(-611.5,-1112.),(-618.5,-1131.),(-626.,-1148.2),(-630.8,-1158.),(-632.2,-1161.)],
   zr=17.6,h=(3.95,4.1,4.1),mur='pierre',aile=(4.,3.,3.,3.),zmin=21.8,trot=(2.2,2.),piles={0:[(0,.32),(.60,.655)]},voutes={0:[(.32,.60,1.6)]},col=(.42,7.,.42),cold=(1,2),colf=.63,zt={2:22.6},viaduc=(((-625.6,-1148.3),(-594.7,-1141.7)),((-629.4,-1155.6),(-596.6,-1148.2)),27.35,1.5),feux=(.46,.84))
+ajoute('boulevard du Quai Saint-Lazare','ligne',[((769.6,147.5),(771.4,153.)),((803.6,151.),(802.,157.))],axe=[(738,162.6),(745,159.9),(757,155.1),(768,150.9),(775,149.4),(783,149.3),(806,155.2),(830,163.2),(851,168.7)],l=(2.6,2.2),
+  zr=17.8,niv=[(738,18.5),(744,18.05),(752,17.45),(759,16.9),(766,16.42),(775,16.12),(797,16.0),(805,16.12),(813,16.6),(821,17.2),(828,17.9),(836,18.5),(844,19.02),(851,19.55)],plat=3.5,h=2.95,zt={0:19.66},mur='beton',aile=(1.2,1.2,1.2,1.2),zmin=19.,trot=(.45,.45),feux=(.5,)) # trémie : bords et niveaux LiDAR HD, gabarit OpenStreetMap
 BETON,PIERRE=(.66,.635,.58),(.86,.80,.69)
 def pas(L,p):n=max(1,int(np.ceil(L.length/p)));return np.array([L.interpolate(t,normalized=True).coords[0] for t in np.linspace(0,1,n+1)])
 class Rue:
@@ -66,7 +68,9 @@ class Rue:
 def niveaux(q,v,o=None):
     """niveau de la chaussée le long de l'axe, lu là où le LiDAR la voit"""
     from scipy.spatial import cKDTree
-    o=o or Rue(q);t=cKDTree(v[:,:2]);z=np.array([np.median(v[i,2]) if len(i:=t.query_ball_point(c,2.2)) else np.nan for c in o.m]);k=np.isfinite(z)&(np.abs(z-q['zr'])<.75)
+    o=o or Rue(q)
+    if 'niv' in q:n=np.array(q['niv'],float);n=n[np.argsort(n[:,0])];return np.interp(o.m[:,0]+OFF[q['s']][0],n[:,0],n[:,1]) # relevé à la main dans le nuage LiDAR
+    t=cKDTree(v[:,:2]);z=np.array([np.median(v[i,2]) if len(i:=t.query_ball_point(c,2.2)) else np.nan for c in o.m]);k=np.isfinite(z)&(np.abs(z-q['zr'])<q.get('tol',.75))
     if k.sum()<2:return np.full(len(o.S),q['zr'])
     z=np.interp(o.S,o.S[k],z[k]);z=np.r_[[z[0]]*3,z,[z[-1]]*3];return np.convolve(z,np.ones(7)/7,'valid')
 def creuse(T,sect):
@@ -77,6 +81,8 @@ def creuse(T,sect):
     for q in P:
         if sect not in(q['s'],*q.get('aussi',())):continue
         o=Rue(q,sect);N=niveaux(q,v0,o);T['passages'][q['n']]=N;v=T['v'].astype(float);f=np.asarray(T['f']);Z=o.poly.buffer(.02,join_style='mitre');shapely.prepare(Z)
+        if q.get('plat'): # le modèle de terrain étale les murs verticaux en talus : le sol voisin reste de plain-pied
+            pt=shapely.points(v[:,:2]);w=np.where((shapely.distance(o.poly,pt)<q['plat']))[0];s_=shapely.line_locate_point(o.A,pt[w])/o.A.length;c_=o.at(s_);nw_=np.c_[np.interp(s_,o.S,o.nw[:,0]),np.interp(s_,o.S,o.nw[:,1])];sg_=np.sign(np.einsum('ij,ij->i',v[w,:2]-c_,nw_));from scipy.spatial import cKDTree;kd=cKDTree(v0[:,:2]);la_=np.interp(s_,o.S,o.w)/2;R_=np.stack([v0[kd.query(c_+nw_*(sg_*(la_+e))[:,None])[1],2] for e in(3.,4.,5.)]);v[w,2]=np.maximum(v[w,2],np.median(R_,0))
         lim=[*range(0,len(o.S)-1,2),len(o.S)-1];TRN=[Polygon(np.r_[o.g[a:b+1]+o.nw[a:b+1]*.02,(o.d[a:b+1]-o.nw[a:b+1]*.02)[::-1]]).buffer(0) for a,b in zip(lim[:-1],lim[1:])];TRN+=[h_ for h_ in [Z.difference(unary_union(TRN))] if h_.area>1e-6]
         t3=shapely.polygons(v[f][:,:,:2]);tou=shapely.intersects(Z,t3);nv,nf,n=[v],[f[~tou]],len(v)
         def bas(p,ori):s=shapely.line_locate_point(o.A,shapely.points(p));z=np.interp(s/o.A.length,o.S,N)-(0. if 'Ruf' in q['n'] else .2);k=np.clip(np.minimum(s,o.A.length-s)/2.6,0,1);return np.where(ori>z,z*k+ori*(1-k),ori*(1-k)+z*k)
@@ -116,8 +122,9 @@ def place(s,sect,sol,leger=False):
         if q['s']!=sect:continue
         o=Rue(q);N=T['passages'][q['n']];J=VG.Lot();zmin=q.get('zmin',22.3);pie=q['mur']=='pierre';MA,CO=('rempart2' if False else 'taille',PIERRE) if pie else ('enduit',BETON);k=len(o.S);zs=lambda t:np.interp(t,o.S,N);HL=[q['h'][i] if isinstance(q['h'],tuple) else q['h'] for i in range(len(o.T)//2)]
         # niveau de la plate-forme de part et d'autre, lissé
+        from scipy.ndimage import median_filter,gaussian_filter1d as gf
         def rive(b,sg):
-            z=np.array([np.median([alt(*(b[i]+sg*o.nw[i]*e)) for e in(1.5,2.5,3.5)]) for i in range(k)]);return z
+            z=np.array([np.median([alt(*(b[i]+sg*o.nw[i]*e)) for e in((3.,4.,5.) if q.get('plat') else (1.5,2.5,3.5))]) for i in range(k)]);return gf(median_filter(z,9,mode='nearest'),1.5,mode='nearest') if q.get('plat') else z
         zg,zd=rive(o.g,1),rive(o.d,-1);K=np.array(o.K).mean(1)/o.A.length;cou=np.zeros(k,int)
         for a in range(0,len(K),2):cou[(o.S>=K[a]-1e-6)&(o.S<=K[a+1]+1e-6)]=a//2+1
         TZ={} # niveau de chaque tablier : médiane mobile des deux rives, là où la plate-forme existe
@@ -146,7 +153,7 @@ def place(s,sect,sol,leger=False):
                     e=b if b[0]=='d' else a;B=np.array([[*xa(i,e),N[i]],[*xa(i+1,e),N[i+1]],[*xa(i+1,e),N[i+1]+h],[*xa(i,e),N[i]+h]]);nn=np.cross(B[1]-B[0],B[2]-B[0])[:2];B=B if nn@(o.m[i]-B[0,:2])>0 else B[::-1];s.add('trottoir',B,[[0,1,2],[0,2,3]],None,np.repeat([np.array((.62,.60,.56))*om[i]],4,0))
         # culées et murs de tranchée
         for b,sg,z,iz in((o.g,1,zg,0),(o.d,-1,zd,1)):
-            H=np.array([9. if cou[j] else max(z[j],alt(*(b[j]+sg*o.nw[j]*.8)))-N[j] for j in range(k)]);garde_=np.maximum(H[:-1],H[1:])>=.3
+            H=np.array([9. if cou[j] else max(z[j],-9. if q.get('plat') else alt(*(b[j]+sg*o.nw[j]*.8)))-N[j] for j in range(k)]);garde_=np.maximum(H[:-1],H[1:])>=.3
             for i in range(k-1): # une suite de tronçons bas qui ne mène à aucun mur est retirée
                 if garde_[i] and (i==0 or not garde_[i-1]):
                     j=i
@@ -154,7 +161,7 @@ def place(s,sect,sol,leger=False):
                     if H[i:j+1].max()<1.2:garde_[i:j]=False
             for i in range(k-1):
                 h=[]
-                for j in(i,i+1):h.append(TZ[cou[j]-1][iz](o.S[j]) if cou[j] else max(z[j],alt(*(b[j]+sg*o.nw[j]*.8))))
+                for j in(i,i+1):h.append(TZ[cou[j]-1][iz](o.S[j]) if cou[j] else max(z[j]+(.12 if q.get('plat') else 0),-9. if q.get('plat') else alt(*(b[j]+sg*o.nw[j]*.8))))
                 if not garde_[i]:continue
                 u=o.S[i]*o.L;om_=.60 if cou[i] and cou[i+1] else .98;lh=(lambda h:lambda x:h[0]+(h[1]-h[0])*x/max(1e-6,np.hypot(*(b[i+1]-b[i]))))(h);bl=q.get('blanc',0) if min(h)-N[i]>3.4 else 0
                 if bl:face(s,MA,b[i],b[i+1],lambda x:N[i]-.4,lambda x:N[i]+bl,[],o.m[i],tuple(np.array((.86,.85,.81))*om_),u)
