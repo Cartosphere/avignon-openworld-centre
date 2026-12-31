@@ -9,8 +9,9 @@ from concurrent.futures import ProcessPoolExecutor
 OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km dans le repère local
 SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392),box(342,-1526,1126,-742),box(1126,-742,1910,42),box(-1226,-1226,-442,-442)])
 sys.path.insert(0,'src');import passages_fer as PF
+sys.path.append('sudouest/src');import europe as EU
 BANDES=[(r['s'],z) for r,z in PF.bandes()];SOL=unary_union([SECT]+[z.buffer(.01) for _,z in BANDES]) # sol prolongé au débouché des passages sous la voie ferrée
-DET=unary_union([SECT.difference(box(-1226,-1226,-442,-442)),*[PF.zone(q) for q in PF.P]]) # le pont de l'Europe reste en volume simple
+DET=unary_union([SECT.difference(box(-1226,-1226,-442,-442)),*[PF.zone(q) for q in PF.P],affinity.translate(EU.POLY.buffer(7.),-834,-834),*[affinity.translate(box(*((T[0][0],a,T[-1][0],b) if x else (a,T[0][0],b,T[-1][0]))).buffer(4.),-834,-834) for x,a,b,_,T in EU.PETITS]]) # hors des ouvrages modelés
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
 def zp(x,y):return mc(mp,[(CY+D-np.asarray(y))/(2*D)*1601-.5,(np.asarray(x)-CX+D)/(2*D)*1601-.5],order=1,mode='nearest')
 def zl(x,y):return mc(ml,[(CY+52000-np.asarray(y))/104000*1401-.5,(np.asarray(x)-CX+52000)/104000*1401-.5],order=1,mode='nearest')

@@ -40,6 +40,19 @@ if __name__=='__main__':
                 V=[];Fa=[]
                 for e in range(4):u=len(V);V+=[[*c[e],z[i]-2,0,0,0],[*c[(e+1)%4],z[i]-2,0,0,0],[*c[(e+1)%4],z[i]+9,0,0,0],[*c[e],z[i]+9,0,0,0]];Fa+=[[u,u+1,u+2],[u,u+2,u+3]]
                 u=len(V);V+=[[*x,z[i]+9,0,0,0] for x in c];Fa+=[[u,u+1,u+2],[u,u+2,u+3]];T.setdefault(k,Tas()).add(np.array(V),np.array(Fa),np.c_[np.tile([212,190,146.],(20,1)),np.r_[np.full(16,188),np.zeros(4)]])
+    # tabliers et piles des deux ponts routiers sur le Rhône
+    sys.path.append('ouest/src');import oulle as OU
+    def bloc(p,q,la,z0,z1,y0,y1,col):
+        p,q=np.asarray(p,float),np.asarray(q,float);d=q-p;l=np.hypot(*d);w=np.array([-d[1],d[0]])/l*la/2;c=[p-w,q-w,q+w,p+w];zb=[z0,z1,z1,z0];zh=[y0,y1,y1,y0];V=[];Fa=[]
+        for e in range(4):f=(e+1)%4;u=len(V);V+=[[*c[e],zb[e],0,0,0],[*c[f],zb[f],0,0,0],[*c[f],zh[f],0,0,0],[*c[e],zh[e],0,0,0]];Fa+=[[u,u+1,u+2],[u,u+2,u+3]]
+        u=len(V);V+=[[*c[e],zh[e],0,0,0] for e in range(4)];Fa+=[[u,u+1,u+2],[u,u+2,u+3]];V+=[[*c[e],zb[e],0,0,0] for e in(3,2,1,0)];Fa+=[[u+4,u+5,u+6],[u+4,u+6,u+7]]
+        T.setdefault(cle(*(p+q)/2),Tas()).add(np.array(V),np.array(Fa),np.c_[np.r_[np.tile(col,(16,1)),np.tile([118,116,113.],(4,1)),np.tile(np.array(col)*.55,(4,1))],np.r_[np.full(16,188),np.zeros(8)]])
+    D_,PI_=EU.tablier()
+    for a,b,la,ha,hb in D_:bloc(a[:2],b[:2],la,a[2]-ha,b[2]-hb,a[2]+.3,b[2]+.3,[196,190,176.])
+    for c,u,e,l,z0,z1 in PI_:bloc(c-u*e,c+u*e,2*l,z0,z0,z1,z1,[186,180,166.])
+    x=np.linspace(-9,321,17);g=lambda t:OU.sous(t) or OU.zt(t)-7.
+    for a,b in zip(x[:-1],x[1:]):bloc(OU.P2(a,0)-OU.DEC,OU.P2(b,0)-OU.DEC,14.4,g(a),g(b),OU.zt(a)+.25,OU.zt(b)+.25,[178,172,160.])
+    bloc(OU.P2(163.,0)-OU.DEC,OU.P2(171.,0)-OU.DEC,18.,12.,12.,22.,22.,[178,172,160.])
     # sol des secteurs : maille de 10 m, hauteurs du modèle détaillé
     from scipy.spatial import cKDTree
     G={}

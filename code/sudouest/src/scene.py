@@ -278,7 +278,7 @@ for _i in range(len(A)):
         if np.hypot(*(_q-A[_i,:2]))<3.8:A[_i,:2]=_q
 sys.path.append('../src');import arbres_rue;print('arbres ramenés au bord',len(arbres_rue.ecarte(A,'../site/data/sudouest/profil.png',394,[b['P'].buffer(0) for b in pickle.load(open('data/bat.pkl','rb'))])))
 
-import passages_fer as PF_;A=PF_.sans_arbres(A,'sudouest')
+import passages_fer as PF_;A=PF_.sans_arbres(A,'sudouest');import europe as EU;A=EU.arbres(A)
 import itertools
 def ico(sub=1):
     t=(1+5**.5)/2;v=np.array([[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]],float);f=np.array([[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]])
@@ -296,13 +296,13 @@ for x,y,z0,h,r in A:
     g=np.random.default_rng(int((x+500)*1000+y));th=min(h*.35,4.5);r=max(r,h*.16);tour(s,'tronc',(x,y),[(.09+h*.026,z0-.3),(.06+h*.018,z0+.5),(.03+h*.012,z0+th+h*.15),(.02+h*.0075,z0+th+h*.30),(.0,z0+min(th+h*.46,h*.86))][slice(0,None) if AT=='vis' else slice(1,4)],8 if AT=='vis' else 5)
     c=np.array([x,y,z0+th*.75+(h-th*.75)/2]);R_=np.array([r,r,(h-th*.75)/2])*(.5 if AT=='vis' else 1.);V=IV*(1+g.normal(0,.13,(len(IV),1)))*R_+c;b=g.choice(3,p=[.55,.3,.15]);col=np.array([[70,98,48],[92,112,58],[50,78,50]])[b]/255*g.uniform(.85,1.15);sh=(.62+.5*(IV[:,2:]*.5+.5) if AT=='vis' else 1.12+.34*(IV[:,2:]*.5+.5))+g.normal(0,.05,(len(IV),1));s.add('feuille',V,IF,None,np.clip(col*sh,0,1))
 RU=pickle.load(open('data/rue.pkl','rb'))
-for m_,V,F,C in PF_.sans_voirie(RU['mailles'],'sudouest'):s.add(m_,V,F,None,C)
+for m_,V,F,C in EU.sans_voirie(PF_.sans_voirie(RU['mailles'],'sudouest')):s.add(m_,V,F,None,C)
 INST={k:[(*q[:4],q[4],q[4],q[4],16777215.,q[5]) for q in v] for k,v in RU['inst'].items()}
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 F3 and F3.DV.degage(INST,W)
 _z=lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]);_p=(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None
-INST=PF_.sans_mobilier(INST,'sudouest');PF_.place(s,'sudouest',_z,F3 is None);import portes_ville as PV_;PV_.place(s,'sudouest',_z,GM.texte,F3 is None)
+INST=EU.mobilier(PF_.sans_mobilier(INST,'sudouest'));EU.place(s,_z,F3 is None);PF_.place(s,'sudouest',_z,F3 is None);import portes_ville as PV_;PV_.place(s,'sudouest',_z,GM.texte,F3 is None)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()));assert all(q[3] is not None for q in s.m['proc0']),'proc0 sans couleur'
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))

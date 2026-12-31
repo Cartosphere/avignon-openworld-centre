@@ -13,6 +13,8 @@ for k,q in S.items():
     r("INST=OU.mobilier(INST,_z);OU.place(s,_z,F3 is None)","INST=PF_.sans_mobilier(INST,'%s');PF_.place(s,'%s',_z,F3 is None)"%(k,k))
     r("for m_,V,F,C in RU['mailles']:","for m_,V,F,C in PF_.sans_voirie(RU['mailles'],'%s'):"%k)
     r("RP.place(s,REM,(700,-300),B,M.sol,lambda p:\"arc\")","RP.place(s,REM,(700,100),B,M.sol,lambda p:\"arc\" if p[1]>0 else \"plat\")")
+    if k=='sudouest': # pont de l'Europe
+        r("A=PF_.sans_arbres(A,'sudouest')","A=PF_.sans_arbres(A,'sudouest');import europe as EU;A=EU.arbres(A)");r("in PF_.sans_voirie(RU['mailles'],'sudouest'):","in EU.sans_voirie(PF_.sans_voirie(RU['mailles'],'sudouest')):");r("INST=PF_.sans_mobilier(INST,'sudouest');","INST=EU.mobilier(PF_.sans_mobilier(INST,'sudouest'));EU.place(s,_z,F3 is None);")
     if 'g.difference(box(300,-400,400,-300))' in s:s=s.replace('g.difference(box(300,-400,400,-300))','g')
     open(k+'/src/scene.py','w',encoding='utf8').write(s)
     m=open(k+'/src/solmasque.py',encoding='utf8').read();m=re.sub(r"^enc=.*$","enc="+repr([(396,-99),(369,-93),(329,-70),(285,-41),(194,7),(188,69),(186,118),(201,178),(232,238),(283,296),(320,329),(345,378),(358,396),(396,396)] if k=='sudouest' else [(900,900),(901,900),(901,901)]),m,flags=re.M);m=re.sub(r"^L=\[.*$","L="+repr(LX[k]),m,flags=re.M);open(k+'/src/solmasque.py','w',encoding='utf8').write(m)

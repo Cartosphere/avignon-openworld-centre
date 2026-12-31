@@ -20,6 +20,8 @@
 
 Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinées en 3D d'après des photos Panoramax ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque, comme les 3 105 façades courantes du quartier des Teinturiers et de l'université et les 6 348 des trois quartiers le long des voies ferrées (sud-est, route de Lyon, sud-ouest). Dix-huit passages sous les voies se traversent à pied ou à vélo ; leurs intérieurs, invisibles pour le LiDAR, sont estimés. Dans 137 rues, le revêtement est lu sur des photos Panoramax ; ailleurs il vient d'OpenStreetMap. Aux allées de l'Oulle, le pont Édouard-Daladier, les bateaux à quai et les berges sont placés et dimensionnés d'après le LiDAR et l'orthophoto ; garde-corps, lampadaires et détail des bateaux sont supposés. Ornements, mobilier et plantes sont en partie interprétés. Passants, voitures et passages du tram sont inventés. Cette maquette n'est pas un document de mesure.
 
+Le pont de l'Europe est modelé d'après le LiDAR HD et le [diagnostic publié par le Cerema](https://piles.cerema.fr/IMG/pdf/diagnostic_pont_de_l_Europe_cle26dc73.pdf) ; on le traverse à pied et on passe dessous.
+
 La fiche `openworld.json` garde `autorisation_affichage` à `false` : la carte n'est pas encore proposée à OpenWorld France.
 
 ## Sources

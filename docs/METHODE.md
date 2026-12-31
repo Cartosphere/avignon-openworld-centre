@@ -251,6 +251,18 @@ Trois secteurs de 784 m de côté, collés aux précédents (`code/sudest/src`, 
 - Sur le parking au sud des allées de l'Oulle, un arbre classé « sol » dans le LiDAR formait un cône de terre de 6 m : corrigé par `code/voies/arbre_sol.py`.
 - Ordre de fabrication : `prep_voies.sh`, `sol_voies.sh`, `maj_voies.sh`.
 
+### Pont de l'Europe
+
+Modelé dans `code/sudouest/src/europe.py`, sur le bras d'Avignon du Rhône.
+
+- Relevé dans le LiDAR HD : axe, pente du tablier, bombement, murets, garde-corps, place des deux piles (100,9 m entre axes), ducs-d'Albe.
+- Repris du diagnostic publié par le Cerema : trois travées (60,55 m, 100,90 m, 60,55 m), deux caissons à âmes inclinées, 4,90 m de haut sur pile et 1,80 m au milieu.
+- Supposé : largeur des caissons, forme des piles, courtes travées au-dessus des quais, forme des mâts (espacés de 25,4 m d'après l'orthophoto). Les panneaux n'ont pas de texte.
+- On marche sur les passages de service et sous le pont, sur les deux rives. Le garde-corps arrête le promeneur (`visite/main.js`, fonction `dans`).
+- Circulation : 10 itinéraires dans les deux sens et 6 trajets de passants (`code/src/vie_europe.py`, à relancer après `vie_voies.py`).
+- Deux petits ponts routiers ajoutés au-dessus de l'ancienne voie ferrée des quais, dont un boulevard Saint-Dominique : la chaussée plongeait dans la tranchée.
+- De loin, les ponts Daladier et de l'Europe gardent une forme simple tant que leur dalle n'est pas chargée (`code/src/relais.py`).
+
 ### Intérieurs
 
 Un intérieur n'est ajouté que s'il existe des photos, un plan ou un relevé fiables. Le hall de l'université et son grand escalier sont les premiers. Ils ne sont dessinés qu'à proximité de la porte.
