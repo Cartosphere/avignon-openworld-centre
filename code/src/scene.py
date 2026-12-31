@@ -34,7 +34,7 @@ for r in T['eau']:
     if len(r)<3:continue
     t=tr.triangulate(dict(vertices=r,segments=[(i,(i+1)%len(r)) for i in range(len(r))]),'p');q=t['vertices'];F=t['triangles'];P=q[F];n=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);F=np.where((n>0)[:,None],F,F[:,::-1]);s.add('eau',np.c_[q,np.full(len(q),zw)],F,q/20.)
 # --- bâti
-SKIP={148,379,895,521};import sol as SOL;from roche import contient as _ROCH;MONU={2,1,891,892,893};TOURS={142,373,376,377,378,380,791}
+import eglises as EG;SKIP={148,379,895,521}|EG.IDS['centre'];import sol as SOL;from roche import contient as _ROCH;MONU={2,1,891,892,893};TOURS={142,373,376,377,378,380,791}
 def clamp(b,c,r,z):
     k=np.hypot(*(b['toit_p'][:,:2]-c).T)<r;b['toit_p'][k,2]=np.minimum(b['toit_p'][k,2],z)
 clamp(B[895],np.array([72,11.2]),9.5,79);k=(np.abs(B[895]['toit_p'][:,0]-72)<7.6)&(np.abs(B[895]['toit_p'][:,1]-11.2)<7.6);clamp(B[895],np.array([72,11.2]),8.6,64.5);clamp(B[895],np.array([104,15.]),5,61.5);clamp(B[369],np.array([-92,-241.]),12,53.2)
@@ -224,6 +224,7 @@ import escaliers as ES;ES.pose(s,B,350,F3 is None)
 if CENTRE:HO.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,M.sol,M)
 s.clair=False;import stpierre
 if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);M.cathedrale(s);import cathedrale as CA,parvis,roche,massifs;CA.cathedrale(s,F3 is None);SOL.place(s,None,F3 is None);from tin import Tin;_ti=Tin(T['v'],T['f']);_z=lambda x,y:float(np.ma.filled(_ti(x,y),_TV[_kt.query([x,y])[1],2]));parvis.place(s,F3 is None,_z);roche.place(s,_z,F3 is None);M.beffroi(s,B[369]['P']);import remparts as RP;RP.place(s,REM,(60,-60),B,M.sol,lambda p:'arc')
+if CENTRE:import portes_ville as PV_,gare_modele as GM_;EG.place(s,'centre');PV_.place(s,'centre',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),GM_.texte,F3 is None)
 if CENTRE:import banasterie as BAN;BAN.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,_z)
 dk=lambda p:float(np.nan_to_num(M.D[int((p[1]+420)/.5),int((p[0]+430)/.5)],nan=0));X=np.linspace(0,1,40);a_,b_=np.array([-72.5,177.2]),np.array([-172.,315.5]);zz=np.array([dk(a_+(b_-a_)*t) for t in X]);k=(zz>23)&(zz<28);co=np.polyfit(X[k],zz[k],2);print('tablier',np.polyval(co,[0,.5,1]).round(1))
 M.pont(s,zw,lambda p:float(np.polyval(co,np.clip(((p-a_)@(b_-a_))/((b_-a_)@(b_-a_)),0,1))-.7))

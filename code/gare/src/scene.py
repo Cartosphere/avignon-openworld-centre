@@ -35,7 +35,7 @@ for r in T['eau']:
 import esplanade as ESP;ESP.prepare(394.);import stmartial as SM,perdiguier as PQ,cite as CI,corpssaints as CS,zones as ZO;from shapely.geometry import LineString as _LS;from shapely.ops import unary_union
 CI.prepare(unary_union([b['P'].buffer(0) for i,b in enumerate(B) if i!=CI.ID and b['P'].distance(CI.ESPL)<30]));PQ.prepare(unary_union([b['P'].buffer(0) for i,b in enumerate(B) if i not in SM.IDS|PQ.IDS and b['P'].distance(PQ.PAR)<30]));pickle.dump([(n_,b_) for n_,b_,_ in ESP.BEDS]+PQ.beds()+CS.beds()+CI.beds()+[('gr',l.buffer(.3)) for l in PQ.clotures()+[_LS(q) for q in CI.lignes()]],open('data/massifs.pkl','wb'))
 for i in(411,1028):B[i]['nature']='Eglise'
-SKIP={158,1410,CI.ID}|ESP.ANC|SM.IDS|PQ.IDS;MONU=set();TOURS={i for i,b in enumerate(B) if b['nature']=='Tour, donjon'};GARE=[i for i,b in enumerate(B) if b['P'].area>3000 and -330<b['P'].centroid.y<-300 and abs(b['P'].centroid.x+40)<40]
+import eglises as EG;SKIP=EG.IDS['gare']|{158,1410,CI.ID}|ESP.ANC|SM.IDS|PQ.IDS;MONU=set();TOURS={i for i,b in enumerate(B) if b['nature']=='Tour, donjon'};GARE=[i for i,b in enumerate(B) if b['P'].area>3000 and -330<b['P'].centroid.y<-300 and abs(b['P'].centroid.x+40)<40]
 def clamp(b,c,r,z):
     k=np.hypot(*(b['toit_p'][:,:2]-c).T)<r;b['toit_p'][k,2]=np.minimum(b['toit_p'][k,2],z)
 pass
@@ -302,6 +302,7 @@ INST={k:[(*q[:4],q[4],q[4],q[4],16777215.,q[5]) for q in v] for k,v in RU['inst'
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 F3 and F3.DV.degage(INST,W);HA.degage(INST);ESP.mobilier(INST,F3 is None);ESP.place(s,F3 is not None,GM.texte)
+import portes_ville as PV_;EG.place(s,'gare');PV_.place(s,'gare',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),GM.texte,F3 is None)
 ZO.objets(INST);PQ.place(s,F3 is not None,GM.texte,INST);SM.place(s,GM.texte,lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]));CI.place(s,F3 is not None,GM.texte,B);CI.esplanade(s,INST);CS.place(s,F3 is not None,GM.texte,B,INST)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()));assert all(q[3] is not None for q in s.m['proc0']),'proc0 sans couleur'

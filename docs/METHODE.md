@@ -33,6 +33,24 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 - Musée lapidaire (`code/gare/src/lapidaire.py`), rue de la République : volumes du LiDAR, façade redessinée d'après des photos Panoramax et, pour l'étage, Wikimedia Commons. Sculptures simplifiées, inscription de la frise omise, côtés et arrière sans leurs fenêtres.
 - Escalier d'entrée du palais (`code/src/sol.py`) : 22 marches et mur redessinés sur le relevé 3D.
 
+### Portes et poternes
+
+`code/src/portes_ville.py`, commun aux trois secteurs : les murs sont réellement percés, et chaque passage se traverse à pied.
+
+- Porte du Rocher : deux tunnels taillés dans le roc, un par sens de circulation, sur les axes d'OpenStreetMap. Le LiDAR ne voit que le dessus du rocher : la chaussée de la voie est a été creusée dans le terrain, au niveau relevé à ses deux bouts.
+- Porte du Rhône, Porte Saint-Michel, Porte Saint-Lazare (tour et avant-cour), poternes Banasterie, Pompidou, Monclar et des Teinturiers ; baies des deux tours de la porte de la République.
+- Relevé : emplacement (OpenStreetMap, LiDAR HD), hauteur des murs et des tours. Estimé d'après des photos Panoramax : largeur et hauteur des passages, moulures. Le relief des rochers est interprété, les plaques sont composées en lettrage neutre.
+- Terrain : `code/src/sol_portes.py` creuse la voie du Rocher et aplanit le parvis de Saint-Agricol ; à relancer après `sol.py`. Reconstruction du secteur de la gare : `code/maj_gare.sh`.
+- Non faits : porte de la Ligne, poternes de l'Oratoire et Saint-Lazare, encore en volumes simples ; vannes de la poterne des Teinturiers.
+
+### Cinq églises
+
+`code/src/eglises.py` : Saint-Didier, Saint-Agricol et son parvis, l'Oratoire, Saint-Symphorien-les-Carmes et Saint-Charles.
+
+- Relevé : volumes, faîtages, clochers et niveaux du parvis (LiDAR HD, BD TOPO).
+- D'après des photos Panoramax et Wikimedia Commons, consultées et non reproduites : portails, rosaces, baies, contreforts. Les proportions fines et les statues sont simplifiées.
+- Les faces cachées depuis la rue sont déduites. Les intérieurs ne sont pas modélisés.
+
 ### Saint-Martial, square Perdiguier, cité administrative, Corps-Saints
 
 - Temple Saint-Martial et office de tourisme (`code/gare/src/stmartial.py`) : clocher, contreforts et façades redessinés aux hauteurs du LiDAR.
