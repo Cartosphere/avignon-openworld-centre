@@ -104,15 +104,19 @@ def place(s,ox,oy,leger=False):
         for hh,ep in((.95,.055),(.5,.04)):J.poutre([*mn[0][:2],zt+hh],[*mn[1][:2],zt+hh],ep,ep,COUL['fer'])
         print('escalier du quai : %.2f m, %d marches'%(H,n))
     J.pose(s,'mobilier');print('quai de la Ligne : %d triangles'%(sum(s.ntri().values())-n0))
+def _pt(s,e):
+    from bateaux import pt
+    return pt(s,e)
 def lampes(I,ox,oy,ch):
-    """lampadaires à crosse du quai, relevés par voies/lampes_quai.py ; ramenés au bord du trottoir quand la chaussée du modèle les recouvre"""
+    """lampadaires à crosse du quai, pied lu sur l'orthophoto IGN par voies/lampes_ortho.py ; ramenés au bord du trottoir quand la chaussée du modèle les recouvre"""
     f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','loin','lampes_quai.json')
     if not os.path.exists(f):return I
     n=0;O=np.array([ox,oy]);shapely.prepare(ch)
     for q in json.load(open(f)):
+        if (P(q['s'],0)[0][0]>=XC)!=(ox!=0):continue
         e=q['e']
-        while e<-.9 and ch.buffer(.3).contains(shapely.Point(P(q['s'],e)[0]-O)):e+=.05
-        p=P(q['s'],e)[0]-O;d=P(q['s'],-1)[0]-P(q['s'],0)[0];I.setdefault('mat_quai',[]).append((float(p[0]),float(p[1]),float(i_(q['s'],ZH)),float(np.arctan2(d[1],d[0])),1.,1.,1.,16777215.,0));n+=1
+        while e<-.9 and ch.buffer(.3).contains(shapely.Point(_pt(q['s'],e)-O)):e+=.05
+        p=_pt(q['s'],e)-O;d=P(q['s'],-1)[0]-P(q['s'],0)[0];I.setdefault('mat_quai',[]).append((float(p[0]),float(p[1]),float(i_(q['s'],ZH)),float(np.arctan2(d[1],d[0])),1.,1.,1.,16777215.,0));n+=1
     print('lampadaires du quai',n);return I
 def hors(I,ox,oy):
     """aucun objet sur le couronnement, les escaliers ni au-delà du bord"""

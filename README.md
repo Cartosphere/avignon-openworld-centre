@@ -24,7 +24,7 @@ Le pont de l'Europe est modelé d'après le LiDAR HD et le [diagnostic publié p
 
 L'île de la Barthelasse se parcourt en entier : deux carrés détaillés, face au palais et à Villeneuve-lès-Avignon, et le reste en version simplifiée (relief, routes, haies et vergers relevés ; bâtiments réduits à des volumes). Le pont du Royaume mène à la Tour Philippe-le-Bel ; le milieu de son profil, l'épaisseur du tablier et les piles sont supposés.
 
-Au nord-est, le quartier de la Ligne : portes de la Ligne et Saint-Joseph, poterne Saint-Lazare, quai bas et ses escaliers. Les portes se traversent à pied. Tracés et hauteurs viennent de la BD TOPO et du LiDAR HD ; l'intérieur des passages et les garde-corps sont estimés. Sept lampadaires du quai sont placés par recoupement de photos Panoramax.
+Au nord-est, le quartier de la Ligne : portes de la Ligne et Saint-Joseph, poterne Saint-Lazare, quai bas et ses escaliers. Les portes se traversent à pied. Tracés et hauteurs viennent de la BD TOPO et du LiDAR HD ; l'intérieur des passages et les garde-corps sont estimés. Treize lampadaires et quinze bateaux amarrés (hôtel-restaurant, péniches d'habitation, vedettes) sont placés d'après l'orthophoto IGN ; feux et panneaux viennent de relevés sur photos Panoramax, à 1 ou 2 m près. Le bac du Rocher des Doms relie le quai à la Barthelasse : on peut monter à bord. Sa cadence et la durée des feux sont supposées.
 
 Sur téléphone : un manche pour marcher, un doigt pour regarder, ou toucher le sol pour s'y rendre.
 

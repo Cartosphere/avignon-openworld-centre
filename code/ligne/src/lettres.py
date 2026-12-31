@@ -62,6 +62,7 @@ def main(out,voisin=None):
                 L=coupe(s['nom']) if len(s['nom'])>9 else [s['nom']];c=cel(L,f);boite(p,an+np.pi/2,s['l'],s['h'],.07,bg)
                 for sg in(1,-1):quad(p+r*sg*.038,an+np.pi/2*sg,s['l']-.02,s['h']-.02,c,bg,s['fg'],1,lu,s['h']*(1.25 if len(L)<2 else .98))
                 boite(p-n*.04+[0,0,s['h']/2+.03],an+np.pi/2,s['l']+.08,.03,.03,FER)
+            elif 'bg' in s:quad(p,an,s['l'],s['ht']*1.25,cel([s['nom']],f),s['bg'],s['fg'],1,lu,s['ht']*2.) # panneau routier : fond opaque, lisible de loin
             else:quad(p,an,s['l'],s['ht']*1.6,cel([s['nom']],f),(.5,.5,.5),s['fg'],0,lu,s['ht']*2.)
             continue
         fam=rg.choice(FAM.get(g,'lin serif bloc').split());f=rg.choice(POL[fam]);t=s['nom'];t=t.upper() if (fam!='serif' and rg.random()<.6 and len(t)<20 and '&' not in t) else t;c=cel([t],f);bg=np.array(s['col']);y=float(bg@[.3,.59,.11])

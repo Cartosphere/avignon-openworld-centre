@@ -302,7 +302,7 @@ import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 F3 and F3.DV.degage(INST,W)
 _z=lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]);_p=(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None
-INST=PF_.sans_mobilier(INST,'ile');PF_.place(s,'ile',_z,F3 is None)
+INST=PF_.sans_mobilier(INST,'ile');PF_.place(s,'ile',_z,F3 is None);import bateaux as BX_;BX_.rive_nord(s,42,742,_z,F3 is None)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()));assert all(q[3] is not None for q in s.m['proc0']),'proc0 sans couleur'
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))

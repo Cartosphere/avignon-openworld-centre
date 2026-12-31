@@ -3,7 +3,7 @@ const CAT={rempart:'Portes, tours et remparts',culte:'Églises et chapelles',mus
 // les arrivées choisies : une courte sélection, puis tout, par quartier
 const PHARES=['Place du Palais','Pont Saint-Bénézet, depuis la berge','Belvédère sur le Rhône',"Place de l'Horloge",'Les Halles, place Pie','Rue des Teinturiers','Barthelasse, berge face au palais','Tour Philippe-le-Bel'];
 const ZONES=['Palais et rocher des Doms','Centre ancien','Remparts et portes','Gare, Corps-Saints, Agricol-Perdiguier','Université et Villa Créative','Rhône et ponts','Île de la Barthelasse','Villeneuve-lès-Avignon','Passages sous les voies'];
-const zone=l=>{const n=l.n;return/sous les voies|Blanchissage|ferroviaire/.test(n)?8:/^Barthelasse/.test(n)?6:/Villeneuve|Philippe/.test(n)?7:/^(Porte|Poterne|Remparts)/.test(n)?2:/[Pp]ont |Pont-|Oulle|Berge/.test(n)?5:/niversité|Villa/.test(n)?4:l.y0<-620&&l.x0<400?3:l.y0>-135&&l.x0>-30&&l.x0<170?0:1};
+const zone=l=>{const n=l.n;return/sous les voies|Blanchissage|ferroviaire/.test(n)?8:/^Barthelasse/.test(n)?6:/Villeneuve|Philippe/.test(n)?7:/^(Porte|Poterne|Remparts)/.test(n)?2:/[Pp]ont |Pont-|Oulle|Berge|^Bac |^Péniches|^Quai/.test(n)?5:/niversité|Villa/.test(n)?4:l.y0<-620&&l.x0<400?3:l.y0>-135&&l.x0>-30&&l.x0<170?0:1};
 const GENRE={rempart:'remparts',culte:'édifice religieux',musee:'musée',hotel:'demeure',place:'place ou jardin',etude:'enseignement',service:'service',scene:'spectacle',dormir:'hébergement',table:'à table',boutique:'boutique',rue:'rue',cle:'à voir'};
 export const plat=s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const metres=d=>d<950?`${Math.max(5,Math.round(d/5)*5)} m`:`${(d/1000).toFixed(1).replace('.',',')} km`;

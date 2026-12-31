@@ -287,7 +287,7 @@ if CENTRE:
     import champeaux;_p,_g=(lambda s_,e:PL.G((r['p0']+r['u']*s_+r['N']*e)[None])[0]),r['zs'];champeaux.place(s,_p,lambda y_:y_+r['z0']+PL.dz,F3 is None,lambda s_:float(_g[int(s_/.06)]))
 # --- arbres
 A=np.load('data/arbres.npy').copy();kc=[]
-if CENTRE:import verger as VG,passage;VG.place(s,AT=='vis');A=BAN.arbres(passage.arbres(VG.arbres(A,AT=='vis')));FM=massifs.mairie(s,None,F3 is None,_z);massifs.saint_pierre(s,F3 is None,_z);passage.place(s,_z,F3 is None)
+if CENTRE:import verger as VG,passage;VG.place(s,AT=='vis');import bateaux as BX_;A=BX_.arbres(BAN.arbres(passage.arbres(VG.arbres(A,AT=='vis'))),0,0);FM=massifs.mairie(s,None,F3 is None,_z);massifs.saint_pierre(s,F3 is None,_z);passage.place(s,_z,F3 is None)
 # le LiDAR donne le centre du houppier : un tronc tombé sur la chaussée revient au bord du trottoir
 _ch=pickle.load(open('data/rue.pkl','rb'))['ch'].union(pickle.load(open('data/voies_pavees.pkl','rb'))).buffer(.75)
 for _i in range(len(A)):
@@ -322,6 +322,7 @@ if CENTRE: # rien d'accroché ni de posé devant la façade de l'Hôtel des Monn
     for k in [k for k in INST if k.startswith(('store','parasol','lanterne','table','chaise','jardiniere'))]:
         n_=len(INST[k]);INST[k]=[q for q in INST[k] if not dm(q)]
         if len(INST[k])<n_:print('retirés devant les Monnaies',k,n_-len(INST[k]))
+if CENTRE:import bateaux as BX_,signaux_quai as SX_;BX_.place(s,0,0,_z,F3.SIG if F3 else None,F3 is None);SX_.limite(s,0,0,RU['ch'],_z,F3.SIG if F3 else None);INST=QL_.lampes(INST,0,0,RU['ch'])
 if CENTRE:massifs.retire(INST,FM);passage.retire(INST);roche.lanternes(INST,_z);BAN.lanternes(INST,_z)
 import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
