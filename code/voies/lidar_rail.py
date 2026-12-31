@@ -1,4 +1,4 @@
-"""Extrait LiDAR HD (IGN) autour du pont ferroviaire classique sur le Rhône -> Z:/Avignon_travail/ponts_rail/rail.npy (repère centre)"""
+"""Extrait LiDAR HD (IGN) autour du pont ferroviaire classique sur le Rhône -> ponts_rail/rail.npy (repère centre)"""
 import json,time,numpy as np,urllib.request
 from laspy import CopcReader,Bounds
 from shapely.geometry import shape
@@ -18,4 +18,4 @@ for t in('0842_6318','0843_6318'):
             print(t,sum(map(len,O)),flush=True);break
         except Exception as x:print(t,str(x)[:120],flush=True);time.sleep(8*(e+1))
     time.sleep(2)
-a=np.concatenate(O);np.save('Z:/Avignon_travail/ponts_rail/rail.npy',a);print(a.shape,a.min(0).round(1),a.max(0).round(1),dict(zip(*[v.tolist() for v in np.unique(a[:,3],return_counts=True)])))
+a=np.concatenate(O);np.save('ponts_rail/rail.npy',a);print(a.shape,a.min(0).round(1),a.max(0).round(1),dict(zip(*[v.tolist() for v in np.unique(a[:,3],return_counts=True)])))

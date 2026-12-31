@@ -1,8 +1,9 @@
 """scene.py, solmasque.py et portée des ponts pour chacun des trois secteurs, à partir de ceux de l'ouest"""
 import sys,json,os,re;sys.path.insert(0,'voies');from secteurs import S
 TOUS=[('data',0,0,0),('gare/data',-50,-742,1),('est/data',734,-350,2),('ouest/data',-742,-50,3)]+[(k+'/data',*q['d'],q['n']) for k,q in S.items()]
-LX={'sudest':[],'lyon':[],'sudouest':[]}
+LX={k:[] for k in S}
 for k,q in S.items():
+    if k not in sys.argv[1:]:continue
     X,Y=q['o'];a,b=q['d'];s=open('ouest/src/scene.py',encoding='utf8').read().replace('844258',str(X)).replace('6318550',str(Y)).replace('data/ouest/','data/%s/'%k)
     def r(x,y):
         global s

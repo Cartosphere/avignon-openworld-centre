@@ -1,5 +1,5 @@
 // Ville hors secteurs, Rhône réfléchissant et relief jusqu'au Ventoux
-import * as T from 'three';import {Q} from './qualite.js';import {tuiles} from './tuiles.js';
+import * as T from 'three';import {Q} from './qualite.js';import {tuiles} from './tuiles.js';import {chaussee,ile,PRES} from './ile.js';
 const TYPES={i2:Int16Array,u1:Uint8Array,i4:Int32Array};
 async function lire(base,nom='ville'){
  const [m,b]=await Promise.all([fetch(base+nom+'.json').then(r=>r.json()),fetch(base+nom+'.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]);const u=new Uint8Array(b),o={meta:m};
@@ -13,16 +13,16 @@ function outils([CX,CY],R,G){const cg=Math.cos(R.g),sg=Math.sin(R.g),k=R.k;
  const geo=(p,i,c=3)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,c));g.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));return g};
  return{mat,maille,geo,cg,sg,k,CX,CY}}
 function matieres(U,BRUIT,nuit){if(ms)return;
- ms=new T.MeshStandardMaterial({roughness:1});ms.onBeforeCompile=s=>{s.uniforms.a=s8;s.uniforms.b=s2;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position.xy/8.;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL;uniform sampler2D a,b;'+BRUIT).replace('#include <color_fragment>',`{vec3 c=texture2D(a,vL/8000.+.5).rgb;vec2 q=vL/2600.+.5;float m=smoothstep(.5,.47,max(abs(q.x-.5),abs(q.y-.5)));c=mix(c,texture2D(b,q).rgb,m);
-  float ve=smoothstep(.0,.05,c.g-max(c.r,c.b)*.98);c=pow(c,vec3(.98))*.86+.012;c*=mix(vec3(1.02,1.,.92),vec3(1.02,1.02,.70),ve);c*=.88+.24*fbm(vL*.6)+.1*(vn(vL*3.)-.5);diffuseColor.rgb=c;}`)};nuit(ms,'loin_sol');
+ ms=new T.MeshStandardMaterial({roughness:1});ms.onBeforeCompile=s=>{s.uniforms.a=s8;s.uniforms.b=s2;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vL;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position.xy/8.;vW=(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL;varying vec3 vW;uniform sampler2D a,b;'+BRUIT).replace('#include <color_fragment>',`{vec3 c=texture2D(a,vL/8000.+.5).rgb;vec2 q=vL/2600.+.5;float m=smoothstep(.5,.47,max(abs(q.x-.5),abs(q.y-.5)));c=mix(c,texture2D(b,q).rgb,m);
+  float ve=smoothstep(.0,.05,c.g-max(c.r,c.b)*.98);c=pow(c,vec3(.98))*.86+.012;c*=mix(vec3(1.02,1.,.92),vec3(1.02,1.02,.70),ve);c*=.88+.24*fbm(vL*.6)+.1*(vn(vL*3.)-.5);`+PRES+`diffuseColor.rgb=c;}`)};nuit(ms,'loin_sol');
  mb=new T.MeshStandardMaterial({roughness:.86,flatShading:true});mb.onBeforeCompile=s=>{s.uniforms.uNuit=U.nuit;s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,0.,1.);').replace('#include <common>','#include <common>\nattribute vec4 coul;attribute vec2 fen;varying vec4 vC;varying vec3 vF;varying vec3 vB;').replace('#include <begin_vertex>','vec3 transformed=position.xyz;\nvC=coul;vF=vec3(haut/32.,fen.x/4.,fen.y);vB=(modelMatrix*vec4(position.xyz,1.)).xyz;').replace('#include <common>','#include <common>\nattribute float haut;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vC;varying vec3 vF;varying vec3 vB;uniform float uNuit;'+BRUIT).replace('#include <color_fragment>',`{vec3 c=pow(vC.rgb,vec3(2.2));if(vC.a<.4&&vC.r-vC.b>.06)c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.12,1.,.86),.26)*vec3(.94,.98,1.);float dC=length(vB-cameraPosition);
-  if(vC.a>.4){float hz=fract(vC.a*255.*.37);float H=vF.y,h=vF.x;c*=.86+.22*fbm(vec2(vB.x+vB.z,vB.y*.4)*.5);c*=mix(.72,1.,smoothstep(-.3,2.2,h));
+  if(vC.a>.4){float hz=fract(floor(vC.a*255.+.5)*.37);float H=vF.y,h=vF.x;c*=.86+.22*fbm(vec2(vB.x+vB.z,vB.y*.4)*.5);c*=mix(.72,1.,smoothstep(-.3,2.2,h));
    if(H>2.4){float ne=max(1.,floor(H/3.15+.2)),he=H/ne,fl=floor(h/he),fy=fract(h/he)*he,ux=vF.z,fx=(fract(ux)-.5)*2.9;float w=fwidth(ux)*2.9+.02,wy=fwidth(h)+.02;
     float rdc=step(fl,.5),b0=mix(.95,.1,rdc*step(.55,h21(vec2(floor(ux),hz)))),b1=min(he-.45,b0+1.75);float lx=.52,ok=step(-.01,fl)*step(fl,ne-.5);
     float v=smoothstep(lx+w,lx-w*.2,abs(fx))*smoothstep(b0-wy,b0+wy*.2,fy)*smoothstep(b1+wy,b1-wy*.2,fy)*ok;float av=smoothstep(1.5,4.5,max(w,wy)*2.);v=mix(v,.16,av);
     float sv=smoothstep(lx*2.+w,lx*2.-w*.2,abs(fx))*smoothstep(b0-wy,b0+wy*.2,fy)*smoothstep(b1+wy,b1-wy*.2,fy)*ok*step(.35,hz)*(1.-rdc);sv=mix(sv,.14*step(.35,hz),av);
-    vec3 vo=hz<.5?vec3(.24,.30,.30):hz<.7?vec3(.30,.35,.40):hz<.85?vec3(.20,.13,.08):vec3(.42,.40,.35);c=mix(c,vo,sv*.8);c=mix(c,vec3(.035,.045,.055),v);
+    vec3 vo=hz<.5?vec3(.24,.30,.30):hz<.7?vec3(.30,.35,.40):hz<.85?vec3(.20,.13,.08):vec3(.42,.40,.35);c=mix(c,vo,sv*.8);{float po=rdc*step(b0,.5),pr=1.-smoothstep(25.,70.,dC),ca=max(max(step(.43,abs(fx)),step(abs(fx),.045)),max(step(b1-.09,fy),step(fy,b0+.09)));vec3 vi=mix(vec3(.035,.045,.055),mix(vec3(.50,.47,.42),vo*.8,step(.5,fract(hz*7.))),ca*pr);vi=mix(vi,vo*(.75+.35*step(.5,fract(fx*7.))),po*pr);c=mix(c,vi,v);float ap=(smoothstep(lx+.16+w,lx+.16-w*.2,abs(fx))*smoothstep(b0-.16-wy,b0-.16,fy)*smoothstep(b1+.18+wy,b1+.18,fy)*ok)*(1.-v)*(1.-sv)*pr;c=mix(c,vec3(.62,.56,.45),ap*.55);}
     float li=step(.66,h21(vec2(floor(ux)+hz*91.,fl+floor(vB.x*.02)*7.)))*uNuit;totalEmissiveRadiance+=mix(vec3(1.,.62,.28),vec3(1.,.8,.55),h21(vec2(fl,floor(ux))))*v*mix(li,.33*uNuit,av)*1.1;}
    totalEmissiveRadiance+=c*vec3(1.,.60,.28)*uNuit*.34*exp(-max(h,0.)*.22);}
   else{vec3 nf=normalize(cross(dFdx(vB),dFdy(vB)));float pe=1.-abs(nf.y);vec2 dr=normalize(nf.xz+1e-4);float ro=smoothstep(.03,.1,c.r-c.b),a=dot(vB.xz,vec2(-dr.y,dr.x)),e=vB.y/max(.2,sqrt(1.-nf.y*nf.y)+.01);
@@ -34,7 +34,7 @@ export async function relais(base,{R,U,BRUIT,nuit}){const [d,a]=await Promise.al
  const gb=batiments(d),part=(g,a,n)=>{const h=new T.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k]);h.setIndex(g.index);h.setDrawRange(a*3,n*3);const b=h.boundingBox=new T.Box3(),v=new T.Vector3(),p=g.attributes.position,x=g.index.array;for(let i=a*3;i<(a+n)*3;i++)b.expandByPoint(v.set(p.getX(x[i]),p.getY(x[i]),p.getZ(x[i])));h.boundingSphere=b.getBoundingSphere(new T.Sphere());return h};
  const ge=geo(d.eau_p,d.eau_i),me=matEau(U,BRUIT,nuit);for(const[n,a,b,c,e,f,h]of d.meta.cel){const l=[];if(b)l.push(maille(part(gb,a,b),mb,MB,'relais'));l.push(maille(part(gs,c,e),ms,MB,'relais'));if(h)l.push(maille(part(ge,f,h),me,MB,'eau'));l.forEach((o,i)=>o.castShadow=!!b&&!i);D.set(n,l)}return{G,D}}
 function batiments(d){const P=d.bat_p,g=new T.BufferGeometry(),ab=new T.InterleavedBuffer(P,4);g.setAttribute('position',new T.InterleavedBufferAttribute(ab,3,0));g.setAttribute('haut',new T.InterleavedBufferAttribute(ab,1,3));g.setAttribute('coul',new T.BufferAttribute(d.bat_c,4,true));g.setAttribute('fen',new T.BufferAttribute(d.bat_w,2));g.setIndex(new T.BufferAttribute(new Uint32Array(d.bat_i.buffer),1));return g}
-export async function ville(base,{R,U,BRUIT,nuit}){
+export async function ville(base,{R,U,BRUIT,nuit,refs}){
  const l=Q.tex<1?'_l':'',[d,a8,a2,a100]=await Promise.all([lire(base),tx(base,`sol8${l}.jpg`),l?null:tx(base,'sol2.jpg'),tx(base,`sol100${l}.jpg`)]);s8.value=a8;s100.value=a100;if(a2){s2.value?.dispose();s2.value=a2}
  const G=new T.Group(),{mat,maille,geo,cg,sg,k,CX,CY}=outils(d.meta.c,R,G);matieres(U,BRUIT,nuit);
  const PAV=[];
@@ -42,6 +42,7 @@ export async function ville(base,{R,U,BRUIT,nuit}){
  const gs=geo(d.sol_p,d.sol_i);gs.computeVertexNormals();for(const h of tuiles(gs,8000,0,1))PAV.push(maille(h,ms,mat(1/8,1/8,1/32),'loin_sol'));
  const mf=new T.MeshStandardMaterial({roughness:1});mf.onBeforeCompile=s=>{s.uniforms.a=s100;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position.xy/.6;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vL;uniform sampler2D a;').replace('#include <color_fragment>','{vec3 c=texture2D(a,vL/104000.+.5).rgb;diffuseColor.rgb=pow(c,vec3(1.15))*vec3(1.,1.02,.92);}')};nuit(mf,'loin_relief');
  const gf=geo(d.far_p,d.far_i);gf.computeVertexNormals();for(const h of tuiles(gf,6000,0,1))maille(h,mf,mat(1/.6,1/.6,1/8),'loin_relief');
+ const rou=d.meta.ile?chaussee(d,{maille,geo,M4:mat(1/8,1/8,1/32),U,BRUIT,nuit}):null;if(rou)rou.geometry.computeBoundingSphere();
  // --- bâtiments : fenêtres et tuiles dessinées par le shader
  {const MB=mat(1/8,1/8,1/32),v=new T.Vector3();for(const h of tuiles(batiments(d),4000,0,1)){const o=maille(h,mb,MB,'loin_bat');h.boundingBox.getCenter(v);o.castShadow=Math.hypot(v.x,v.y)/8<2600;PAV.push(o)}}
  // --- pont ferroviaire : pièces relevées sur le LiDAR, dans le repère de l'ouvrage
@@ -58,7 +59,8 @@ export async function ville(base,{R,U,BRUIT,nuit}){
  // --- eau
  const ge=geo(d.eau_p,d.eau_i);const eau=maille(ge,matEau(U,BRUIT,nuit),mat(1/8,1/8,1/32),'eau');
  const bord=[];for(let i=0;i<d.eau_p.length;i+=3){const x=d.eau_p[i]/8+CX,y=d.eau_p[i+1]/8+CY;if(Math.abs(d.eau_p[i+2]/32-d.meta.zw)<.2)bord.push((x*cg+y*sg)*k,(x*sg-y*cg)*k)}
- return{G,eau,bord,PAV,ARB,regle,niveau:d.meta.zw-R.alt}}
+ const IL=d.meta.ile?ile(d,{R,U,nuit,G,ARB,refs}):null;
+ return{G,eau,bord,PAV,ARB,regle,ile:IL,niveau:d.meta.zw-R.alt}}
 // --- Rhône : rides, réflexion plane, Fresnel
 let _me=null;
 export function matEau(U,BRUIT,nuit){if(_me)return _me;const m=_me=new T.MeshStandardMaterial({color:0x2c3f3a,roughness:.22,metalness:0,envMapIntensity:.0,side:T.DoubleSide});

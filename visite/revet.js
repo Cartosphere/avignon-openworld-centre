@@ -9,7 +9,7 @@ vec3 profil(vec2 u){vec2 n=vec2(textureSize(uPF,0)),p=u*n-.5,f=fract(p);ivec2 i=
  vec4 s=vec4(dot(w,vec4(lessThan(abs(t-t.x),vec4(.02)))),dot(w,vec4(lessThan(abs(t-t.y),vec4(.02)))),dot(w,vec4(lessThan(abs(t-t.z),vec4(.02)))),dot(w,vec4(lessThan(abs(t-t.w),vec4(.02)))));float m=max(max(s.x,s.y),max(s.z,s.w)),id=s.x==m?t.x:s.y==m?t.y:s.z==m?t.z:t.w;
  vec4 v=w*step(.01,t);float q=max(dot(v,vec4(1.)),1e-4);return vec3(floor(id*25.5+.5),dot(v,vec4(a.g,b.g,c.g,d.g))/q*6.375-3.2,dot(v,vec4(a.b,b.b,c.b,d.b))/q*6.375-3.2);}
 float bord(float x,float l){float w=max(fwidth(x),.004);return 1.-smoothstep(l-w,l+w,x);}
-float couche(float ty){return ty<1.5?3.:ty<2.5?0.:ty<3.5?1.:ty<4.5?2.:ty<5.5?5.:ty<6.5?4.:ty<7.5?1.:3.;}
+float couche(float ty){return ty<1.5?3.:ty<2.5?0.:ty<3.5?1.:ty<4.5?2.:ty<5.5?5.:ty<6.5?4.:ty<7.5?1.:ty<8.5?5.:3.;}
 // filets, caniveau, bandes sombres, damier, plaques de fonte et reprises d'enrobé par-dessus la matière de base
 void compose(inout vec3 t,inout vec2 nn,inout float ru,vec3 pf,vec2 rl,float ty,float pr){int k=int(pf.x);vec4 A=uPA[k],B=uPB[k];float e=pf.z,d=abs(pf.y);
  if(ty<1.5)t*=.62;

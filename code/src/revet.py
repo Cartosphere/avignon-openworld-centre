@@ -6,7 +6,7 @@ from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
 from shapely import STRtree,get_parts
 from scipy import ndimage as nd
-S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O=(os.environ.get('COUTURE','')+S+'/' if os.environ.get('COUTURE') else 'site/data/' if C else 'site/data/'+S+'/');X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else dict(ouest=(844258,6318550,394),sudest=(845734,6317466,394),lyon=(846518,6318250,394),sudouest=(844166,6317766,394))[S] if S in('ouest','sudest','lyon','sudouest') else (844950,6317858,394);PM=4;N=2*H*PM
+S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O=(os.environ.get('COUTURE','')+S+'/' if os.environ.get('COUTURE') else 'site/data/' if C else 'site/data/'+S+'/');X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else dict(ouest=(844258,6318550,394),sudest=(845734,6317466,394),lyon=(846518,6318250,394),sudouest=(844166,6317766,394),ile=(845042,6319342,394),villeneuve=(844258,6319334,394))[S] if S in('ouest','sudest','lyon','sudouest','ile','villeneuve') else (844950,6317858,394);PM=4;N=2*H*PM
 TR=Transformer.from_crs(4326,2154,always_xy=True)
 # ---- profils : matière centrale, matière des bords, largeur du filet de pierre (m), caniveau axial (0 non, 1 pierre), bandes sombres (pas m, largeur m)
 # matières : 1 enrobé 2 pavés 3 dalles 4 calade 5 stabilisé 6 béton désactivé 7 dalles blondes polies 9 damier noir et blanc
@@ -32,8 +32,8 @@ def profil(e,t):
     return {'sett':7,'paving_stones':9,'stone':7,'concrete':10,'concrete:plates':10,'paved':10,'unhewn_cobblestone':11,'cobblestone':11}.get(s,0),'OSM'
 from shapely import affinity
 D2,dx,dy=('gare/data/',-50,-742) if C else ('data/',-734,350) if Es else ('data/',50,742) # l'autre secteur, pour que la couture ne coupe aucune chaussée
-NV=dict(centre=(0,0),gare=(-50,-742),est=(734,-350),ouest=(-742,-50),sudest=(734,-1134),lyon=(1518,-350),sudouest=(-834,-834));VO=[('data/' if k_=='centre' else k_+'/data/',*o_) for k_,o_ in NV.items()]
-CT=S in('sudest','lyon','sudouest') or bool(os.environ.get('COUTURE')) # COUTURE=dossier : les anciens secteurs avec tous leurs voisins, pour n'en reprendre que les bords
+NV=dict(centre=(0,0),gare=(-50,-742),est=(734,-350),ouest=(-742,-50),sudest=(734,-1134),lyon=(1518,-350),sudouest=(-834,-834),ile=(42,742),villeneuve=(-742,734));VO=[('data/' if k_=='centre' else k_+'/data/',*o_) for k_,o_ in NV.items()]
+CT=S in('sudest','lyon','sudouest','ile','villeneuve') or bool(os.environ.get('COUTURE')) # COUTURE=dossier : les anciens secteurs avec tous leurs voisins, pour n'en reprendre que les bords
 VO=[(d_,a_-NV[S][0],b_-NV[S][1]) for d_,a_,b_ in VO if 0<max(abs(a_-NV[S][0]),abs(b_-NV[S][1]))<900] if CT else [(D2,dx,dy)]
 E=json.load(open(D+'osm_rue.json',encoding='utf8'));_i={(e['type'],e['id']) for e in E};E+=list({(e['type'],e['id']):e for d_,_,_ in VO for e in json.load(open(d_+'osm_rue.json',encoding='utf8')) if (e['type'],e['id']) not in _i}.values());B=pickle.load(open(D+'bat.pkl','rb'));R=pickle.load(open(D+'rue.pkl','rb'));_z=box(-H-20,-H-20,H+20,H+20);bat=[b['P'].buffer(0) for b in B];_u=unary_union(bat);bat+=[g for b in pickle.load(open(D2+'bat.pkl','rb')) for g in[affinity.translate(b['P'].buffer(0),dx,dy)] if g.intersects(_z) and g.intersection(_u).area<.5*g.area];tb=STRtree(bat);CAR=box(-H,-H,H,H)
 px=lambda q:np.c_[(np.asarray(q)[:,0]+H)*PM*16,(H-np.asarray(q)[:,1])*PM*16].round().astype('i4')

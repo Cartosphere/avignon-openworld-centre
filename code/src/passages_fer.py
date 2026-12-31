@@ -4,7 +4,7 @@ aspect d'après des photos Panoramax (référence visuelle). Le LiDAR ne voit pa
 import pickle,os,numpy as np,shapely
 from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
-OFF=dict(gare=(-50.,-742.),est=(734.,-350.),sudest=(734.,-1134.),lyon=(1518.,-350.),sudouest=(-834.,-834.))
+OFF=dict(gare=(-50.,-742.),est=(734.,-350.),sudest=(734.,-1134.),lyon=(1518.,-350.),sudouest=(-834.,-834.),ile=(42.,742.),villeneuve=(-742.,734.))
 # g, d : bords gauche et droit de la rue (repère centre, même sens) ; T : tabliers (deux arêtes, chacune de gauche à droite) ; h : gabarit libre
 P=[
  dict(n='avenue Monclar',s='gare',g=[(66.9,-1073.),(62.4,-1090.4),(51.8,-1116.3),(43.,-1139.),(40.2,-1146.)],d=[(51.6,-1073.),(44.6,-1091.),(33.,-1118.4),(22.9,-1142.4),(20.8,-1147.5)],zr=17.75,h=4.1,

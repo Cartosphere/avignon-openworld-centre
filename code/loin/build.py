@@ -4,13 +4,16 @@ from PIL import Image;Image.MAX_IMAGE_PIXELS=None
 from scipy.ndimage import map_coordinates as mc,uniform_filter
 from shapely.geometry import shape,box,Polygon,Point,LineString
 from shapely.ops import unary_union
-from shapely import affinity,contains_xy,STRtree,make_valid
+import shapely
+from shapely import affinity,contains_xy as _cx,STRtree,make_valid
+def contains_xy(g,x,y):shapely.prepare(g);return _cx(g,x,y)
 from concurrent.futures import ProcessPoolExecutor
 OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km dans le repère local
-SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392),box(342,-1526,1126,-742),box(1126,-742,1910,42),box(-1226,-1226,-442,-442)])
+SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392),box(342,-1526,1126,-742),box(1126,-742,1910,42),box(-1226,-1226,-442,-442),box(-350,350,434,1134),box(-1134,342,-350,1126)])
 sys.path.insert(0,'src');import passages_fer as PF
 sys.path.append('sudouest/src');import europe as EU
 import pont_rail as PR
+import ile as IL
 BANDES=[(r['s'],z) for r,z in PF.bandes()];SOL=unary_union([SECT]+[z.buffer(.01) for _,z in BANDES]) # sol prolongé au débouché des passages sous la voie ferrée
 DET=unary_union([SECT.difference(box(-1226,-1226,-442,-442)),*[PF.zone(q) for q in PF.P],affinity.translate(EU.POLY.buffer(7.),-834,-834),*[affinity.translate(box(*((T[0][0],a,T[-1][0],b) if x else (a,T[0][0],b,T[-1][0]))).buffer(4.),-834,-834) for x,a,b,_,T in EU.PETITS]]) # hors des ouvrages modelés
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
@@ -110,22 +113,25 @@ if __name__=='__main__':
     G=np.r_[grille(12,0,900),grille(25,900,2000),grille(50,2000,4001)];SB=SOL.buffer(4);G=G[~contains_xy(SB,G[:,0],G[:,1])]
     def dens(r,p,coins=False):
         l=r.length;S=set(np.round(np.arange(0,l,p),3))|(set(round(r.project(Point(c)),3) for c in r.coords[:-1]) if coins else set());return np.array([r.interpolate(t).coords[0][:2] for t in sorted(S)])
+    ILE=unary_union([IL.terre([p for p,z,n in EA],cad),IL.rive([p for p,z,n in EA],cad)]);ILS=ILE.difference(SOL);RI,lr=IL.routes(ILE,SOL);print('île %.0f ha, hors carrés %.0f ha ; km enrobé, chemins, sentiers'%(ILE.area/1e4,ILS.area/1e4),{k:round(v/1e3,1) for k,v in lr.items()},round(time.time()-t0),'s')
+    G=np.r_[G[~contains_xy(ILE.buffer(-3),G[:,0],G[:,1])],IL.points(ILE,zp,RI,SOL)]
     B_=dens(SOL.exterior.simplify(.05),6,True);V=[G,B_];ns=len(G);S=[(ns+i,ns+(i+1)%len(B_)) for i in range(len(B_))];n=len(G)+len(B_);rive=np.zeros(n,bool);ZW=np.full(n,np.nan)
     E=unary_union([p for p,z in EA2 if p.area>2500]);riv=[]
     for p in polys(E.difference(SOL.buffer(3))):
         for r in[p.exterior,*p.interiors]:
             q=dens(r,14)
             if len(q)>3:riv.append(q)
-    V=np.concatenate(V+riv);V,ix=np.unique(np.round(V,1),axis=0,return_inverse=True);seg=np.array([(ix[a],ix[b]) for a,b in S])
+    VR,SR=IL.contraintes(RI);n0=sum(map(len,V+riv));S+=[(a+n0,b+n0) for a,b in SR];riv.append(VR)
+    V=np.concatenate(V+riv);V,ix=np.unique(np.round(V,1),axis=0,return_inverse=True);seg=np.array([(ix[a],ix[b]) for a,b in S if ix[a]!=ix[b]])
     t=tr.triangulate(dict(vertices=V,segments=seg,holes=np.array([[0.,0.],[-50,-742.]])),'pcQ');V,F=t['vertices'],t['triangles']
     Z=zp(V[:,0],V[:,1]);idx=STRtree([p for p,z in EA2]);inn=np.zeros(len(V),bool)
     for p,z in EA2:
         if p.area>2500:g=p.buffer(-3);k=contains_xy(g,V[:,0],V[:,1]);Z[k]=z-3.5;inn|=k
-    bord=np.array([SOL.exterior.distance(Point(*p))<.3 for p in V]);Z[bord]-=.12
+    bord=shapely.dwithin(SOL.exterior,shapely.points(V),.3);Z[bord]-=.12
     P=np.c_[V,Z];F=haut(F,P);e=np.maximum(abs(V[:,0]-CX),abs(V[:,1]-CY))>D-1
     # raccord aux deux secteurs : altitude exacte du sol des secteurs
     from scipy.spatial import cKDTree
-    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50),('sudest/data',734,-1134),('lyon/data',1518,-350),('sudouest/data',-834,-834)):
+    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50),('sudest/data',734,-1134),('lyon/data',1518,-350),('sudouest/data',-834,-834),('ile/data',42,742),('villeneuve/data',-742,734)):
         v=pickle.load(open(d+'/terrain.pkl','rb'))['v'].astype('f8')+[ox,oy,0];k=cKDTree(v[:,:2]);dd,i=k.query(P[bord,:2]);b=np.where(bord)[0];m=dd<6;P[b[m],2]=v[i[m],2]-.06
     for s_,z_ in BANDES: # rive des sols prolongés : relief LiDAR à 1 m
         ox,oy=PF.OFF[s_];mn=np.load(s_+'/data/mnt.npy')
@@ -140,14 +146,14 @@ if __name__=='__main__':
     d=np.maximum(abs(Q[:,0]-CX),abs(Q[:,1]-CY));LV=np.c_[Q,np.where(d<D+2,zp(Q[:,0],Q[:,1]),zl(Q[:,0],Q[:,1]))];LV[:,2]-=rot(Q[:,0],Q[:,1]);LF=haut(LF,LV);P[:,2]-=rot(P[:,0],P[:,1])
     print('sol',len(P),len(F),'lointain',len(LV),len(LF),'eau',len(WF),round(time.time()-t0),'s')
     # ---------- bâtiments
-    IDS={b['id'] for d in('data','gare/data','est/data','ouest/data','sudest/data','lyon/data','sudouest/data') for b in pickle.load(open(d+'/bat.pkl','rb'))}
+    IDS={b['id'] for d in('data','gare/data','est/data','ouest/data','sudest/data','lyon/data','sudouest/data','ile/data','villeneuve/data') for b in pickle.load(open(d+'/bat.pkl','rb'))}
     SB=SECT.buffer(-2);A=[];C=[];rng=np.random.default_rng(5)
     BB=[(L(q),q['properties']) for q in json.load(open('loin/batiment.json'))];ex=0
     for g,p in BB:
         for g in polys(make_valid(g)):
             c=g.representative_point();
             if g.intersection(SECT).area>.25*g.area if g.intersects(SECT) else False:ex+=1;continue
-            d=max(abs(c.x),abs(c.y+300));ar=g.area
+            d=max(abs(c.x),abs(c.y+300));ar=g.area;d=min(d,900) if contains_xy(ILE,c.x,c.y) else d
             if ar<(14 if d<1000 else 28 if d<2000 else 45) or (p['construction_legere'] and d>1500):continue
             if d>3990:continue
             g=Polygon(np.asarray(g.exterior.coords)[:,:2],[np.asarray(r.coords)[:,:2] for r in g.interiors if Polygon(r).area>25] if d<2200 else []).simplify(.35 if d<1200 else .8)
@@ -228,12 +234,19 @@ if __name__=='__main__':
         for g in polys(make_valid(L(q)).intersection(cad)):
             g=g.difference(SECT) if g.intersects(SECT) else g
             for g in polys(g):
+                if g.representative_point().within(ILE): # île : haies de cyprès serrées, vergers en rangs, bois
+                    if na=='Verger':xy=IL.verger(g,Rg);h=Rg.uniform(3.6,4.8,len(xy));e=h*.52
+                    else:
+                        pp={'Haie':5.2}.get(na,p_+3.);x0,y0,x1,y1=g.bounds;n=int((x1-x0)*(y1-y0)/pp**2)+1;xy=np.c_[Rg.uniform(x0,x1,n),Rg.uniform(y0,y1,n)];xy=xy[contains_xy(g,xy[:,0],xy[:,1])]
+                        h=Rg.uniform(7.,10.5,len(xy)) if na=='Haie' else Rg.uniform(.7,1.3,len(xy))*(4.5 if na=='Lande ligneuse' else 12.);e=h*Rg.uniform(.15,.19,len(xy)) if na=='Haie' else h*Rg.uniform(.38,.52,len(xy))
+                    if len(xy):co=oc(xy[:,0],xy[:,1]);AR.append(np.c_[xy,zp(xy[:,0],xy[:,1])-rot(xy[:,0],xy[:,1]),h,e,co*.75+np.array([52,70,40])*.25])
+                    continue
                 d=max(abs(g.centroid.x),abs(g.centroid.y+300));pp=p_*(1 if d<1500 else 1.45 if d<2600 else 1.9);x0,y0,x1,y1=g.bounds;n=int((x1-x0)*(y1-y0)/pp**2)+1
                 xy=np.c_[Rg.uniform(x0,x1,n),Rg.uniform(y0,y1,n)];xy=xy[contains_xy(g,xy[:,0],xy[:,1])];co=oc(xy[:,0],xy[:,1]) if len(xy) else np.zeros((0,3));k=(co[:,1]>=co[:,0]-6)&(co.mean(1)<150);xy=xy[k];h=Rg.uniform(.7,1.25,len(xy))*(4.5 if na in('Haie','Lande ligneuse','Verger') else 9.5)
                 AR.append(np.c_[xy,zp(xy[:,0],xy[:,1])-rot(xy[:,0],xy[:,1]),h,h*Rg.uniform(.34,.5,len(xy))*(1 if d<1500 else 1.35),co[k]])
     AR=np.concatenate(AR);k=occ.query([Point(*p) for p in AR[:,:2]],predicate='within')[0];m=np.ones(len(AR),bool);m[k]=False
     for p,z in EA2:m&=~contains_xy(p,AR[:,0],AR[:,1])
-    m&=~PR.degage(AR[:,0],AR[:,1]);AR=AR[m];print('arbres',len(AR))
+    m&=~PR.degage(AR[:,0],AR[:,1]);rt_=unary_union([IL.TABLIER,*RI.values()]).buffer(1.);m&=~contains_xy(rt_,AR[:,0],AR[:,1]);AR=AR[m];print('arbres',len(AR),'dont île',int(contains_xy(ILE,AR[:,0],AR[:,1]).sum()))
     # ---------- écriture : entiers, différences, octets rangés par plan, gzip
     from numpy import int16,uint8
     out=[];meta={}
@@ -244,6 +257,13 @@ if __name__=='__main__':
     q=lambda v,s:np.round(v*s).astype('i2')
     def ordre(V,F,*X): # sommets dans l'ordre d'emploi
         u,ix=np.unique(F.ravel(),return_index=True);r=u[np.argsort(ix)];m=np.empty(len(V),int);m[r]=np.arange(len(r));return V[r],m[F],*[x[r] for x in X]
+    # île : chaussées à part, terre praticable rangée en fin de tableau
+    c_=P[F].mean(1);kr=np.zeros(len(F),int)
+    for k_,g_ in RI.items():kr[contains_xy(g_,c_[:,0],c_[:,1])]=k_
+    di=contains_xy(ILE,c_[:,0],c_[:,1]);FR=F[kr>0];kr_=kr[kr>0];F=np.r_[F[(kr==0)&~di],F[(kr==0)&di]];s0=int(((kr==0)&~di).sum())
+    o_=np.argsort(kr_,kind='stable');FR,kr_=FR[o_],kr_[o_];RP,RF=ordre(P,FR);met('rou_p',q(RP-[CX,CY,0],[8,8,32]));met('rou_i',RF.ravel().astype('i4'))
+    ct=[np.round(np.asarray(g.exterior.simplify(1.5).coords)[:-1],1).tolist() for g in polys(ILE.buffer(-.6).difference(SOL.buffer(-5))) if g.area>400];meta['ile']=dict(sol=s0,rou=np.bincount(kr_,minlength=4)[1:].tolist(),c=ct);print('île : sol',int(((kr==0)&di).sum()),'chaussées',len(FR),meta['ile']['rou'],'contour',sum(map(len,ct)))
+    np.savez_compressed('loin/ile_sol.npz',v=P+[0,0,0],f=np.r_[F[s0:],FR],c=np.r_[np.zeros(len(F)-s0,int),kr_])
     P,F=ordre(P,F);LV,LF=ordre(LV,LF);WV,WF=ordre(WV,WF);BV,BF,BC=ordre(BV,BF,BC)
     met('sol_p',q(P-[CX,CY,0],[8,8,32]));met('sol_i',F.ravel().astype('i4'));met('far_p',q(LV-[CX,CY,0],[.6,.6,8]));met('far_i',LF.ravel().astype('i4'));met('eau_p',q(WV-[CX,CY,0],[8,8,32]));met('eau_i',WF.ravel().astype('i4'))
     met('bat_p',np.c_[q(BV[:,:3]-[CX,CY,0],[8,8,32]),np.round(BV[:,3]*32).astype('i2')+0]);met('bat_c',np.round(BC).astype('u1'));met('bat_w',np.c_[np.clip(BV[:,4]*4,0,255),BV[:,5]].astype('u1'));met('bat_i',BF.ravel().astype('i4'))

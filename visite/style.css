@@ -2,7 +2,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#b9c9d6;color:var(--encre)}
 #vue{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
 h1{position:fixed;top:max(14px,env(safe-area-inset-top));left:20px;margin:0;font:600 1.35rem/1.2 "Palatino Linotype",Palatino,"Book Antiqua",serif;color:#fff;text-shadow:0 1px 8px #000a;pointer-events:none}
-h1 span{font-weight:400;opacity:.92}h1 span:not(:empty)::before{content:"· "}
+h1 #lieu{font-weight:400;opacity:.92}h1 #lieu:not(:empty)::before{content:"· "}
 #aide{position:fixed;top:52px;left:20px;margin:0;max-width:26rem;color:#fff;text-shadow:0 1px 6px #000c;font-size:.9rem;transition:opacity .6s;pointer-events:none}#aide.non{opacity:0}
 kbd{font:600 .8rem/1 inherit;background:#0006;border-radius:4px;padding:2px 6px;margin-right:2px}
 #barre{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;background:var(--pierre);border-radius:10px;box-shadow:0 4px 18px #0004;overflow:hidden;max-width:calc(100vw - 20px)}
@@ -12,7 +12,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #p-lieux{padding:8px}#p-lieux button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:8px 10px;border-radius:6px;cursor:pointer}#p-lieux button:hover{background:#e3d3b2}
 #p-lum label{display:flex;justify-content:space-between;margin:4px 0}#p-lum .c{justify-content:start;gap:8px;margin-top:10px}#p-lum input[type=range]{width:100%;accent-color:var(--or);height:2.2rem;margin:0}
 #p-cred{width:min(34rem,calc(100vw - 20px));font-size:.92rem}#p-cred h2{font:600 1.05rem/1.3 "Palatino Linotype",Palatino,serif;margin:.2em 0 .4em}#p-cred ul{padding-left:1.1em;margin:.3em 0 1em}#p-cred li{margin:.25em 0}a{color:#7b4708}
-#charge{position:fixed;inset:0;display:grid;place-items:center;background:var(--pierre);font:400 1.3rem "Palatino Linotype",Palatino,serif;transition:opacity .8s}#charge.fini{opacity:0;pointer-events:none}
+#charge{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:var(--pierre);font:400 1.3rem "Palatino Linotype",Palatino,serif;transition:opacity .8s}#charge.fini{opacity:0;pointer-events:none}
 #releve{position:fixed;left:50%;bottom:max(76px,env(safe-area-inset-bottom));translate:-50%;margin:0;max-width:min(92vw,34rem);padding:9px 16px;border-radius:999px;background:#16130fd9;color:#fff;font-size:.92rem;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}#releve[hidden]{display:none}.film #releve,.viseur #releve{display:none}
 #noms{position:fixed;inset:0;pointer-events:none;overflow:hidden}#noms span{position:absolute;left:0;top:0;color:#fff;font:600 .86rem/1.1 "Palatino Linotype",Palatino,serif;text-shadow:0 0 6px #000d,0 1px 2px #000;white-space:nowrap;will-change:transform}
 #d-photo{border:0;border-radius:10px;padding:12px;background:var(--pierre);max-width:min(94vw,1200px)}#d-photo::backdrop{background:#0009}#d-photo img{display:block;max-width:100%;max-height:72vh;margin:8px 0;border-radius:4px}#d-photo p{margin:0;font-size:.88rem}#d-photo button{font:inherit;border:0;border-radius:6px;padding:6px 14px;background:var(--encre);color:var(--pierre);cursor:pointer}
@@ -59,3 +59,56 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .lieu{display:flex;align-items:center}#p-lieux .lieu button{flex:1;min-width:0;overflow-wrap:anywhere}.lieu small{display:block;font-size:.8rem;color:#62543f}.lieu a{flex:none;font-size:.8rem;padding:10px}
 #p-lieux details{border-top:1px solid #0002;margin-top:2px}#p-lieux h3+.lieu{margin-top:0}#p-lieux summary{padding:10px;cursor:pointer;border-radius:6px;font-weight:600}#p-lieux summary:hover{background:#e3d3b2}#p-lieux summary:focus-visible{outline:2px solid var(--or);outline-offset:-3px}#p-lieux summary span{font-weight:400;font-variant-numeric:tabular-nums;margin-left:.5em;color:#62543f}
 #noms .pres{font-size:.84rem;transition:opacity .25s}
+
+/* ---------- commandes tactiles */
+.ic,.t-pied,#manche,#cote:empty{display:none}
+#p-lum .outils{display:grid;gap:8px;margin-top:12px}#p-lum .outils #b-photo{margin:0}#b-plein,#b-gestes,.outils #b-cred{font:inherit;color:inherit;border:0;border-radius:8px;background:#e3d3b2;padding:10px 16px;cursor:pointer}#b-plein[hidden],#b-gestes[hidden]{display:none}
+.tactile{--bas:max(10px,env(safe-area-inset-bottom));--gauche:max(12px,env(safe-area-inset-left));--droite:max(12px,env(safe-area-inset-right));--barre:62px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.tactile button,.tactile label,.tactile summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tactile #aide,.tactile kbd,.tactile #barre #b-pied{display:none}
+.tactile .ic{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tactile h1{left:max(16px,env(safe-area-inset-left));right:16px;font-size:1.2rem;text-wrap:balance}.tactile h1 .ville{display:block;font-size:.86rem;font-weight:400;opacity:.92}.tactile h1 #lieu{display:block;font-weight:600;opacity:1}.tactile h1 #lieu::first-letter{text-transform:uppercase}.tactile h1 #lieu:not(:empty)::before{content:none}
+.tactile #barre{left:var(--gauche);right:var(--droite);bottom:var(--bas);transform:none;margin:auto;max-width:27rem;height:var(--barre);border-radius:16px}
+.tactile #barre button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;font-size:.8rem;line-height:1.1;border:0}
+.tactile .long{display:none}.tactile .court{display:inline}
+.tactile #barre button:hover{background:none}.tactile #barre button:active{background:#e3d3b2}.tactile #barre button[aria-pressed=true]{background:var(--encre)}
+.tactile #cote{position:fixed;right:var(--droite);bottom:calc(var(--bas) + var(--barre) + 16px)}
+.tactile #b-velo{display:grid;place-items:center;align-content:center;gap:1px;width:64px;height:64px;border:0;border-radius:50%;background:var(--pierre);color:var(--encre);font:inherit;font-size:.76rem;line-height:1.1;box-shadow:0 4px 18px #0004}.tactile #b-velo:active{background:#e3d3b2}
+.tactile .i-pied,.selle.tactile .i-velo,.selle.tactile .t-velo{display:none}.selle.tactile .i-pied{display:block}.selle.tactile .t-pied{display:inline}
+.tactile #manche{--x:calc(var(--gauche) + 62px);--y:calc(100dvh - var(--bas) - var(--barre) - 76px);--dx:0px;--dy:0px;display:block;position:fixed;left:var(--x);top:var(--y);width:108px;height:108px;margin:-54px 0 0 -54px;border-radius:50%;border:2px solid #ffffffb0;background:#241f1938;pointer-events:none;opacity:.75;transition:opacity .25s,border-color .15s}
+.tactile #manche i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#fffaf0e6;box-shadow:0 2px 8px #0005;transform:translate(var(--dx),var(--dy))}
+.tactile #manche.tenu{opacity:1}.tactile #manche.court{border-color:#f7b347;box-shadow:0 0 0 5px #f7b34766}
+.maquette.tactile #manche,.maquette.tactile #cote,.maquette.tactile #gestes,.film #manche,.film #cote,.film #gestes,.viseur #manche,.viseur #cote,.viseur #gestes,body:not(.tactile) #gestes{display:none}
+#gestes{position:fixed;inset:0;pointer-events:none}#gestes[hidden]{display:none}
+#gestes p{position:absolute;margin:0;padding:9px 13px;border-radius:12px;background:#241f19e0;color:#fff;font-size:.95rem;line-height:1.3;opacity:0;transition:opacity .4s}
+#gestes [data-g=marche]{left:var(--gauche);bottom:calc(var(--bas) + var(--barre) + 142px);max-width:11.5rem}
+#gestes [data-g=regard]{right:var(--droite);top:32%}#gestes [data-g=sol]{left:50%;translate:-50%;top:52%;white-space:nowrap}
+.tactile #dit{bottom:calc(var(--bas) + var(--barre) + 92px);font-size:.95rem}.maquette.tactile #dit{bottom:calc(var(--bas) + var(--barre) + 14px)}.tactile #releve{bottom:calc(var(--bas) + var(--barre) + 14px)}
+/* feuilles */
+.tactile [popover]:not(#etape){position:fixed;inset:auto 0 var(--clavier,0px);width:100%;max-width:34rem;margin:0 auto;max-height:min(74dvh,44rem);border-radius:18px 18px 0 0;padding:0 16px max(16px,env(safe-area-inset-bottom));overscroll-behavior:contain;translate:0 0;transition:translate .26s cubic-bezier(.2,.8,.3,1),transform .2s,display .26s allow-discrete,overlay .26s allow-discrete}
+.tactile [popover]:not(#etape):not(:popover-open){translate:0 100%}
+@starting-style{.tactile [popover]:not(#etape):popover-open{translate:0 100%}}
+.tactile [popover]:not(#etape)::backdrop{background:#241f1938}
+.tete{position:sticky;top:0;z-index:2;display:flex;align-items:center;min-height:56px;margin:0 -16px;padding:8px 6px 0 16px;background:var(--pierre);touch-action:none}.tete::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:#8a7a5f88}
+.tete strong,#p-bal .tete h2{flex:1;margin:0;font:600 1.2rem/1.2 "Palatino Linotype",Palatino,serif}
+.clos{flex:none;width:46px;height:46px;border:0;background:none;color:inherit;font-size:1.7rem;line-height:1;border-radius:10px}.clos:active{background:#e3d3b2}
+.tactile .cherche{top:56px;margin:0 -16px;padding:2px 16px 12px}.tactile .cherche input{min-height:46px;padding:10px 13px;border-radius:10px}
+.tactile #p-lieux button:not(.clos),.tactile #p-lieux summary,.tactile #l-et button{min-height:48px;padding:10px 6px}.tactile #p-lieux summary{padding-block:12px}.tactile #p-lieux h3{margin-inline:6px}.tactile .lieu a{min-height:44px;display:grid;place-items:center;padding:0 6px}
+.tactile #p-lieux .clos{display:block;width:46px;text-align:center;padding:0;font-size:1.7rem}
+.tactile #p-lum .temps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.tactile #p-lum .temps label{display:block}.tactile #p-lum .temps span{min-height:46px;display:grid;place-items:center;padding:0 2px;font-size:.92rem}
+.tactile #p-lum .c{flex-direction:row-reverse;justify-content:space-between;align-items:center;min-height:46px;margin:0;border-top:1px solid #0001}.tactile .temps+.c{margin-top:10px!important}
+.tactile .c input{appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:#8a7a5f;position:relative;transition:background .2s}.tactile .c input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:translate .2s}.tactile .c input:checked{background:var(--or)}.tactile .c input:checked::after{translate:20px 0}
+.tactile #p-lum input[type=range]{height:44px}.tactile #p-bal .act{flex-wrap:wrap}.tactile #b-go{white-space:nowrap;flex:1 0 auto}.tactile .outils button,.tactile .fort{min-height:48px;border-radius:12px}
+.tactile #etape{inset:max(66px,calc(env(safe-area-inset-top) + 56px)) var(--droite) auto var(--gauche);margin:0 auto;border-radius:14px}.tactile #e-x{width:46px;height:46px}
+/* téléphone couché : barre à droite du manche, feuilles sur le côté */
+@media(max-height:500px) and (orientation:landscape){
+ .tactile{--barre:50px}.tactile #barre{max-width:25rem}.tactile #barre button{flex-direction:row;gap:6px}
+ .tactile #manche{--y:calc(100dvh - var(--bas) - 66px)}.tactile #cote{bottom:var(--bas)}.tactile #b-velo{width:58px;height:58px}
+ #gestes [data-g=marche]{bottom:calc(var(--bas) + 130px)}#gestes [data-g=regard]{top:28%}#gestes [data-g=sol]{top:46%}
+ .tactile #dit{bottom:calc(var(--bas) + var(--barre) + 12px)}
+ .tactile [popover]:not(#etape){inset:0 0 0 auto;margin:0;width:min(25rem,62vw);max-height:none;height:100dvh;border-radius:18px 0 0 18px;padding-right:max(16px,env(safe-area-inset-right))}.tactile [popover]:not(#etape):not(:popover-open){translate:100% 0}
+ .tactile #etape{width:min(23rem,50vw);margin:0}}
+@media(max-height:500px) and (orientation:landscape){@starting-style{.tactile [popover]:not(#etape):popover-open{translate:100% 0}}}
+/* en balade, le cap remplace le nom du lieu de départ */
+.balade.tactile:not(.maquette) h1 #lieu{display:none}
+.tactile #cap{top:calc(max(14px,env(safe-area-inset-top)) + 26px);left:max(12px,env(safe-area-inset-left));translate:0;padding:6px 14px 6px 8px;border-radius:12px;background:#241f19c4;text-shadow:none;max-width:calc(100vw - 24px)}.tactile #cap p{white-space:normal}
