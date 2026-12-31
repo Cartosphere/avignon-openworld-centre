@@ -36,7 +36,7 @@ export async function balade(X){
  const dit=(h,d=5)=>{const e=$('#dit');e.textContent=h;e.classList.add('la');clearTimeout(tDit);tDit=setTimeout(()=>e.classList.remove('la'),d*1000)};
  const sous=(x,y,z)=>{ray.origin.set(x,y,z);ray.direction.set(0,-1,0);return sonde(ray)?.point.y??null};
  // le jardin (grilles OpenStreetMap « bicycle=no ») et le tablier du pont
- const interdit=p=>{const l=X.local(p);return l[0]>30&&l[0]<190&&l[1]>18&&l[1]<246&&p.y>17||l[0]<-68&&l[1]>172&&p.y>3.5};
+ const interdit=p=>{const l=X.local(p);return l[0]>30&&l[0]<190&&l[1]>18&&l[1]<246&&p.y>17||l[0]<-68&&l[1]>172&&p.y>3.5||hall(l)};const hall=([x,y])=>{const a=x-920.5,b=y+154.3,s=a*.96+b*.281,e=b*.96-a*.281;return Math.abs(s)<13.5&&e>-.8&&e<27.5};
  // --- sonnette
  let son=null;function sonne(){try{son??=new AudioContext();const t=son.currentTime;for(let k=0;k<2;k++)for(const[h,a,d]of[[2093,.16,1.1],[4310,.07,.7],[6420,.035,.4]]){const u=son.createOscillator(),g=son.createGain();u.frequency.value=h;g.gain.setValueAtTime(0,t+k*.17);g.gain.linearRampToValueAtTime(a,t+k*.17+.004);g.gain.exponentialRampToValueAtTime(.0004,t+k*.17+d);u.connect(g).connect(son.destination);u.start(t+k*.17);u.stop(t+k*.17+d+.05)}}catch{}ts=.45}
  // --- monter, descendre

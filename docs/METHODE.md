@@ -170,19 +170,29 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 
 `code/src/banasterie.py` : chapelle des Pénitents Noirs de la Miséricorde et mur de l'ancienne prison Sainte-Anne. Les volumes viennent du relevé 3D de l'auteur et du LiDAR HD, car la BD TOPO ignore le mur et simplifie trop l'emprise de la chapelle. Le grand relief de la façade est une interprétation, pas une copie.
 
+## Répertoire des lieux
+
+Le menu « Lieux » donne accès à 1 479 lieux nommés dans OpenStreetMap, en plus des lieux à voir en premier (`visite/data/lieux.json`). Il comprend une recherche, les lieux les plus proches et douze rubriques. Les noms des façades proches s'affichent en marchant.
+
+- `code/src/lieux_osm.py` relève les objets nommés dans les trois secteurs ; `code/src/lieux.py` les classe et calcule un point d'arrivée dégagé devant chaque façade. Résultat : `visite/data/poi.json` (93 ko, chargé après l'ouverture).
+- Lien direct vers un lieu : ajouter son nom à l'adresse, par exemple `#Musée Angladon`.
+- Un lieu a pu fermer ou changer de nom depuis la dernière mise à jour d'OpenStreetMap. Six établissements n'ont pas de point d'arrivée dégagé et n'apparaissent pas.
+
 ## Rue des Teinturiers, université, Villa Créative
 
 Troisième secteur de la visite, à l'est (`code/est/src`, fichiers dans `visite/data/est/`). Les cartes OpenWorld France ne le contiennent pas.
 
 - Rue des Teinturiers (`teinturiers.py`) : canal creusé dans le terrain, parapets, passerelles, pompe, portail des Pénitents Gris. Tracé, largeurs et niveau de l'eau viennent du LiDAR HD, les formes de photos Panoramax consultées et non reproduites. Les quatre roues tournent dans la page (`visite/roues.js`) ; vitesse et détails interprétés.
-- Université (`univ.py`) : façade, parvis et hall d'entrée. Le mur ouest et le plafond du hall ne sont visibles sur aucune photo ; ils sont complétés par symétrie. `code/src/hall_sol.py` pose les dalles du hall, à relancer après `revet.py`.
+- Université, ancien hôpital Sainte-Marthe : façade et parvis (`univ.py`), hall (`hallu.py`), grand escalier (`escal.py`). Dimensions calculées à partir de neuf photos 360° de l'auteur (1er septembre 2022), à quelques décimètres près. Textes, tableaux et statues sont évoqués, non reproduits.
+- Université, bâtiment sud (`sud.py`) : la façade nord suit les photos 360° ; les autres reprennent la même composition. L'intérieur s'arrête au vestibule. Emprise et hauteurs : BD TOPO et LiDAR HD.
+- Sols du campus : `code/src/hall_sol.py` pose les dalles, l'allée et les pelouses. À relancer après `revet.py` et après `maj_est.sh`.
 - Villa Créative (`code/src/villa3dgs.py`) : relevé 3DGS de l'auteur, environ 7 000 m². 2,95 millions de splats sur ordinateur (37 Mo), 0,83 million sur téléphone (10 Mo), chargés à l'approche. Ciel pris dans les arbres effacé, véhicules garés floutés.
 - Façades courantes : 3 105, dessinées par règles d'architecture, aucune lue sur photo pour l'instant. Enseignes et plaques de rue d'après OpenStreetMap.
 - Passants : 152 trajets (`code/src/vie_est.py`, à relancer après `vie2.py`). Pas de voitures en circulation dans ce secteur.
 
 ### Intérieurs
 
-Un intérieur n'est ajouté que s'il existe des photos, un plan ou un relevé fiables. Le hall de l'université est le premier. Il n'est dessiné qu'à proximité de la porte.
+Un intérieur n'est ajouté que s'il existe des photos, un plan ou un relevé fiables. Le hall de l'université et son grand escalier sont les premiers. Ils ne sont dessinés qu'à proximité de la porte.
 
 ### Ajouter un quartier
 

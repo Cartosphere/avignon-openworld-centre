@@ -5,12 +5,13 @@ import numpy as np
 from prim import *
 from stpierre import ruban
 from horloge import Fa
+import hallu as HU,sud as SU
 SKIP=set();U980,VILLA=980,1623
 O_=(np.array([118.8,175.9]),np.array([174.9,192.3]));PV=(np.array([175.2,191.3]),np.array([198.1,198.0]));E_=(np.array([197.8,199.4]),np.array([285.1,217.7]));G0=19.32
 def _sur(w,a,c,t=.9):
     u=(c-a)/np.hypot(*(c-a));n=np.array([u[1],-u[0]]);q=[(w[k]-a) for k in 'ac'];return w['N']@n>.95 and all(abs(p@n)<t and -1<p@u<np.hypot(*(c-a))+1 for p in q)
 def remplace(w):
-    if w['b']==VILLA:return True
+    if w['b'] in(VILLA,SU.BSUD):return True
     if w['b']!=U980:return False
     if any(_sur(w,*s) for s in(O_,PV,E_)):return True
     m=(w['a']+w['c'])/2;return w['L']<2.2 and min(np.hypot(*(m-p)) for p in(O_[1],PV[0],PV[1],E_[0]))<1.6
@@ -84,114 +85,8 @@ def pavillon(S,vit):
     from teinturiers import grille
     a,b=f.q(CX[1]+.35,1.18),f.q(CX[2]-.35,1.18);z=G0+6.92;grille(S,a,b,z,z,1.0,.12)
     w=CX[3]+.7-PO;f.b(PO-w,PO+w,14.0,14.22,0,1.35);f.fronton(PO,w,14.22,2.35,0,1.2,.16);V=[f.P(PO-w,14.2,-3.),f.P(PO,16.55,-3.),f.P(PO,16.55,1.2),f.P(PO-w,14.2,1.2),f.P(PO+w,14.2,-3.),f.P(PO+w,14.2,1.2)];S.add('tuile',V,[[0,3,2],[0,2,1],[1,2,5],[1,5,4],[0,1,4]])
-    # tympan de bois à oculus, vantaux ouverts
-    B1=(.23,.115,.05);B2=(.30,.16,.075);Q=[[PO+(PW-.02)*np.cos(t),PZ+(PW-.02)*np.sin(t)] for t in np.linspace(np.pi,0,15)];V=[f.P(PO,PZ+.02,-.42)]+[f.P(*q,-.42) for q in Q];S.add('mobilier',V,[g for i in range(1,15) for g in([0,i+1,i],[0,i,i+1])],None,np.repeat([B1],16,0))
-    t=np.linspace(0,2*np.pi,17);
-    from horloge import Fa as _F
-    def bois(s0,s1,z0,z1,e0,e1,c=B2):
-        P=rect(f.q((s0+s1)/2,(e0+e1)/2),f.u,(s1-s0)/2,(e1-e0)/2);V=np.r_[np.c_[P,np.full(4,f.g+z0)],np.c_[P,np.full(4,f.g+z1)]];F=[[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[4,6,7],[2,1,0],[3,2,0]];S.add('mobilier',V,F,None,np.repeat([c],8,0))
-    bois(PO-PW,PO+PW,PZ-.24,PZ+.06,-.55,-.28)
-    for i in range(16):
-        p=lambda a,r,e:f.P(PO+r*np.cos(a),PZ+.92+r*.82*np.sin(a),e);S.add('mobilier',[p(t[i],.40,-.36),p(t[i+1],.40,-.36),p(t[i+1],.54,-.34),p(t[i],.54,-.34)],[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],None,[B2]*4);S.add('mobilier',[p(0,0,-.40),p(t[i],.40,-.40),p(t[i+1],.40,-.40)],[[0,1,2],[0,2,1]],None,[(.02,.02,.022)]*3)
-    for g in(-1,1): # vantaux rabattus vers l'intérieur
-        x=PO+g*(PW-.06);bois(*sorted((x,x-g*.07)),.04,PZ-.24,-2.5,-.62,B1)
-        for z0,z1 in((.25,1.15),(1.35,2.9),(3.05,4.2)):bois(*sorted((x-g*.07,x-g*.11)),z0,z1,-2.3,-.85)
     return f
 PLA=-1;INTER=[] # emprises intérieures, chargées seulement à l'approche de la porte
-def hall(S,f):
-    """hall d'entrée : arcade au nord, emmarchement et plaque à l'est ; f = façade du pavillon"""
-    s0,s1,e0,e1=PO-6.9,PO+6.9,-1.0,-10.2;zf=max(.16,ZH);H=6.75;INTER.append(dict(n='hall',p=[f.q(s,e).round(3).tolist() for s,e in((s0-3.2,e0-.02),(s1+4.5,e0-.02),(s1+4.5,e1-3.4),(s0-3.2,e1-3.4))],z=[f.g-.6,f.g+7.5],c=f.q(PO,-5.5).round(2).tolist(),r=70))
-    K=(.84,.80,.72);SOL=(.52,.515,.50)
-    N=Fa(S,f.q(s0,e1),f.q(s1,e1),G0+zf,f.v);E=Fa(S,f.q(s1,e1),f.q(s1,e0),G0+zf,f.v);Sd=Fa(S,f.q(s1,e0),f.q(s0,e0),G0+zf,f.v);W=Fa(S,f.q(s0,e0),f.q(s0,e1),G0+zf,f.v);m=N.L/2
-    ar=lambda s,w,z:np.array([[s-w,0],[s+w,0]]+[[s+w*np.cos(t),z+w*np.sin(t)] for t in np.linspace(0,np.pi,13)]);rc=lambda s,w,z:np.array([[s-w,0],[s+w,0],[s+w,z],[s-w,z]])
-    N.mur(0,N.L,0,H,[ar(m,1.32,3.15),rc(m-3.75,.56,2.35),rc(m+3.75,.56,2.35)],ep=.45)
-    ES_=2.75;PL=6.35;EM=.96
-    hau=lambda o:o+[0,EM]*np.array([1.,1.]) if 0 else np.array([[x,z+EM] for x,z in o])
-    E.mur(0,E.L,0,H,[np.r_[[[ES_-1.22,0],[ES_+1.22,0]],[[ES_+1.22*np.cos(t),3.35+1.22*np.sin(t)] for t in np.linspace(0,np.pi,13)]],np.array([[PL-.62,.9],[PL+.62,.9],*[[PL+.62*np.cos(t),3.1+.62*np.sin(t)] for t in np.linspace(0,np.pi,9)]])],ep=.45)
-    P=np.array([[m-PW,0],[m+PW,0]]+[[m+PW*np.cos(t),PZ-zf+PW*np.sin(t)] for t in np.linspace(0,np.pi,15)]);Sd.mur(0,Sd.L,0,H,[P],ep=.02);W.mur(0,W.L,0,H,[ar(W.L/2,1.22,3.1)],ep=.45)
-    q=lambda s,e,z:[*f.q(s,e),G0+z]
-    for i in range(12): # dallage gris poli à joints fins
-        for j in range(8):
-            a,b=s0+(s1-s0)*i/12,s0+(s1-s0)*(i+1)/12;c,d=e0+(e1-e0)*j/8,e0+(e1-e0)*(j+1)/8;t=1+.035*((i*7+j*5)%4-1.5);S.quad('taille',[q(a,d,zf),q(b,d,zf),q(b,c,zf),q(a,c,zf)],None,np.repeat([np.array(SOL)*t],4,0))
-    S.quad('taille',[q(PO-PW,-1.,zf),q(PO+PW,-1.,zf),q(PO+PW,.02,zf),q(PO-PW,.02,zf)],None,np.repeat([(.70,.66,.58)],4,0))
-    S.quad('taille',[q(s0,e1,H+zf),q(s0,e0,H+zf),q(s1,e0,H+zf),q(s1,e1,H+zf)][::PLA],None,np.repeat([(.86,.84,.79)],4,0))
-    for w in(N,E,Sd,W):
-        w.b(0,w.L,H-.95,H-.80,0,.10);w.b(0,w.L,H-.42,H-.28,0,.16);w.b(0,w.L,H-.28,H-.12,0,.34);w.b(0,w.L,H-.12,H,0,.44)
-        if w is not Sd:
-            tr=dict([(id(N),[(m-1.62,m+1.62),(m-4.5,m-3.),(m+3.,m+4.5)]),(id(E),[(ES_-1.9,ES_+1.9)]),(id(W),[(W.L/2-1.5,W.L/2+1.5)])])[id(w)];x=0
-            for a,b in sorted(tr)+[(w.L,w.L)]:
-                if a-x>.1:w.b(x,a,0,.42,0,.07)
-                x=b
-    for w,l in((N,(.36,m-2.15,m+2.15,N.L-.36)),(E,(.36,4.62,E.L-.36)),(W,(.36,W.L-.36)),(Sd,(.36,m-2.6,m+2.6,Sd.L-.36))):
-        for x in l:w.pilastre(x,.30,0,H-.95,0,.12)
-    BO=(.045,.028,.020);B3=(.075,.047,.034)
-    def bois(w,x0,x1,z0,z1,e,c=BO):
-        Q=[w.P(x0,z0,e),w.P(x1,z0,e),w.P(x1,z1,e),w.P(x0,z1,e)];S.add('mobilier',Q,[[0,1,2],[0,2,3]],None,[c]*4)
-    def porte(w,x):
-        w.cadre(x,0,2.35,.56,l=.26,d=.10);w.b(x-.95,x+.95,2.86,2.98,0,.22);w.b(x-1.02,x+1.02,2.98,3.10,0,.32);w.b(x-.80,x+.80,2.62,2.86,0,.06);bois(w,x-.56,x+.56,0,2.35,-.22)
-        for z0,z1 in((.18,.82),(.98,1.36),(1.52,2.2)):bois(w,x-.42,x+.42,z0,z1,-.205,B3);bois(w,x-.36,x+.36,z0+.06,z1-.06,-.198,BO)
-    porte(N,m-3.75);porte(N,m+3.75)
-    for x in(m-3.75,m+3.75):N.cadre(x,3.75,4.75,.62,l=.10,d=.05)
-    def arcade(w,x,r,z,fer=True):
-        for l,d,o in((.30,.10,0),(.14,.19,.17)):
-            ruban(S,w.P,[(x-r-l/2-o,0),(x-r-l/2-o,z)],-.02,d,l);ruban(S,w.P,[(x+r+l/2+o,z),(x+r+l/2+o,0)],-.02,d,l);ruban(S,w.P,[(x+(r+l/2+o)*np.cos(t),z+(r+l/2+o)*np.sin(t)) for t in np.linspace(np.pi,0,13)],-.02,d,l)
-        for g in(-1,1):w.b(x+g*(r+.24)-.30,x+g*(r+.24)+.30,z-.12,z+.12,0,.26);w.b(x+g*(r+.24)-.28,x+g*(r+.24)+.28,0,.5,0,.24)
-        if not fer:return
-        bois(w,x-r,x+r,z-.36,z+.02,-.20);bois(w,x-r,x+r,z-.22,z-.14,-.18,B3);k=(.03,.03,.032)
-        def fil(P,l=.028):
-            for (a,b),(c,d) in zip(P[:-1],P[1:]):
-                u=np.array([c-a,d-b]);u=u/max(np.hypot(*u),1e-6);v=np.array([-u[1],u[0]])*l/2;Q=[w.P(a-v[0],b-v[1],-.2),w.P(c-v[0],d-v[1],-.2),w.P(c+v[0],d+v[1],-.2),w.P(a+v[0],b+v[1],-.2)];S.add('mobilier',Q,[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],None,[k]*4)
-        for t in np.linspace(0,np.pi,10)[1:-1]:fil([(x+.16*np.cos(t),z+.02+.16*np.sin(t)),(x+(r-.20)*np.cos(t),z+.02+(r-.20)*np.sin(t))])
-        for t0,t1 in zip(np.linspace(0,np.pi,10)[:-1],np.linspace(0,np.pi,10)[1:]):
-            c=(t0+t1)/2;fil([(x+(r-.20)*np.cos(t0),z+(r-.20)*np.sin(t0)),(x+(r-.06)*np.cos(c),z+(r-.06)*np.sin(c)),(x+(r-.20)*np.cos(t1),z+(r-.20)*np.sin(t1))])
-        fil([(x+.16*np.cos(t),z+.02+.16*np.sin(t)) for t in np.linspace(0,np.pi,7)]);fil([(x+r*np.cos(t),z+r*np.sin(t)) for t in np.linspace(0,np.pi,15)],.06)
-        bois(w,x-r,x-.02,0,z-.36,-.20)
-        for z0,z1 in((.2,.95),(1.1,1.75),(1.9,z-.5)):bois(w,x-r+.14,x-.16,z0,z1,-.185,B3);bois(w,x-r+.22,x-.24,z0+.07,z1-.07,-.178,BO)
-    arcade(N,m,1.32,3.15);arcade(W,W.L/2,1.22,3.1);bois(W,W.L/2+.02,W.L/2+1.22,0,2.74,-.20)
-    for z0,z1 in((.2,.95),(1.1,1.75),(1.9,2.6)):bois(W,W.L/2+.16,W.L/2+1.08,z0,z1,-.185,B3)
-    # derrière le vantail ouvert, amorce de la galerie : tomettes et murs clairs
-    g0,g1=m-2.6,m+2.6;S.quad('taille',[N.P(g0,.005,-3.2),N.P(g1,.005,-3.2),N.P(g1,.005,.0),N.P(g0,.005,.0)],None,np.repeat([(.34,.13,.07)],4,0))
-    S.quad('pierre',[N.P(g0,0,-3.2),N.P(g1,0,-3.2),N.P(g1,4.7,-3.2),N.P(g0,4.7,-3.2)]);S.quad('pierre',[N.P(g0,0,-.4),N.P(g0,0,-3.2),N.P(g0,4.7,-3.2),N.P(g0,4.7,-.4)]);S.quad('pierre',[N.P(g1,0,-3.2),N.P(g1,0,-.4),N.P(g1,4.7,-.4),N.P(g1,4.7,-3.2)]);S.quad('pierre',[N.P(g0,4.7,-.4),N.P(g0,4.7,-3.2),N.P(g1,4.7,-3.2),N.P(g1,4.7,-.4)][::1])
-    # emmarchement à balustres
-    x=ES_
-    for k in range(6):E.b(x-1.42,x+1.42,-.02,EM*(k+1)/6,-.45,2.1-k*.34)
-    for g in(-1,1):
-        E.b(x+g*1.62-.17,x+g*1.62+.17,0,.98,1.95,2.45);E.b(x+g*1.62-.21,x+g*1.62+.21,.98,1.10,1.90,2.50);p=lambda s,z,e:E.P(x+g*1.62+s,z,e)
-        for z0,z1,h in((0.,.96,.12),(.82,1.78,.13)): # limon et main courante rampants
-            for s_ in(-.13,.13):Q=[p(s_,z0,1.95),p(s_,z1,.02),p(s_,z1+h,.02),p(s_,z0+h,1.95)];S.quad('pierre',Q);S.quad('pierre',Q[::-1])
-            Q=[p(-.13,z0+h,1.95),p(.13,z0+h,1.95),p(.13,z1+h,.02),p(-.13,z1+h,.02)];S.quad('pierre',Q);S.quad('pierre',Q[::-1])
-        for k in range(6):e=1.75-k*.31;z=(1.95-e)/1.93*.96+.12;tour(S,'pierre',E.q(x+g*1.62,e),[(.05,E.g+z),(.085,E.g+z+.17),(.045,E.g+z+.42),(.07,E.g+z+.70)],8)
-    arcade(E,x,1.22,3.35,False)
-    # palier et porte au bout, sous l'arc
-    S.quad('taille',[E.P(x-1.8,EM,-2.6),E.P(x+1.8,EM,-2.6),E.P(x+1.8,EM,-.40),E.P(x-1.8,EM,-.40)],None,np.repeat([(.62,.60,.56)],4,0));bk=[E.P(x-1.8,EM,-2.6),E.P(x+1.8,EM,-2.6),E.P(x+1.8,5.2,-2.6),E.P(x-1.8,5.2,-2.6)];S.quad('pierre',bk);S.quad('pierre',[E.P(x-1.8,EM,-.4),E.P(x-1.8,EM,-2.6),E.P(x-1.8,5.2,-2.6),E.P(x-1.8,5.2,-.4)]);S.quad('pierre',[E.P(x+1.8,EM,-2.6),E.P(x+1.8,EM,-.4),E.P(x+1.8,5.2,-.4),E.P(x+1.8,5.2,-2.6)]);S.quad('pierre',[E.P(x-1.8,5.2,-.4),E.P(x-1.8,5.2,-2.6),E.P(x+1.8,5.2,-2.6),E.P(x+1.8,5.2,-.4)])
-    E.b(x-.80,x+.80,EM,EM+2.55,-2.62,-2.50);bois(E,x-.55,x+.55,EM,EM+2.3,-2.49);E.b(x-.95,x+.95,EM+2.62,EM+2.80,-2.62,-2.35)
-    # niche au texte d'histoire et plaque de marbre des fondateurs
-    y=PL;plat(E,y-.62,y+.62,.9,3.72,-.12,(.80,.80,.78));ruban(S,E.P,[(y-.70,.9),(y-.70,3.1)]+[(y+.70*np.cos(t),3.1+.70*np.sin(t)) for t in np.linspace(np.pi,0,9)]+[(y+.70,.9)],-.02,.06,.14);r=np.random.default_rng(3)
-    for k in range(17):plat(E,y-.46,y-.46+r.uniform(.6,.92),2.95-k*.105,2.98-k*.105,-.112,(.30,.30,.31))
-    plat(E,y-1.02,y+1.02,4.25,5.2,.045,(.88,.87,.84));E.b(y-1.08,y+1.08,4.19,5.26,0,.04)
-    for k,l in enumerate((.22,.86,.62,.78,.70,.52)):plat(E,y-l,y+l,5.02-k*.13,5.055-k*.13,.05,(.38,.36,.33))
-    # grille d'affichage, pupitre, plante en pot, appliques
-    def aff(c,u,w,h):
-        v=np.array([-u[1],u[0]]);R_=np.random.default_rng(int(c[0]*10))
-        def pl(a0,a1,z0,z1,e,col):
-            Q=[[*(c+u*a0+v*e),G0+zf+z0],[*(c+u*a1+v*e),G0+zf+z0],[*(c+u*a1+v*e),G0+zf+z1],[*(c+u*a0+v*e),G0+zf+z1]];S.add('mobilier',Q,[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],None,[col]*4)
-        for a in(-w,w-.04):pl(a,a+.04,0,h,0,(.02,.035,.22))
-        for z in(.45,h-.04):pl(-w,w,z,z+.04,0,(.02,.035,.22))
-        for a in np.arange(-w+.1,w,.1):pl(a,a+.008,.45,h,.0,(.05,.06,.12))
-        PA=[(.48,.03,.10),(.62,.30,.04),(.05,.20,.32),(.30,.05,.26),(.60,.58,.52),(.05,.25,.14)];x_=-w+.08;k=0
-        while x_<w-.3:
-            z_=h-.12
-            while z_>.9:hh=R_.choice([.42,.58]);pl(x_,x_+.36,z_-hh,z_,.012,PA[k%6]);pl(x_+.05,x_+.31,z_-hh*.35,z_-hh*.2,.016,(.75,.75,.72));k+=1;z_-=hh+.05
-            x_+=.42
-    U_=f.u;aff(np.asarray(E.q(4.9,1.9)),-f.N*.9+U_*.43,.78,1.85);aff(np.asarray(N.q(m+3.4,.8)),U_,.42,1.85)
-    c=np.asarray(E.q(6.4,1.1));boite(S,'taille',c,E.u,.42,.26,G0,G0+1.0);S.quad('taille',[[*(c-E.u*.46-E.N*.3),G0+1.18],[*(c+E.u*.46-E.N*.3),G0+1.18],[*(c+E.u*.46+E.N*.3),G0+1.02],[*(c-E.u*.46+E.N*.3),G0+1.02]][::-1],None,np.repeat([(.30,.34,.33)],4,0))
-    c=np.asarray(N.q(m-2.55,.55));S.m.setdefault('mobilier',[]);tour(S,'mobilier',c,[(.12,G0),(.13,G0+.06),(.09,G0+.14),(.24,G0+.36),(.27,G0+.52),(.25,G0+.56),(.0,G0+.5)],14,0,(.16,.055,.028));r=np.random.default_rng(12)
-    for k in range(44): # dracæna : lanières retombantes
-        a=r.uniform(0,2*np.pi);h=r.choice([.95,1.35,1.85])+r.uniform(-.1,.15);l=r.uniform(.35,.6);d=np.array([np.cos(a),np.sin(a)]);n_=np.array([-d[1],d[0]])*.018;P0=[(0,h),(l*.45,h+l*.42),(l*.85,h+l*.22),(l,h-l*.25)];gr=np.array([.05,.13,.03])*r.uniform(.7,1.4)
-        for (a0,b0),(a1,b1) in zip(P0[:-1],P0[1:]):S.add('mobilier',[[*(c+d*a0-n_),G0+b0],[*(c+d*a0+n_),G0+b0],[*(c+d*a1+n_),G0+b1],[*(c+d*a1-n_),G0+b1]],[[0,1,2],[0,2,3],[0,2,1],[0,3,2]],None,[gr]*4)
-    S.add('mobilier',*_cyl(c,.022,G0+.5,G0+1.9),None,np.repeat([(.10,.07,.04)],12,0))
-    for w,x_ in((N,m-2.75),(N,m+2.75),(E,4.62)):
-        Q=[w.P(x_-.11,2.72,.24),w.P(x_+.11,2.72,.24),w.P(x_+.11,2.88,.24),w.P(x_-.11,2.88,.24)];S.add('mobilier',Q,[[0,1,2],[0,2,3]],None,[(1.,1.,.96)]*4)
 def parvis(S,f,z,INST):
     """marbre rosé devant la porte, stabilisé, bancs, mâts, balustrade du jardin bas"""
     r=np.random.default_rng(21);w=.62;put=lambda t,q,an,c=16777215.:INST.setdefault(t,[]).append((float(q[0]),float(q[1]),z(*q),float(an),1.,1.,1.,c,1));CO=[(.80,.72,.65),(.77,.72,.67),(.73,.71,.68),(.82,.71,.64),(.79,.75,.69)]
@@ -272,14 +167,14 @@ def villa(S,vit,z):
     for p in((8.2,141.2),(14.2,141.5)):p=np.array(p);boite(S,'pierre',p,u,.34,.34,z(*p)-.4,z(*p)+3.1);boite(S,'pierre',p,u,.44,.44,z(*p)+3.1,z(*p)+3.35)
 class Calque(Scene):
     """dessine la pierre en calcaire lisse, à la teinte demandée"""
-    def __init__(s,S,col):Scene.__init__(s);s.S=S;s.col=col
+    def __init__(s,S,col,mat='calcaire'):Scene.__init__(s);s.S=S;s.col=col;s.mat=mat
     def add(s,mat,V,F,UV=None,C=None):
         V=np.asarray(V,'f8').reshape(-1,3)
-        if mat=='pierre':mat='calcaire';C=np.repeat([s.col],len(V),0)
+        if mat=='pierre' or s.mat!='calcaire' and mat=='taille':mat=s.mat;C=np.repeat([s.col],len(V),0)
         s.S.add(mat,V,F,UV,C)
 def place(S0,z,texte,B,INST,vit,RO):
     global ZH
-    S=Calque(S0,(.95,.875,.725));SH=Calque(S0,(.92,.88,.80));SV=Calque(S0,(.90,.845,.74));INTER.clear();aile(S,*O_,2.31,3.0,vit,True);aile(S,*E_,1.04,2.96,vit,False);f=pavillon(S,vit);ZH=max(z(*f.q(PO+s,-e)) for s in np.linspace(-6.5,6.5,9) for e in np.linspace(.6,10,9))-G0+.03;print('sol du hall',round(ZH,2));hall(SH,f);parvis(S,f,z,INST);villa(SV,vit,z)
+    S=Calque(S0,(.95,.875,.725));SH=Calque(S0,(.83,.795,.72),'hall_mur');SV=Calque(S0,(.90,.845,.74));INTER.clear();aile(S,*O_,2.31,3.0,vit,True);aile(S,*E_,1.04,2.96,vit,False);f=pavillon(S,vit);ZH=max(.16,max(z(*f.q(PO+x,-e)) for x in np.linspace(-9,9,19) for e in np.linspace(.6,28.,35))-G0+.03);print('sol du hall',round(ZH,2),'depuis le parvis',round(z(*f.q(PO,.5))-G0,2));HU.entree(SH,S0,f,PO,PW,PZ);HU.hall(SH,S0,f,G0,ZH,PO,PW,PZ,INTER);parvis(S,f,z,INST);SU.place(S0,z,INST,vit,Calque);villa(SV,vit,z)
     a,b=O_[1],PV[0] # retours du pavillon
     for a,c in((O_[1],PV[0]),(PV[1],E_[0])):
         h=Fa(S,a,c,G0,vit)

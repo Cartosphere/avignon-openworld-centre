@@ -45,8 +45,8 @@ export const VITRE_F=`
 varying vec3 vWp,vTg,vNo;varying vec2 vDi;uniform samplerCube uCube;uniform vec3 uPc;uniform float uPr;
 vec3 vReflet(vec3 n,float fl){vec3 d=normalize(vWp-cameraPosition),r=reflect(d,n);vec3 p=vWp-uPc;float b=dot(p,r),c=dot(p,p)-196.;float t=c<0.?-b+sqrt(b*b-c):14.;return textureLod(uCube,normalize(p+r*t),fl).rgb;}
 // pièce en boîte vue à travers la vitre : renvoie la couleur, prof = distance au fond
-vec3 vPiece(float hz,float mag,out float prof){vec3 d=normalize(vWp-cameraPosition);vec3 v=vec3(dot(d,vTg),d.y,max(1e-3,-dot(d,vNo)));float W=mag>.5?max(vDi.x,2.6)*1.25:3.4,H=mag>.5?max(vDi.y,2.6):2.7,D=mag>.5?3.2+hz*2.5:3.6;vec3 o=vec3(vQ.x*vDi.x,vQ.y*vDi.y+(mag>.5?.0:.55),0.);
- vec3 a=vec3(((v.x>0.?W:-W)*.5-o.x)/v.x,((v.y>0.?H:-.05)-o.y)/v.y,D/v.z);float t=min(a.x,min(a.y,a.z));vec3 q=o+v*t;prof=t;vec3 c;
+vec3 vPiece(float hz,float mag,out float prof){vec3 d=normalize(vWp-cameraPosition);vec3 v=vec3(dot(d,vTg),d.y,max(1e-3,-dot(d,vNo)));float W=mag>.5?max(vDi.x,2.6)*1.25:3.4,H=mag>.5?max(vDi.y,2.6):max(vDi.y+.6,2.7),D=mag>.5?3.2+hz*2.5:3.6;vec3 o=vec3(vQ.x*vDi.x,vQ.y*vDi.y+(mag>.5?.0:.55),0.);
+ vec3 a=vec3(((v.x>0.?W:-W)*.5-o.x)/v.x,((v.y>0.?H:-.05)-o.y)/v.y,D/v.z);float t=max(0.,min(a.x,min(a.y,a.z)));vec3 q=o+v*t;prof=t;vec3 c;
  vec3 mur=mix(vec3(.62,.58,.52),mix(vec3(.50,.36,.25),vec3(.34,.37,.38),step(.66,fract(hz*7.))),step(.4,fract(hz*3.7)));
  if(t==a.y)c=v.y>0.?vec3(.70)+smoothstep(.16,.10,length(fract(q.xz*.8)-.5))*6.*mag:mix(vec3(.30,.21,.14),vec3(.40,.39,.37),step(.5,hz))*(.8+.3*vn(vec2(q.x*9.,q.z*1.2)));
  else{vec2 u=t==a.z?vec2(q.x,q.y):vec2(q.z,q.y);c=mur*(.92+.12*vn(u*3.));

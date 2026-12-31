@@ -41,6 +41,15 @@ for s in SEC:
         if q['name'].startswith('p_'):garde.append(q);continue
         for p in j['meshes'][q['mesh']]['primitives']:
             X={c:np.array(lis(i)) for c,i in p['attributes'].items()};ix=lis(p['indices']).ravel().reshape(-1,3);c=X['POSITION'][ix].mean(1);x=(c[:,0]*cg+c[:,2]*sg)/k;y=(c[:,0]*sg-c[:,2]*cg)/k
+            for o in IN: # la toiture générale passe au-dessus du plafond de la cage d'escalier
+                if o['n']=='escalier' and not j['materials'][p['material']]['name'].startswith('hall_'):
+                    X['POSITION']=V=X['POSITION'].copy();vx=(V[:,0]*cg+V[:,2]*sg)/k;vy=(V[:,0]*sg-V[:,2]*cg)/k;c_=o['p'].mean(0);u_=np.zeros(len(V),bool)
+                    m_=dedans(c_+(o['p']-c_)*1.36,vx,vy)&(V[:,1]+R['alt']>o['z'][0]+4.)&(V[:,1]+R['alt']<o['z'][1]+.05);V[m_,1]=o['z'][1]+.05-R['alt']
+                    from shapely.geometry import Polygon as _P;g_=_P(o['p']).buffer(.35);b_=g_.bounds;tx=vx[ix];ty=vy[ix];za=V[ix][:,:,1]+R['alt'] # triangles à cheval : sommets dehors, surface dedans
+                    for f_ in np.where((tx.max(1)>b_[0])&(tx.min(1)<b_[2])&(ty.max(1)>b_[1])&(ty.min(1)<b_[3])&(za.min(1)>o['z'][0]+4.)&(za.min(1)<o['z'][1]+.05))[0]:
+                        q_=_P(np.c_[tx[f_],ty[f_]])
+                        if q_.area>1e-6 and q_.intersects(g_):V[ix[f_],1]=np.maximum(V[ix[f_],1],o['z'][1]+.05-R['alt'])
+                    c=V[ix].mean(1)
             t=np.clip((x-x0)//pas,0,N-1).astype(int)*N+np.clip((y-y0)//pas,0,N-1).astype(int)
             if s==2 and j['materials'][p['material']]['name'] in('sol','trottoir'):
                 q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).max(1);ok=~(((xm<346.)&(y>-346))|((xm<np.where(y>-357,333.,341.))&(y<=-346)));mn_=((X['POSITION'][:,0]*cg+X['POSITION'][:,2]*sg)/k)<352.6;X['POSITION']=X['POSITION'].copy();X['POSITION'][mn_,1]-=np.asarray(.03,X['POSITION'].dtype) if X['POSITION'].dtype.kind=='f' else 0;ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]

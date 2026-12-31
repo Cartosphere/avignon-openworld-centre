@@ -51,7 +51,7 @@ teint={}
 for i,b in enumerate(B):
     r=np.random.default_rng(i);teint[i]=np.array([1,1,1])*r.uniform(.86,1.02)+np.array([.03,0,-.04])*r.normal()
 mono=lambda i:B[i]['nature'] in('Château','Eglise','Chapelle','Monument','Tour, donjon') or i in GARE
-RO=pickle.load(open('data/roofs.pkl','rb'));TP=pickle.load(open('data/toits_plus.pkl','rb'));
+RO=pickle.load(open('data/roofs.pkl','rb'));TP=pickle.load(open('data/toits_plus.pkl','rb'));UN.SU.toits(RO,TP);
 import remparts as RP;RP.tours(B,RO,TOURS,2.15)
 def CL(i,P):
     if i==-1:

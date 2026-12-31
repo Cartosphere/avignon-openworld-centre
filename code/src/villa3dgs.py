@@ -42,7 +42,7 @@ W=lambda e:(e+OE)@A.T
 co=W(np.array([[x,y,19.] for x in(X0,X0+N*C) for y in(Y0,Y0+N*C)]));wx,wz=co[:,0].min(),co[:,2].min();wc=max(np.ptp(co[:,0]),np.ptp(co[:,2]));a_=(np.arange(N)+.5)/N*wc;ax,az=np.meshgrid(wx+a_,wz+a_)
 L=np.c_[ax.ravel(),np.zeros(N*N),az.ravel()]@A;L[:,:2]-=OE[:2];zi=nd.map_coordinates(np.clip(din/4,0,1),[(L[:,1]-Y0)/C-.5,(L[:,0]-X0)/C-.5],order=1,cval=0).reshape(N,N)
 cv2.imwrite('site/data/villa_zone.png',(zi*255).astype('u1'));cv2.imwrite('est/villa/zone.png',np.hstack([np.flipud(np.clip(din/4,0,1)*255),np.flipud((D/300*255).clip(0,255))]))
-ch=W(pe-[0,0,.0]);ch=ch[::3];json.dump(dict(x=float(wx),z=float(wz),c=float(wc),chemin=np.round(ch,2).ravel().tolist(),d=[9,11],plein='villa.bin',leger='villa_leger.bin'),open('site/data/villa.json','w'))
+ch=W(pe-[0,0,.0]);ch=ch[::3];json.dump(dict(x=float(wx),z=float(wz),c=float(wc),chemin=np.round(ch,2).ravel().tolist(),d=[11,13.5],plein='villa.bin',leger='villa_leger.bin'),open('site/data/villa.json','w'))
 def choix(e,c,s):
     i,j=ij(e);m=dans(i,j)&(c[:,3]>9)&(s.max(1)<1.1)&(e[:,2]<37)&(e[:,2]>16.5);m[m]&=Z[j[m],i[m]];return m
 AUTOS=[(-10.,1.6,169.5,184.5,0),(7.5,14.,221.,229.5,0)] # véhicules garés : plaques et inscriptions fondues dans la couleur voisine
