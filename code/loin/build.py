@@ -7,9 +7,10 @@ from shapely.ops import unary_union
 from shapely import affinity,contains_xy,STRtree,make_valid
 from concurrent.futures import ProcessPoolExecutor
 OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km dans le repère local
-SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392)])
+SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392),box(342,-1526,1126,-742),box(1126,-742,1910,42),box(-1226,-1226,-442,-442)])
 sys.path.insert(0,'src');import passages_fer as PF
 BANDES=[(r['s'],z) for r,z in PF.bandes()];SOL=unary_union([SECT]+[z.buffer(.01) for _,z in BANDES]) # sol prolongé au débouché des passages sous la voie ferrée
+DET=unary_union([SECT.difference(box(-1226,-1226,-442,-442)),*[PF.zone(q) for q in PF.P]]) # le pont de l'Europe reste en volume simple
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
 def zp(x,y):return mc(mp,[(CY+D-np.asarray(y))/(2*D)*1601-.5,(np.asarray(x)-CX+D)/(2*D)*1601-.5],order=1,mode='nearest')
 def zl(x,y):return mc(ml,[(CY+52000-np.asarray(y))/104000*1401-.5,(np.asarray(x)-CX+52000)/104000*1401-.5],order=1,mode='nearest')
@@ -122,7 +123,7 @@ if __name__=='__main__':
     P=np.c_[V,Z];F=haut(F,P);e=np.maximum(abs(V[:,0]-CX),abs(V[:,1]-CY))>D-1
     # raccord aux deux secteurs : altitude exacte du sol des secteurs
     from scipy.spatial import cKDTree
-    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50)):
+    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50),('sudest/data',734,-1134),('lyon/data',1518,-350),('sudouest/data',-834,-834)):
         v=pickle.load(open(d+'/terrain.pkl','rb'))['v'].astype('f8')+[ox,oy,0];k=cKDTree(v[:,:2]);dd,i=k.query(P[bord,:2]);b=np.where(bord)[0];m=dd<6;P[b[m],2]=v[i[m],2]-.06
     for s_,z_ in BANDES: # rive des sols prolongés : relief LiDAR à 1 m
         ox,oy=PF.OFF[s_];mn=np.load(s_+'/data/mnt.npy')
@@ -137,7 +138,7 @@ if __name__=='__main__':
     d=np.maximum(abs(Q[:,0]-CX),abs(Q[:,1]-CY));LV=np.c_[Q,np.where(d<D+2,zp(Q[:,0],Q[:,1]),zl(Q[:,0],Q[:,1]))];LV[:,2]-=rot(Q[:,0],Q[:,1]);LF=haut(LF,LV);P[:,2]-=rot(P[:,0],P[:,1])
     print('sol',len(P),len(F),'lointain',len(LV),len(LF),'eau',len(WF),round(time.time()-t0),'s')
     # ---------- bâtiments
-    IDS={b['id'] for d in('data','gare/data','est/data','ouest/data') for b in pickle.load(open(d+'/bat.pkl','rb'))}
+    IDS={b['id'] for d in('data','gare/data','est/data','ouest/data','sudest/data','lyon/data','sudouest/data') for b in pickle.load(open(d+'/bat.pkl','rb'))}
     SB=SECT.buffer(-2);A=[];C=[];rng=np.random.default_rng(5)
     BB=[(L(q),q['properties']) for q in json.load(open('loin/batiment.json'))];ex=0
     for g,p in BB:
@@ -187,7 +188,7 @@ if __name__=='__main__':
                         for a in(.0,.36,.72):boite(pt[i]+d*a,pt[i]+d*(a+.2),2.3,(z[i]+8,z[i]+8),(z[i]+9.5,z[i]+9.5),PI)
                         if i%10==5:u=d/max(np.hypot(*d),.1);boite(pt[i]-u*3.2,pt[i]+u*3.2,7.5,(z[i]-2,z[i]-2),(z[i]+12.5,z[i]+12.5),PI);[boite(pt[i]+u*(a-3.2),pt[i]+u*(a-2.1),7.7,(z[i]+12.4,)*2,(z[i]+13.9,)*2,PI) for a in(0,2.7,5.3)]
             elif na=='Pont':
-                m=l.difference(SECT)
+                m=l.difference(DET)
                 if m.is_empty or not cad.contains(m) or l.length<12:continue
                 for m in getattr(m,'geoms',[m]):
                     c=np.asarray(m.coords)
@@ -203,7 +204,7 @@ if __name__=='__main__':
     for q in json.load(open('loin/construction_surfacique.json')):
         if q['properties']['nature']!='Pont':continue
         for g in polys(make_valid(L(q))):
-            if not cad.contains(g) or g.intersects(SOL):continue
+            if not cad.contains(g) or g.intersects(DET) or any(g.intersects(z) for _,z in BANDES):continue
             c=np.asarray(g.exterior.coords)[:-1];z=c[:,2] if c.shape[1]>2 else None
             if z is None or z.min()<5:continue
             if not g.exterior.is_ccw:c=c[::-1];z=c[:,2]

@@ -219,7 +219,7 @@ import escaliers as ES;ES.pose(s,B,392,F3 is None)
 if CENTRE:HO.place(s,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None,F3 is None,M.sol,M)
 s.clair=False;import stpierre
 if CENTRE:stpierre.basilique(s,W,(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None);
-import remparts as RP;RP.place(s,REM,(18,60),B,M.sol,lambda p:'arc' if p[1]>0 else 'plat')
+import remparts as RP;RP.place(s,REM,(700,-300),B,M.sol,lambda p:"arc")
 import gare_texte as GM
 # murs de soutènement du rocher : parapet
 for g in SOUT:

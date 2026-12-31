@@ -3,7 +3,7 @@
 import struct,json,gzip,sys,os,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 S=sys.argv[1] if len(sys.argv)>1 else 'site/data';D='site/data';R=json.load(open('site/data/repere.json'));cg,sg,k=np.cos(R['g']),np.sin(R['g']),R['k']
-GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8),(342.,-1526.,98.,8),(1126.,-742.,98.,8),(-1226.,-1226.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
 os.makedirs(D+'/dalles',exist_ok=True)
 def ecrit(P):
     out=[];meta=[];o=0
@@ -20,15 +20,34 @@ def ecrit(P):
         if 'COLOR_0' in A:d['C']=met(A['COLOR_0'][r])
         d['I']=met(ix.astype('i4'));meta.append(d)
     j=json.dumps(meta,separators=(',',':')).encode();return gzip.compress(struct.pack('<I',len(j))+j+b''.join(out),9)
-SUB=('','gare/','est/','ouest/');OF=[(0,0),(-50,-742),(734,-350),(-742,-50)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else [0,1,2,3]
-index=[d for d in(json.load(open(D+'/dalles/index.json')) if len(SEC)<3 else []) if d['s'] not in SEC]
+SUB=('','gare/','est/','ouest/','sudest/','lyon/','sudouest/');OF=[(0,0),(-50,-742),(734,-350),(-742,-50),(734,-1134),(1518,-350),(-834,-834)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else [0,1,2,3,4,5,6]
+index=[d for d in(json.load(open(D+'/dalles/index.json')) if len(SEC)<7 else []) if d['s'] not in SEC]
 def interieurs(s):
-    p=('','gare/','est/','ouest/')[s]+'data/interieurs.json'
+    p=SUB[s]+'data/interieurs.json'
     return [dict(o,p=np.array(o['p'])+OF[s],c=[o['c'][0]+OF[s][0],o['c'][1]+OF[s][1]]) for o in json.load(open(p))] if os.path.exists(p) else []
 def dedans(P,x,y):
     k=np.zeros(len(x),bool)
     for (a,b),(c,d) in zip(P,np.roll(P,-1,0)):k^=((b>y)!=(d>y))&(x<(c-a)*(y-b)/(d-b+1e-12)+a)
     return k
+def coupe_eau(X,ix,x0,y0,pas,N):
+    """les grands triangles du fleuve sont recoupés sur la grille : chaque dalle porte exactement l'eau qu'elle couvre"""
+    cles=sorted(X);n=[X[c].shape[1] for c in cles];ty=[X[c].dtype for c in cles];Y=np.concatenate([X[c].astype('f8') for c in cles],1);i0=sum(n[:cles.index('POSITION')]);co=lambda v:((v[i0]*cg+v[i0+2]*sg)/k,(v[i0]*sg-v[i0+2]*cg)/k)
+    L=[[Y[i] for i in f] for f in ix]
+    for axe,o in((0,x0),(1,y0)):
+        for l in o+pas*np.arange(1,N):
+            R_=[]
+            for P in L:
+                h=[co(v)[axe]-l for v in P]
+                if min(h)>=-1e-4 or max(h)<=1e-4:R_.append(P);continue
+                I,O=[],[]
+                for e in range(len(P)):
+                    a,b,ha,hb=P[e],P[(e+1)%len(P)],h[e],h[(e+1)%len(P)];(I if ha>=0 else O).append(a)
+                    if (ha>=0)!=(hb>=0):c=a+(b-a)*(ha/(ha-hb));I.append(c);O.append(c)
+                R_+=[q for q in(I,O) if len(q)>2]
+            L=R_
+    T_=np.array([[q[0],q[e],q[e+1]] for q in L for e in range(1,len(q)-1)]).reshape(-1,Y.shape[1]);u,m=np.unique(T_.round(4),axis=0,return_inverse=True);o=0;Z={}
+    for c,w,t in zip(cles,n,ty):v=u[:,o:o+w];Z[c]=(v.round() if t.kind in 'iu' else v).astype(t);o+=w
+    F=m.reshape(-1,3);return Z,F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])].astype(ix.dtype)
 for s in SEC:
     sub=SUB[s];IN=interieurs(s)
     b=open(f'{S}/{sub}avignon.glb','rb').read();n=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+n]);B=20+n+8;A=j['accessors'];bv=j['bufferViews'];x0,y0,pas,N=GR[s];T={}
@@ -40,7 +59,9 @@ for s in SEC:
     for q in j['nodes']:
         if q['name'].startswith('p_'):garde.append(q);continue
         for p in j['meshes'][q['mesh']]['primitives']:
-            X={c:np.array(lis(i)) for c,i in p['attributes'].items()};ix=lis(p['indices']).ravel().reshape(-1,3);c=X['POSITION'][ix].mean(1);x=(c[:,0]*cg+c[:,2]*sg)/k;y=(c[:,0]*sg-c[:,2]*cg)/k
+            X={c:np.array(lis(i)) for c,i in p['attributes'].items()};ix=lis(p['indices']).ravel().reshape(-1,3)
+            if j['materials'][p['material']]['name']=='eau':X,ix=coupe_eau(X,ix,x0,y0,pas,N)
+            c=X['POSITION'][ix].mean(1);x=(c[:,0]*cg+c[:,2]*sg)/k;y=(c[:,0]*sg-c[:,2]*cg)/k
             for o in IN: # la toiture générale passe au-dessus du plafond de la cage d'escalier
                 if o['n']=='escalier' and not j['materials'][p['material']]['name'].startswith('hall_'):
                     X['POSITION']=V=X['POSITION'].copy();vx=(V[:,0]*cg+V[:,2]*sg)/k;vy=(V[:,0]*sg-V[:,2]*cg)/k;c_=o['p'].mean(0);u_=np.zeros(len(V),bool)

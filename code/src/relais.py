@@ -2,9 +2,9 @@
 import sys,json,pickle,gzip,struct,numpy as np;sys.path.insert(0,'loin')
 import build as B
 from build import *
-GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8)];S1=box(-350,-350,350,350)
+GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8),(342.,-1526.,98.,8),(1126.,-742.,98.,8),(-1226.,-1226.,98.,8)];S1=box(-350,-350,350,350)
 def cle(x,y):
-    for s in(0,1,2,3):
+    for s in range(7):
         x0,y0,p,N=GR[s];i,j=int((x-x0)//p),int((y-y0)//p)
         if 0<=i<N and 0<=j<N:return s,i,j
 if __name__=='__main__':
@@ -43,11 +43,11 @@ if __name__=='__main__':
     # sol des secteurs : maille de 10 m, hauteurs du modèle détaillé
     from scipy.spatial import cKDTree
     G={}
-    for s,(d,ox,oy) in enumerate((('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50))):
+    for s,(d,ox,oy) in enumerate((('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50),('sudest/data',734,-1134),('lyon/data',1518,-350),('sudouest/data',-834,-834))):
         v=pickle.load(open(d+'/terrain.pkl','rb'))['v'].astype('f8')+[ox,oy,0];t=cKDTree(v[:,:2]);x0,y0,p,N=GR[s]
         for i in range(N):
             for j in range(N):
-                a=np.linspace(0,p,11);x,y=np.meshgrid(x0+i*p+a,y0+j*p+a,indexing='ij');q=np.c_[x.ravel(),y.ravel()];lim=[[-352,-352,352,352],[-446,-1138,346,-346],[338,-746,1130,46],[-1138,-446,-346,346]][s];q=np.c_[q[:,0].clip(lim[0],lim[2]),q[:,1].clip(lim[1],lim[3])];dd,ii=t.query(q,k=4);w=1/(dd+.5);z=(v[ii,2]*w).sum(1)/w.sum(1);u=np.arange(100)//10*11+np.arange(100)%10;G[(s,i,j)]=(np.c_[q,z-.15],np.r_[np.c_[u,u+11,u+12],np.c_[u,u+12,u+1]])
+                a=np.linspace(0,p,11);x,y=np.meshgrid(x0+i*p+a,y0+j*p+a,indexing='ij');q=np.c_[x.ravel(),y.ravel()];lim=[[-352,-352,352,352],[-446,-1138,346,-346],[338,-746,1130,46],[-1138,-446,-346,346],[338,-1530,1130,-738],[1122,-746,1914,46],[-1230,-1230,-438,-438]][s];q=np.c_[q[:,0].clip(lim[0],lim[2]),q[:,1].clip(lim[1],lim[3])];dd,ii=t.query(q,k=4);w=1/(dd+.5);z=(v[ii,2]*w).sum(1)/w.sum(1);u=np.arange(100)//10*11+np.arange(100)%10;G[(s,i,j)]=(np.c_[q,z-.15],np.r_[np.c_[u,u+11,u+12],np.c_[u,u+12,u+1]])
     out=[];meta={'cel':[],'c':[CX,CY]};o_=0
     def met(nom,a):
         global o_
@@ -55,11 +55,13 @@ if __name__=='__main__':
     # plan d'eau provisoire : fleuve découpé dalle par dalle
     import triangle as tr
     zw=float(pickle.load(open('data/terrain.pkl','rb'))['zw']);FL=unary_union([g for q in json.load(open('loin/surface_hydrographique.json')) for g in polys(make_valid(L(q))) if g.area>20000]).buffer(0);WP,WF,wv,wf=[],[],0,0
+    import shapely;FL_=FL.buffer(-1.5);shapely.prepare(FL_);bas=0
     V,F,Cc,SP,SF=[],[],[],[],[];nv=nf=mv=mf=0
     for k in sorted(G):
         a,b=nf,mf
         if k in T:v,f,c=map(np.concatenate,(T[k].v,T[k].f,T[k].c));V.append(v);F.append(f+nv);Cc.append(c);nv+=len(v);nf+=len(f)
-        p,f=G[k];SP.append(p);SF.append(f+mv);mv+=len(p);mf+=len(f);x0,y0,pa,_=GR[k[0]];c=wf
+        p,f=G[k];eau=shapely.contains_xy(FL_,p[:,0],p[:,1]);bas+=int((eau&(p[:,2]>zw-1.2)).sum());p[eau,2]=np.minimum(p[eau,2],zw-1.2) # le lit reste sous l'eau provisoire
+        SP.append(p);SF.append(f+mv);mv+=len(p);mf+=len(f);x0,y0,pa,_=GR[k[0]];c=wf
         for g in polys(FL.intersection(box(x0+k[1]*pa,y0+k[2]*pa,x0+(k[1]+1)*pa,y0+(k[2]+1)*pa)).simplify(.6)):
             if g.area<20:continue
             R=[np.asarray(r.coords)[:-1,:2] for r in (g.exterior,*g.interiors)];S=[];n=0

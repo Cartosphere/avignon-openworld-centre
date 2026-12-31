@@ -35,24 +35,30 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 
 ### Portes et poternes
 
-`code/src/portes_ville.py`, commun aux secteurs centre, gare et est : les murs sont réellement percés, et chaque passage se traverse à pied.
+`code/src/portes_ville.py`, commun aux secteurs centre, gare, est et sud-ouest : les murs sont réellement percés, et chaque passage se traverse à pied.
 
 - Porte du Rocher (`code/src/roc_porte.py`) : un seul volume de roche, du pied du rempart à la falaise, où sont creusés deux tunnels, un par sens de circulation, sur les axes d'OpenStreetMap. Le LiDAR ne voit que le dessus du rocher : la chaussée de la voie est a été creusée dans le terrain, au niveau relevé à ses deux bouts. Forme des voûtes et relief de la roche estimés d'après photos.
 - Porte du Rhône, Porte Saint-Michel, Porte Saint-Lazare (tour et avant-cour), poternes Banasterie, Pompidou, Monclar et des Teinturiers ; baies des deux tours de la porte de la République.
+- Porte Saint-Roch (`roch()`) : grande arche brisée côté boulevard, voûte en plein cintre plus haute côté rue, bornes à l'entrée. Poterne Raspail. Toutes deux dans le secteur sud-ouest.
 - Relevé : emplacement (OpenStreetMap, LiDAR HD), hauteur des murs et des tours. Estimé d'après des photos Panoramax : largeur et hauteur des passages, moulures. Le relief des rochers est interprété, les plaques sont composées en lettrage neutre.
 - Terrain : `code/src/sol_portes.py` creuse la voie du Rocher et aplanit le parvis de Saint-Agricol ; à relancer après `sol.py`. Reconstruction du secteur de la gare : `code/maj_gare.sh`.
 - Non faits : porte de la Ligne, poternes de l'Oratoire et Saint-Lazare, encore en volumes simples ; vannes de la poterne des Teinturiers.
 
 ## Passages sous la voie ferrée
 
-`code/src/passages_fer.py`, commun aux secteurs gare et est : avenue Monclar, avenue Saint-Ruf (avec le tram), tunnel du Blanchissage, avenue de Saint-Jean (deux ouvrages) et avenue Ferdinand Bec. Tous se traversent à pied ou à vélo.
+`code/src/passages_fer.py`, commun à cinq secteurs. 18 ouvrages, tous traversables à pied ou à vélo :
+
+- secteurs gare et est : avenue Monclar, avenue Saint-Ruf (avec le tram), tunnel du Blanchissage, avenue de Saint-Jean (deux ouvrages), avenue Ferdinand Bec ;
+- secteur sud-est : avenues de l'Arrousaire, des Sources, de la Trillade (deux ouvrages) et Pierre-Semard (deux ouvrages), route de Montfavet ;
+- secteur route de Lyon : avenues de la Folie et du Cimetière, traverse du Chemin de fer, route de Lyon ;
+- secteur sud-ouest : avenue Eisenhower.
+
 
 - Relevés : tracé des rues et des voies (OpenStreetMap), niveaux de la rue et des voies (LiDAR HD), bords des ouvrages (orthophoto IGN).
 - Estimés d'après des photos Panoramax, consultées et non reproduites : murs, poutres, colonnes de l'avenue Monclar, arche de l'avenue Ferdinand Bec, garde-corps. Aucune photo utilisable n'a été trouvée pour le tunnel du Blanchissage ni pour l'avenue de Saint-Jean : leur aspect est supposé.
-- Hauteur libre sous les tabliers : 4,1 à 4,9 m, estimée. Les limites affichées dans la rue sont plus basses, par exemple 2,65 m avenue Saint-Ruf.
+- Hauteur libre sous les tabliers : estimée, d'après les photos et les limites affichées. Les limites affichées dans la rue sont plus basses, par exemple 2,65 m avenue Saint-Ruf.
 - Sous le pont de l'avenue Saint-Ruf, la caténaire descend de 1,75 m et le pantographe du tram se replie d'autant. Éclairage de nuit : 40 luminaires, disposition supposée.
-- Le terrain est creusé par `code/src/sol_passages.py`, à relancer après `sol.py`. Aux sorties de Monclar, du Blanchissage et de Ferdinand Bec, le sol est prolongé de 8 à 40 m hors du secteur (`bandes` ; le relief lointain de `code/loin/build.py` y est évidé).
-- Non faits : les neuf autres passages, situés hors des secteurs détaillés.
+- Le terrain est creusé par `code/src/sol_passages.py`, à relancer après `sol.py`. Aux sorties de Monclar et du Blanchissage, le sol est prolongé de quelques dizaines de mètres hors du secteur (`bandes` ; le relief lointain de `code/loin/build.py` y est évidé).
 
 ### Cinq églises
 
@@ -148,7 +154,7 @@ Un second relevé (24 avril 2026, 10 h 24) couvre la partie nord et le belvédè
 
 Le format OpenWorld France n'accepte pas les splats. Dans la carte, le jardin est donc modelé : couleurs du sol, contour du bassin et forme des houppiers tirés du relevé ; kiosque, statue, margelle et barrière redessinés à leurs dimensions.
 
-La ville au-delà des quatre secteurs vient de la BD TOPO et de la BD ORTHO : volumes simples, floue de près.
+La ville au-delà des sept secteurs vient de la BD TOPO et de la BD ORTHO : volumes simples, floue de près.
 
 ## Jardins du Palais des Papes
 
@@ -185,11 +191,13 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 ## Qualité d'image et téléchargement
 
 - Trois niveaux, choisis selon l'appareil et modifiables dans « Lumière » : léger (téléphone), standard, ultra. La visite baisse d'elle-même la définition si l'image ralentit.
-- La ville détaillée est découpée en 243 dalles d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
+- La ville détaillée est découpée en 435 dalles (39,6 Mo en tout) d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
+- L'eau du Rhône est recoupée sur la grille des dalles, pour qu'aucun trou n'apparaisse dans le fleuve pendant le chargement.
+- Le grain des matières (`hg()` dans `visite/main.js`) reste régulier loin du centre ; l'ancienne fonction dessinait des rayures sur l'herbe des talus.
 - Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
 - Première ouverture : les matières (une cinquantaine de programmes graphiques) se préparent toutes en même temps au lieu d'une par une, et la page ne se fige plus. Mesuré en local sur un PC : 17,6 secondes avant, 8,3 après. Cela tient à deux courts ajouts signés « Cartosphere » dans `visite/js/three.module.js`, à reporter si three.js est mis à jour, et à `matieres()` dans `visite/main.js`.
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
-- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle.
+- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle, `code/maj_voies.sh sudest|lyon|sudouest` les trois quartiers le long des voies.
 
 ## Mesure d'audience
 
@@ -231,6 +239,17 @@ Quatrième secteur de la visite, à l'ouest (`code/ouest/src`, fichiers dans `vi
 - Circulation (`code/src/vie_ouest.py`, à relancer après `vie_est.py`) : 16 itinéraires, dont 9 sur le pont, et piétons sur les trottoirs du pont.
 - L'angle sud-est, commun avec le secteur de la gare, est dessiné par ce dernier.
 - Pas encore fait : poterne de l'Oratoire, façades du secteur lues sur photos.
+
+## Le long des voies : sud-est, route de Lyon, sud-ouest
+
+Trois secteurs de 784 m de côté, collés aux précédents (`code/sudest/src`, `code/lyon/src`, `code/sudouest/src`). Les cartes OpenWorld France ne les contiennent pas.
+
+- Volumes et sols : LiDAR HD, BD TOPO et BD ORTHO de l'IGN ; rues, enseignes et plaques : OpenStreetMap.
+- 6 348 façades dessinées par règles d'architecture, aucune lue sur photo. Le quartier est donc plausible, pas fidèle dans le détail.
+- Passants : 284 trajets. Voitures : 64 itinéraires et 1 400 places occupées (`code/src/vie_voies.py`), inventés à partir du tracé des rues. Chaque trajet porte son origine dans `vie.bin`.
+- Raccords : `code/src/revet.py` lit les rues des secteurs voisins, `code/voies/couture.py` reporte la bande commune dans les secteurs déjà faits.
+- Sur le parking au sud des allées de l'Oulle, un arbre classé « sol » dans le LiDAR formait un cône de terre de 6 m : corrigé par `code/voies/arbre_sol.py`.
+- Ordre de fabrication : `prep_voies.sh`, `sol_voies.sh`, `maj_voies.sh`.
 
 ### Intérieurs
 

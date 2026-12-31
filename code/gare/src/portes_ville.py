@@ -288,13 +288,30 @@ def teinturiers(s,sol,GT):
         for h in(.2,1.3,2.4):F.peint(3.95,4.97,h,h+.04,.13,.10,(.035,.035,.04))
         s.clair=True;s.teinte=(.78,.71,.60)
     s.clair=False;s.teinte=None;print('poterne des Teinturiers : couloir coudé de %.0f m, quatre marches de part et d’autre'%D)
+# ---------------------------------------------------------------- secteur sud-ouest
+def roch(s,sol,GT):
+    """tour-porte : grande arche brisée vers le boulevard, plein cintre plus haut côté rue ; bornes au nu extérieur"""
+    c=np.array([293.55,-48.8]);v=np.array([5.5,8.8]);v/=np.hypot(*v);z=max(sol(*(c-v*9)),sol(*c),sol(*(c+v*7)));p=Passage(s,c,v,z,True,11.);m=p.t1-2.6;k=p.ouvre(2.85,4.15,0.,t0=m);k+=p.ouvre(2.45,3.1,.32,t1=m);teinte=(.80,.73,.61)
+    l=np.array([-p.v[1],p.v[0]]);A,Q=contour(0,2.45,0,3.1,.32,14),contour(0,2.85,0,4.15,0,14);d=-p.v # ressaut entre les deux voûtes
+    for i in range(len(A)-1):
+        q=lambda a:[*(p.P(m)+l*a[0]),z+a[1]];quadv(s,'rempart',[q(A[i]),q(A[i+1]),q(Q[i+1]),q(Q[i])],[*(p.P(m)+p.v*3),z+2])
+    s.clair=True;s.teinte=teinte
+    for deh,w,zs,pt in((True,2.45,3.1,.32),(False,2.85,4.15,0.)):
+        F=p.face(deh,7.);encadre(F,7.,w,zs,pt,.46)
+        for g in(-1,1):F.bx(7+g*(w+.24)-.3,7+g*(w+.24)+.3,-.4,.55,.13)
+        if deh:s.clair=False;plaque(F,GT,'PORTE SAINT-ROCH',7-w-1.5,2.5);s.clair=True;s.teinte=teinte
+    s.clair=False;s.teinte=None;from verger import Lot;J=Lot()
+    for x in(-1.25,0,1.25):J.bloc(p.P(p.t0+1.1)+l*x,p.v,.07,.07,z-.1,z+1.,(.05,.05,.055))
+    J.pose(s,'mobilier')
+    rapport('Saint-Roch',p,k)
+def raspail(s,sol,GT):poterne(s,sol,GT,'Raspail',(189.0,70.4),(1,.06),.85,2.3,'POTERNE RASPAIL')
 def relief(C,secours):
     """altitude interpolée dans les facettes du terrain, autour des portes"""
     from scipy.interpolate import LinearNDInterpolator
     V=pickle.load(open('data/terrain.pkl','rb'))['v'].astype(float);k=(np.hypot(*(V[:,None,:2]-np.array(C,float)[None]).transpose(2,0,1))<32).any(1);f=LinearNDInterpolator(V[k,:2],V[k,2])
     def g(x,y):z=float(f(x,y));return z if z==z else secours(x,y)
     return g
-LIEUX=dict(centre=[(-126,143.6),(16.3,205.6),(284,209.8),(-210.5,39.2)],gare=[(247.5,-230),(137.5,-240),(-20,-222)],est=[(273,357.7),(283.3,341.5),(33,-362)])
+LIEUX=dict(centre=[(-126,143.6),(16.3,205.6),(284,209.8),(-210.5,39.2)],gare=[(247.5,-230),(137.5,-240),(-20,-222)],est=[(273,357.7),(283.3,341.5),(33,-362)],sudouest=[(293.5,-48.8),(189,70.4)])
 def place(s,secteur,sol,GT=None,leger=False):
     sol=relief(LIEUX[secteur],sol)
     n=sum(s.ntri().values());d0=0
@@ -309,5 +326,6 @@ def place(s,secteur,sol,GT=None,leger=False):
     if secteur=='centre':
         rhone(s,sol,GT);rocher_(s,sol,GT,leger);d0=len(s.m['taille']);poterne(s,sol,GT,'Banasterie',(284.05,209.8),(0,-1),.66,2.2,'POTERNE BANASTERIE');poterne(s,sol,GT,'Pompidou',(-210.5,39.2),(.79,-.6),.62,2.55,None,True);meme_pierre()
     elif secteur=='gare':d0=len(s.m.get('taille',[]));michel(s,sol,GT);monclar(s,sol,GT);republique(s,sol,GT);meme_pierre()
+    elif secteur=='sudouest':d0=len(s.m.get('taille',[]));roch(s,sol,GT);raspail(s,sol,GT);meme_pierre()
     else:d0=len(s.m.get('taille',[]));lazare(s,sol,GT);teinturiers(s,sol,GT);meme_pierre()
     print('portes de ville : %+d triangles'%(sum(s.ntri().values())-n))

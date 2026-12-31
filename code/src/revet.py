@@ -1,12 +1,12 @@
 """Composition du sol rue par rue : profil (chaussée, bords, filets, caniveau) croisé entre OSM, photos Panoramax et orthophoto IGN.
 usage : revet.py centre|gare   -> <sortie>/profil.png (R profil, G distance à l'axe, B distance signée au bord de chaussée) et pave.png mis à jour"""
-import json,sys,pickle,numpy as np,cv2,re
+import os,json,sys,pickle,numpy as np,cv2,re
 from pyproj import Transformer
 from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
 from shapely import STRtree,get_parts
 from scipy import ndimage as nd
-S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O='site/data/' if C else 'site/data/'+S+'/';X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else (844258,6318550,394) if S=='ouest' else (844950,6317858,394);PM=4;N=2*H*PM
+S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O=(os.environ.get('COUTURE','')+S+'/' if os.environ.get('COUTURE') else 'site/data/' if C else 'site/data/'+S+'/');X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else dict(ouest=(844258,6318550,394),sudest=(845734,6317466,394),lyon=(846518,6318250,394),sudouest=(844166,6317766,394))[S] if S in('ouest','sudest','lyon','sudouest') else (844950,6317858,394);PM=4;N=2*H*PM
 TR=Transformer.from_crs(4326,2154,always_xy=True)
 # ---- profils : matière centrale, matière des bords, largeur du filet de pierre (m), caniveau axial (0 non, 1 pierre), bandes sombres (pas m, largeur m)
 # matières : 1 enrobé 2 pavés 3 dalles 4 calade 5 stabilisé 6 béton désactivé 7 dalles blondes polies 9 damier noir et blanc
@@ -32,7 +32,10 @@ def profil(e,t):
     return {'sett':7,'paving_stones':9,'stone':7,'concrete':10,'concrete:plates':10,'paved':10,'unhewn_cobblestone':11,'cobblestone':11}.get(s,0),'OSM'
 from shapely import affinity
 D2,dx,dy=('gare/data/',-50,-742) if C else ('data/',-734,350) if Es else ('data/',50,742) # l'autre secteur, pour que la couture ne coupe aucune chaussée
-E=json.load(open(D+'osm_rue.json',encoding='utf8'));_i={(e['type'],e['id']) for e in E};E+=[e for e in json.load(open(D2+'osm_rue.json',encoding='utf8')) if (e['type'],e['id']) not in _i];B=pickle.load(open(D+'bat.pkl','rb'));R=pickle.load(open(D+'rue.pkl','rb'));_z=box(-H-20,-H-20,H+20,H+20);bat=[b['P'].buffer(0) for b in B];_u=unary_union(bat);bat+=[g for b in pickle.load(open(D2+'bat.pkl','rb')) for g in[affinity.translate(b['P'].buffer(0),dx,dy)] if g.intersects(_z) and g.intersection(_u).area<.5*g.area];tb=STRtree(bat);CAR=box(-H,-H,H,H)
+NV=dict(centre=(0,0),gare=(-50,-742),est=(734,-350),ouest=(-742,-50),sudest=(734,-1134),lyon=(1518,-350),sudouest=(-834,-834));VO=[('data/' if k_=='centre' else k_+'/data/',*o_) for k_,o_ in NV.items()]
+CT=S in('sudest','lyon','sudouest') or bool(os.environ.get('COUTURE')) # COUTURE=dossier : les anciens secteurs avec tous leurs voisins, pour n'en reprendre que les bords
+VO=[(d_,a_-NV[S][0],b_-NV[S][1]) for d_,a_,b_ in VO if 0<max(abs(a_-NV[S][0]),abs(b_-NV[S][1]))<900] if CT else [(D2,dx,dy)]
+E=json.load(open(D+'osm_rue.json',encoding='utf8'));_i={(e['type'],e['id']) for e in E};E+=list({(e['type'],e['id']):e for d_,_,_ in VO for e in json.load(open(d_+'osm_rue.json',encoding='utf8')) if (e['type'],e['id']) not in _i}.values());B=pickle.load(open(D+'bat.pkl','rb'));R=pickle.load(open(D+'rue.pkl','rb'));_z=box(-H-20,-H-20,H+20,H+20);bat=[b['P'].buffer(0) for b in B];_u=unary_union(bat);bat+=[g for b in pickle.load(open(D2+'bat.pkl','rb')) for g in[affinity.translate(b['P'].buffer(0),dx,dy)] if g.intersects(_z) and g.intersection(_u).area<.5*g.area];tb=STRtree(bat);CAR=box(-H,-H,H,H)
 px=lambda q:np.c_[(np.asarray(q)[:,0]+H)*PM*16,(H-np.asarray(q)[:,1])*PM*16].round().astype('i4')
 def xy(e):g=np.array([[p['lon'],p['lat']] for p in e['geometry'] if p]);x,y=TR.transform(g[:,0],g[:,1]);return np.c_[x-X0,y-Y0]
 def facade(p,v,m=12.):
@@ -42,7 +45,7 @@ def facade(p,v,m=12.):
         if not g.is_empty:d=min(d,Point(p).distance(g))
     return d
 ID=np.zeros((N,N),'u1');SC=np.full((N,N),1e9,'f4');AX=np.full((N,N),1e9,'f4');AN=np.zeros((N,N),'f4');U=np.zeros((N,N),'u1');RT=[ID.copy(),SC.copy(),AX.copy(),AN.copy()];TXT=[];aires=np.zeros((N,N),'u1');bilan={}
-_c2=affinity.translate(pickle.load(open(D2+'rue.pkl','rb'))['ch'],dx,dy);_cu=R['ch'].union(_c2.intersection(_z));_y=-347 if C else 395;_co=_cu.buffer(4.5,join_style=2).buffer(-4.5,join_style=2).intersection(box(-401,-H-20,-383,H+20) if Es else box(-H-20,_y-9,H+20,_y+9));CH=_cu.union(_co);cm=np.zeros((N,N),'u1')
+_c2=unary_union([affinity.translate(pickle.load(open(d_+'rue.pkl','rb'))['ch'],a_,b_).intersection(box(-H-20,-H-20,H+20,H+20)) for d_,a_,b_ in VO]);_cu=R['ch'].union(_c2.intersection(_z));_y=-347 if C else 395;_co=_cu.buffer(4.5,join_style=2).buffer(-4.5,join_style=2).intersection(box(-H-20,-H-20,H+20,H+20).difference(box(11-H,11-H,H-11,H-11)) if CT else box(-401,-H-20,-383,H+20) if Es else box(-H-20,_y-9,H+20,_y+9));CH=_cu.union(_co);cm=np.zeros((N,N),'u1')
 def rempli(m,g,v=1):
     for q in get_parts(g):
         if q.geom_type!='Polygon' or q.is_empty:continue
@@ -114,7 +117,7 @@ G=((AX.clip(-3.18,3.18)+3.2)*40).round().astype('u1');Bc=((e_.clip(-3.18,3.18)+3
 cv2.imwrite(O+'profil.png',np.dstack([Bc,G,ID*10]),[cv2.IMWRITE_PNG_COMPRESSION,9])
 pv=cv2.imread(D+'pave_base.png');ce=np.zeros(256,'u1');bo=ce.copy()
 for k,(n,a,b,*_) in P.items():ce[k]={7:3,9:3}.get(a,a);bo[k]={7:3,9:3}.get(b,b)
-ty=np.where(e_<0,ce[ID],bo[ID]);w=ID>0;pv[...,2][w]=(ty*30)[w];pv[...,1][w]=np.round(AN/np.pi*255)[w];cv2.imwrite(O+'pave.png',pv);C or cv2.imwrite(S+'/site/data/pave.png',pv)
+ty=np.where(e_<0,ce[ID],bo[ID]);w=ID>0;pv[...,2][w]=(ty*30)[w];pv[...,1][w]=np.round(AN/np.pi*255)[w];cv2.imwrite(O+'pave.png',pv);C or os.environ.get('COUTURE') or cv2.imwrite(S+'/site/data/pave.png',pv)
 json.dump({'profils':{k:v for k,v in P.items()}},open('site/data/profils.json','w',encoding='utf8'),ensure_ascii=False)
 for k,(L,n) in sorted(bilan.items()):print(k,P[k[0]][0],'%.0f m'%L,len(n),'voies',[] if k[1]=='photo' else sorted(n)[:9])
 import os;print('surface décrite %.0f m²'%(w.sum()/PM**2),'profil.png',os.path.getsize(O+'profil.png')//1024,'Ko')
