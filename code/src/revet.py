@@ -6,7 +6,7 @@ from shapely.geometry import LineString,Polygon,Point,box
 from shapely.ops import unary_union
 from shapely import STRtree,get_parts
 from scipy import ndimage as nd
-S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O='site/data/' if C else 'site/data/'+S+'/';X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else (844950,6317858,394);PM=4;N=2*H*PM
+S=sys.argv[1];C=S=='centre';Es=S=='est';D='data/' if C else S+'/data/';O='site/data/' if C else 'site/data/'+S+'/';X0,Y0,H=(845000,6318600,352) if C else (845734,6318250,394) if Es else (844258,6318550,394) if S=='ouest' else (844950,6317858,394);PM=4;N=2*H*PM
 TR=Transformer.from_crs(4326,2154,always_xy=True)
 # ---- profils : matière centrale, matière des bords, largeur du filet de pierre (m), caniveau axial (0 non, 1 pierre), bandes sombres (pas m, largeur m)
 # matières : 1 enrobé 2 pavés 3 dalles 4 calade 5 stabilisé 6 béton désactivé 7 dalles blondes polies 9 damier noir et blanc

@@ -2,9 +2,9 @@
 import sys,json,pickle,gzip,struct,numpy as np;sys.path.insert(0,'loin')
 import build as B
 from build import *
-GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8)];S1=box(-350,-350,350,350)
+GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8)];S1=box(-350,-350,350,350)
 def cle(x,y):
-    for s in(0,1,2):
+    for s in(0,1,2,3):
         x0,y0,p,N=GR[s];i,j=int((x-x0)//p),int((y-y0)//p)
         if 0<=i<N and 0<=j<N:return s,i,j
 if __name__=='__main__':
@@ -43,11 +43,11 @@ if __name__=='__main__':
     # sol des secteurs : maille de 10 m, hauteurs du modèle détaillé
     from scipy.spatial import cKDTree
     G={}
-    for s,(d,ox,oy) in enumerate((('data',0,0),('gare/data',-50,-742),('est/data',734,-350))):
+    for s,(d,ox,oy) in enumerate((('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50))):
         v=pickle.load(open(d+'/terrain.pkl','rb'))['v'].astype('f8')+[ox,oy,0];t=cKDTree(v[:,:2]);x0,y0,p,N=GR[s]
         for i in range(N):
             for j in range(N):
-                a=np.linspace(0,p,11);x,y=np.meshgrid(x0+i*p+a,y0+j*p+a,indexing='ij');q=np.c_[x.ravel(),y.ravel()];lim=[[-352,-352,352,352],[-446,-1138,346,-346],[338,-746,1130,46]][s];q=np.c_[q[:,0].clip(lim[0],lim[2]),q[:,1].clip(lim[1],lim[3])];dd,ii=t.query(q,k=4);w=1/(dd+.5);z=(v[ii,2]*w).sum(1)/w.sum(1);u=np.arange(100)//10*11+np.arange(100)%10;G[(s,i,j)]=(np.c_[q,z-.15],np.r_[np.c_[u,u+11,u+12],np.c_[u,u+12,u+1]])
+                a=np.linspace(0,p,11);x,y=np.meshgrid(x0+i*p+a,y0+j*p+a,indexing='ij');q=np.c_[x.ravel(),y.ravel()];lim=[[-352,-352,352,352],[-446,-1138,346,-346],[338,-746,1130,46],[-1138,-446,-346,346]][s];q=np.c_[q[:,0].clip(lim[0],lim[2]),q[:,1].clip(lim[1],lim[3])];dd,ii=t.query(q,k=4);w=1/(dd+.5);z=(v[ii,2]*w).sum(1)/w.sum(1);u=np.arange(100)//10*11+np.arange(100)%10;G[(s,i,j)]=(np.c_[q,z-.15],np.r_[np.c_[u,u+11,u+12],np.c_[u,u+12,u+1]])
     out=[];meta={'cel':[],'c':[CX,CY]};o_=0
     def met(nom,a):
         global o_

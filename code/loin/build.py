@@ -7,7 +7,7 @@ from shapely.ops import unary_union
 from shapely import affinity,contains_xy,STRtree,make_valid
 from concurrent.futures import ProcessPoolExecutor
 OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km dans le repère local
-SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392)])
+SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392)])
 sys.path.insert(0,'src');import passages_fer as PF
 BANDES=[(r['s'],z) for r,z in PF.bandes()];SOL=unary_union([SECT]+[z.buffer(.01) for _,z in BANDES]) # sol prolongé au débouché des passages sous la voie ferrée
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
@@ -122,7 +122,7 @@ if __name__=='__main__':
     P=np.c_[V,Z];F=haut(F,P);e=np.maximum(abs(V[:,0]-CX),abs(V[:,1]-CY))>D-1
     # raccord aux deux secteurs : altitude exacte du sol des secteurs
     from scipy.spatial import cKDTree
-    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350)):
+    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350),('ouest/data',-742,-50)):
         v=pickle.load(open(d+'/terrain.pkl','rb'))['v'].astype('f8')+[ox,oy,0];k=cKDTree(v[:,:2]);dd,i=k.query(P[bord,:2]);b=np.where(bord)[0];m=dd<6;P[b[m],2]=v[i[m],2]-.06
     for s_,z_ in BANDES: # rive des sols prolongés : relief LiDAR à 1 m
         ox,oy=PF.OFF[s_];mn=np.load(s_+'/data/mnt.npy')
@@ -137,7 +137,7 @@ if __name__=='__main__':
     d=np.maximum(abs(Q[:,0]-CX),abs(Q[:,1]-CY));LV=np.c_[Q,np.where(d<D+2,zp(Q[:,0],Q[:,1]),zl(Q[:,0],Q[:,1]))];LV[:,2]-=rot(Q[:,0],Q[:,1]);LF=haut(LF,LV);P[:,2]-=rot(P[:,0],P[:,1])
     print('sol',len(P),len(F),'lointain',len(LV),len(LF),'eau',len(WF),round(time.time()-t0),'s')
     # ---------- bâtiments
-    IDS={b['id'] for d in('data','gare/data') for b in pickle.load(open(d+'/bat.pkl','rb'))}
+    IDS={b['id'] for d in('data','gare/data','est/data','ouest/data') for b in pickle.load(open(d+'/bat.pkl','rb'))}
     SB=SECT.buffer(-2);A=[];C=[];rng=np.random.default_rng(5)
     BB=[(L(q),q['properties']) for q in json.load(open('loin/batiment.json'))];ex=0
     for g,p in BB:

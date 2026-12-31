@@ -3,7 +3,7 @@
 import struct,json,gzip,sys,os,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 S=sys.argv[1] if len(sys.argv)>1 else 'site/data';D='site/data';R=json.load(open('site/data/repere.json'));cg,sg,k=np.cos(R['g']),np.sin(R['g']),R['k']
-GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+GR=[(-350.,-350.,100.,7),(-442.,-1134.,98.,8),(342.,-742.,98.,8),(-1134.,-442.,98.,8)];CT={5126:'f4',5120:'i1',5121:'u1',5123:'u2',5125:'u4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
 os.makedirs(D+'/dalles',exist_ok=True)
 def ecrit(P):
     out=[];meta=[];o=0
@@ -20,10 +20,10 @@ def ecrit(P):
         if 'COLOR_0' in A:d['C']=met(A['COLOR_0'][r])
         d['I']=met(ix.astype('i4'));meta.append(d)
     j=json.dumps(meta,separators=(',',':')).encode();return gzip.compress(struct.pack('<I',len(j))+j+b''.join(out),9)
-SUB=('','gare/','est/');OF=[(0,0),(-50,-742),(734,-350)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else [0,1,2]
+SUB=('','gare/','est/','ouest/');OF=[(0,0),(-50,-742),(734,-350),(-742,-50)];SEC=[int(x) for x in sys.argv[2].split(',')] if len(sys.argv)>2 else [0,1,2,3]
 index=[d for d in(json.load(open(D+'/dalles/index.json')) if len(SEC)<3 else []) if d['s'] not in SEC]
 def interieurs(s):
-    p=('','gare/','est/')[s]+'data/interieurs.json'
+    p=('','gare/','est/','ouest/')[s]+'data/interieurs.json'
     return [dict(o,p=np.array(o['p'])+OF[s],c=[o['c'][0]+OF[s][0],o['c'][1]+OF[s][1]]) for o in json.load(open(p))] if os.path.exists(p) else []
 def dedans(P,x,y):
     k=np.zeros(len(x),bool)
@@ -53,6 +53,8 @@ for s in SEC:
             t=np.clip((x-x0)//pas,0,N-1).astype(int)*N+np.clip((y-y0)//pas,0,N-1).astype(int)
             if s==2 and j['materials'][p['material']]['name'] in('sol','trottoir'):
                 q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).max(1);ok=~(((xm<346.)&(y>-346))|((xm<np.where(y>-357,333.,341.))&(y<=-346)));mn_=((X['POSITION'][:,0]*cg+X['POSITION'][:,2]*sg)/k)<352.6;X['POSITION']=X['POSITION'].copy();X['POSITION'][mn_,1]-=np.asarray(.03,X['POSITION'].dtype) if X['POSITION'].dtype.kind=='f' else 0;ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]
+            if s==3 and j['materials'][p['material']]['name'] in('sol','trottoir'): # le coin sud-est appartient au secteur de la gare
+                q3=X['POSITION'][ix];xm=((q3[:,:,0]*cg+q3[:,:,2]*sg)/k).min(1);ym=((q3[:,:,0]*sg-q3[:,:,2]*cg)/k).max(1);ok=~((xm>-443.)&(ym<-349.));ix,x,y,t=ix[ok],x[ok],y[ok],t[ok];c=c[ok]
             for n_,o in enumerate(IN):t[dedans(o['p'],x,y)&(c[:,1]+R['alt']>o['z'][0])&(c[:,1]+R['alt']<o['z'][1])]=10000+n_
             for u in np.unique(t):T.setdefault(int(u),{}).setdefault(p['material'],[]).append((ix[t==u],X))
     def fais(u):

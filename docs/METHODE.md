@@ -35,7 +35,7 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 
 ### Portes et poternes
 
-`code/src/portes_ville.py`, commun aux trois secteurs : les murs sont réellement percés, et chaque passage se traverse à pied.
+`code/src/portes_ville.py`, commun aux secteurs centre, gare et est : les murs sont réellement percés, et chaque passage se traverse à pied.
 
 - Porte du Rocher (`code/src/roc_porte.py`) : un seul volume de roche, du pied du rempart à la falaise, où sont creusés deux tunnels, un par sens de circulation, sur les axes d'OpenStreetMap. Le LiDAR ne voit que le dessus du rocher : la chaussée de la voie est a été creusée dans le terrain, au niveau relevé à ses deux bouts. Forme des voûtes et relief de la roche estimés d'après photos.
 - Porte du Rhône, Porte Saint-Michel, Porte Saint-Lazare (tour et avant-cour), poternes Banasterie, Pompidou, Monclar et des Teinturiers ; baies des deux tours de la porte de la République.
@@ -148,7 +148,7 @@ Un second relevé (24 avril 2026, 10 h 24) couvre la partie nord et le belvédè
 
 Le format OpenWorld France n'accepte pas les splats. Dans la carte, le jardin est donc modelé : couleurs du sol, contour du bassin et forme des houppiers tirés du relevé ; kiosque, statue, margelle et barrière redessinés à leurs dimensions.
 
-La ville au-delà des trois secteurs vient de la BD TOPO et de la BD ORTHO : volumes simples, floue de près.
+La ville au-delà des quatre secteurs vient de la BD TOPO et de la BD ORTHO : volumes simples, floue de près.
 
 ## Jardins du Palais des Papes
 
@@ -185,11 +185,11 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 ## Qualité d'image et téléchargement
 
 - Trois niveaux, choisis selon l'appareil et modifiables dans « Lumière » : léger (téléphone), standard, ultra. La visite baisse d'elle-même la définition si l'image ralentit.
-- La ville détaillée est découpée en 178 dalles d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
+- La ville détaillée est découpée en 243 dalles d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
 - Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
 - Première ouverture : les matières (une cinquantaine de programmes graphiques) se préparent toutes en même temps au lieu d'une par une, et la page ne se fige plus. Mesuré en local sur un PC : 17,6 secondes avant, 8,3 après. Cela tient à deux courts ajouts signés « Cartosphere » dans `visite/js/three.module.js`, à reporter si three.js est mis à jour, et à `matieres()` dans `visite/main.js`.
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
-- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université.
+- `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle.
 
 ## Mesure d'audience
 
@@ -218,6 +218,19 @@ Troisième secteur de la visite, à l'est (`code/est/src`, fichiers dans `visite
 - Villa Créative (`code/src/villa3dgs.py`) : relevé 3DGS de l'auteur, environ 7 000 m². 2,95 millions de splats sur ordinateur (37 Mo), 0,83 million sur téléphone (10 Mo), chargés à l'approche. Ciel pris dans les arbres effacé, véhicules garés floutés.
 - Façades courantes : 3 105, dessinées par règles d'architecture, aucune lue sur photo pour l'instant. Enseignes et plaques de rue d'après OpenStreetMap.
 - Passants : 152 trajets (`code/src/vie_est.py`, à relancer après `vie2.py`). Pas de voitures en circulation dans ce secteur.
+
+## Allées de l'Oulle, pont Daladier, île Piot
+
+Quatrième secteur de la visite, à l'ouest (`code/ouest/src`, fichiers dans `visite/data/ouest/`). Les cartes OpenWorld France ne le contiennent pas.
+
+- Pont Édouard-Daladier (`oulle.py`) : axe, profil en long, arches, pile en rivière et largeur du tablier mesurés dans le LiDAR HD, 326 m modelés, rampes comprises. On passe dessus et dessous. Garde-corps et lampadaires supposés.
+- Bateaux à quai : huit coques placées et dimensionnées d'après le LiDAR et l'orthophoto ; modèles génériques, sans nom. L'eau et les bateaux ne se visitent pas.
+- Esplanade : 19 160 m² de stabilisé clair lus sur l'orthophoto (`code/src/oulle_sol.py`, à relancer après `revet.py`). L'orthophoto peut dater d'avant les derniers travaux de la promenade. La grande roue temporaire n'est pas représentée.
+- Parkings (`parkings.py`) : rangées relevées sur l'orthophoto, 546 voitures garées. Leur modèle et leur couleur sont inventés.
+- Berges : 742 arbustes tirés du LiDAR, en plus des arbres.
+- Circulation (`code/src/vie_ouest.py`, à relancer après `vie_est.py`) : 16 itinéraires, dont 9 sur le pont, et piétons sur les trottoirs du pont.
+- L'angle sud-est, commun avec le secteur de la gare, est dessiné par ce dernier.
+- Pas encore fait : poterne de l'Oratoire, façades du secteur lues sur photos.
 
 ### Intérieurs
 
