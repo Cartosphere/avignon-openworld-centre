@@ -263,6 +263,17 @@ Modelé dans `code/sudouest/src/europe.py`, sur le bras d'Avignon du Rhône.
 - Deux petits ponts routiers ajoutés au-dessus de l'ancienne voie ferrée des quais, dont un boulevard Saint-Dominique : la chaussée plongeait dans la tranchée.
 - De loin, les ponts Daladier et de l'Europe gardent une forme simple tant que leur dalle n'est pas chargée (`code/src/relais.py`).
 
+### Pont ferroviaire sur le Rhône
+
+Le pont ferroviaire classique, en aval du pont de l'Europe, remplace le volume simple tiré de la BD TOPO. Il est dans le décor lointain : on le voit, on ne le parcourt pas.
+
+- Relevé : LiDAR HD de l'IGN, bande de 70 m de large, 672 342 points (`voies/lidar_rail.py`).
+- Mesures : 557 m de treillis, 8 travées (58,6 m, six de 73 m, 60,4 m), treillis au pas de 3,655 m, dessus des poutres à 31,55 m, voies à 24,4 m.
+- Écart entre le modèle et les points du treillis : 0,21 m en médiane, 0,39 m pour 90 % des points.
+- Supposés : intérieur des culées, appareils d'appui, détail des assemblages, bas des piles sous l'eau.
+- Poids : 26 588 triangles, 13 Ko de plus dans `ville.bin`. Modèle : `loin/pont_rail.py`.
+- Depuis le pont de l'Europe, à plus de 1 km, il n'apparaît que comme un trait fin à l'horizon.
+
 ### Intérieurs
 
 Un intérieur n'est ajouté que s'il existe des photos, un plan ou un relevé fiables. Le hall de l'université et son grand escalier sont les premiers. Ils ne sont dessinés qu'à proximité de la porte.

@@ -10,6 +10,7 @@ OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km d
 SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392),box(-742-392,-50-392,-742+392,-50+392),box(342,-1526,1126,-742),box(1126,-742,1910,42),box(-1226,-1226,-442,-442)])
 sys.path.insert(0,'src');import passages_fer as PF
 sys.path.append('sudouest/src');import europe as EU
+import pont_rail as PR
 BANDES=[(r['s'],z) for r,z in PF.bandes()];SOL=unary_union([SECT]+[z.buffer(.01) for _,z in BANDES]) # sol prolongé au débouché des passages sous la voie ferrée
 DET=unary_union([SECT.difference(box(-1226,-1226,-442,-442)),*[PF.zone(q) for q in PF.P],affinity.translate(EU.POLY.buffer(7.),-834,-834),*[affinity.translate(box(*((T[0][0],a,T[-1][0],b) if x else (a,T[0][0],b,T[-1][0]))).buffer(4.),-834,-834) for x,a,b,_,T in EU.PETITS]]) # hors des ouvrages modelés
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
@@ -189,6 +190,7 @@ if __name__=='__main__':
                         for a in(.0,.36,.72):boite(pt[i]+d*a,pt[i]+d*(a+.2),2.3,(z[i]+8,z[i]+8),(z[i]+9.5,z[i]+9.5),PI)
                         if i%10==5:u=d/max(np.hypot(*d),.1);boite(pt[i]-u*3.2,pt[i]+u*3.2,7.5,(z[i]-2,z[i]-2),(z[i]+12.5,z[i]+12.5),PI);[boite(pt[i]+u*(a-3.2),pt[i]+u*(a-2.1),7.7,(z[i]+12.4,)*2,(z[i]+13.9,)*2,PI) for a in(0,2.7,5.3)]
             elif na=='Pont':
+                if PR.est(l):print('pont ferroviaire : volume simple remplacé');continue
                 m=l.difference(DET)
                 if m.is_empty or not cad.contains(m) or l.length<12:continue
                 for m in getattr(m,'geoms',[m]):
@@ -231,7 +233,7 @@ if __name__=='__main__':
                 AR.append(np.c_[xy,zp(xy[:,0],xy[:,1])-rot(xy[:,0],xy[:,1]),h,h*Rg.uniform(.34,.5,len(xy))*(1 if d<1500 else 1.35),co[k]])
     AR=np.concatenate(AR);k=occ.query([Point(*p) for p in AR[:,:2]],predicate='within')[0];m=np.ones(len(AR),bool);m[k]=False
     for p,z in EA2:m&=~contains_xy(p,AR[:,0],AR[:,1])
-    AR=AR[m];print('arbres',len(AR))
+    m&=~PR.degage(AR[:,0],AR[:,1]);AR=AR[m];print('arbres',len(AR))
     # ---------- écriture : entiers, différences, octets rangés par plan, gzip
     from numpy import int16,uint8
     out=[];meta={}
@@ -246,5 +248,6 @@ if __name__=='__main__':
     met('sol_p',q(P-[CX,CY,0],[8,8,32]));met('sol_i',F.ravel().astype('i4'));met('far_p',q(LV-[CX,CY,0],[.6,.6,8]));met('far_i',LF.ravel().astype('i4'));met('eau_p',q(WV-[CX,CY,0],[8,8,32]));met('eau_i',WF.ravel().astype('i4'))
     met('bat_p',np.c_[q(BV[:,:3]-[CX,CY,0],[8,8,32]),np.round(BV[:,3]*32).astype('i2')+0]);met('bat_c',np.round(BC).astype('u1'));met('bat_w',np.c_[np.clip(BV[:,4]*4,0,255),BV[:,5]].astype('u1'));met('bat_i',BF.ravel().astype('i4'))
     met('arb',np.c_[q(AR[:,:3]-[CX,CY,0],[8,8,32]),q(AR[:,3:5],100)]);met('arb_c',np.round(AR[:,5:]).astype('u1'))
+    V_,F_,C_=PR.modele(None);V_,F_,C_=ordre(V_,F_,C_);met('fer_p',q(V_-[PR.SM,0,20],50));met('fer_i',F_.ravel().astype('i4'));met('fer_c',np.round(C_).astype('u1'));meta['fer']=dict(o=[float(v) for v in PR.C0+PR.U*PR.SM],u=PR.U.tolist(),n=PR.N.tolist(),z=20,e=50);print('pont ferroviaire',len(V_),len(F_))
     meta['cel']=np.bincount(cell,minlength=100).tolist();meta['c']=[CX,CY];meta['zw']=float(zw);b=gzip.compress(b''.join(out),9);open('site/data/loin/ville.bin','wb').write(b);json.dump(meta,open('site/data/loin/ville.json','w'))
     print('ville',len(BV),len(BF),'tri ; fichier',round(len(b)/1e6,1),'Mo ;',{f:round(os.path.getsize('site/data/loin/'+f)/1e6,2) for f in os.listdir('site/data/loin')},round(time.time()-t0),'s')
