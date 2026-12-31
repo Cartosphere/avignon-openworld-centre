@@ -8,6 +8,8 @@ from shapely import affinity,contains_xy,STRtree,make_valid
 from concurrent.futures import ProcessPoolExecutor
 OX,OY=845000,6318600;CX,CY=0,-300;D=4000            # centre du carré de 8 km dans le repère local
 SECT=unary_union([box(-350,-350,350,350),box(-50-392,-742-392,-50+392,-742+392),box(734-392,-350-392,734+392,-350+392)])
+sys.path.insert(0,'src');import passages_fer as PF
+BANDES=[(r['s'],z) for r,z in PF.bandes()];SOL=unary_union([SECT]+[z.buffer(.01) for _,z in BANDES]) # sol prolongé au débouché des passages sous la voie ferrée
 mp=rasterio.open('loin/mnt_proche.tif').read(1).astype('f4');ml=rasterio.open('loin/mnt_large.tif').read(1).astype('f4')
 def zp(x,y):return mc(mp,[(CY+D-np.asarray(y))/(2*D)*1601-.5,(np.asarray(x)-CX+D)/(2*D)*1601-.5],order=1,mode='nearest')
 def zl(x,y):return mc(ml,[(CY+52000-np.asarray(y))/104000*1401-.5,(np.asarray(x)-CX+52000)/104000*1401-.5],order=1,mode='nearest')
@@ -102,11 +104,12 @@ if __name__=='__main__':
     # ---------- sol proche : points à pas variable, berges et bord des secteurs contraints
     def grille(p,r0,r1):
         x,y=np.meshgrid(np.arange(CX-D,CX+D+1,p),np.arange(CY-D,CY+D+1,p));x,y=x.ravel(),y.ravel();d=np.maximum(abs(x-CX),abs(y-CY)-250);k=(d>=r0)&(d<r1);return np.c_[x[k],y[k]]
-    G=np.r_[grille(12,0,900),grille(25,900,2000),grille(50,2000,4001)];SB=SECT.buffer(4);G=G[~contains_xy(SB,G[:,0],G[:,1])]
-    def dens(r,p):l=r.length;return np.array([r.interpolate(t).coords[0][:2] for t in np.arange(0,l,p)])
-    B_=dens(SECT.exterior,6);V=[G,B_];ns=len(G);S=[(ns+i,ns+(i+1)%len(B_)) for i in range(len(B_))];n=len(G)+len(B_);rive=np.zeros(n,bool);ZW=np.full(n,np.nan)
+    G=np.r_[grille(12,0,900),grille(25,900,2000),grille(50,2000,4001)];SB=SOL.buffer(4);G=G[~contains_xy(SB,G[:,0],G[:,1])]
+    def dens(r,p,coins=False):
+        l=r.length;S=set(np.round(np.arange(0,l,p),3))|(set(round(r.project(Point(c)),3) for c in r.coords[:-1]) if coins else set());return np.array([r.interpolate(t).coords[0][:2] for t in sorted(S)])
+    B_=dens(SOL.exterior.simplify(.05),6,True);V=[G,B_];ns=len(G);S=[(ns+i,ns+(i+1)%len(B_)) for i in range(len(B_))];n=len(G)+len(B_);rive=np.zeros(n,bool);ZW=np.full(n,np.nan)
     E=unary_union([p for p,z in EA2 if p.area>2500]);riv=[]
-    for p in polys(E.difference(SECT.buffer(3))):
+    for p in polys(E.difference(SOL.buffer(3))):
         for r in[p.exterior,*p.interiors]:
             q=dens(r,14)
             if len(q)>3:riv.append(q)
@@ -115,12 +118,17 @@ if __name__=='__main__':
     Z=zp(V[:,0],V[:,1]);idx=STRtree([p for p,z in EA2]);inn=np.zeros(len(V),bool)
     for p,z in EA2:
         if p.area>2500:g=p.buffer(-3);k=contains_xy(g,V[:,0],V[:,1]);Z[k]=z-3.5;inn|=k
-    bord=np.array([SECT.exterior.distance(Point(*p))<.3 for p in V]);Z[bord]-=.12
+    bord=np.array([SOL.exterior.distance(Point(*p))<.3 for p in V]);Z[bord]-=.12
     P=np.c_[V,Z];F=haut(F,P);e=np.maximum(abs(V[:,0]-CX),abs(V[:,1]-CY))>D-1
     # raccord aux deux secteurs : altitude exacte du sol des secteurs
     from scipy.spatial import cKDTree
-    for d,ox,oy in(('data',0,0),('gare/data',-50,-742)):
+    for d,ox,oy in(('data',0,0),('gare/data',-50,-742),('est/data',734,-350)):
         v=pickle.load(open(d+'/terrain.pkl','rb'))['v'].astype('f8')+[ox,oy,0];k=cKDTree(v[:,:2]);dd,i=k.query(P[bord,:2]);b=np.where(bord)[0];m=dd<6;P[b[m],2]=v[i[m],2]-.06
+    for s_,z_ in BANDES: # rive des sols prolongés : relief LiDAR à 1 m
+        ox,oy=PF.OFF[s_];mn=np.load(s_+'/data/mnt.npy')
+        for i in np.where(bord)[0]:
+            q=Point(*P[i,:2])
+            if z_.exterior.distance(q)<.3 and SECT.exterior.distance(q)>.3:P[i,2]=mn[int(np.clip(P[i,1]-oy+462,0,mn.shape[0]-1)),int(np.clip(P[i,0]-ox+472,0,mn.shape[1]-1))]-.05
     # ---------- relief lointain
     def gr(p,r0,r1):
         x,y=np.meshgrid(np.arange(-52000+p/2,52000,p),np.arange(-52000+p/2,52000,p));x,y=x.ravel()+CX,y.ravel()+CY;d=np.maximum(abs(x-CX),abs(y-CY));k=(d>=r0)&(d<r1);return np.c_[x[k],y[k]]
@@ -195,7 +203,7 @@ if __name__=='__main__':
     for q in json.load(open('loin/construction_surfacique.json')):
         if q['properties']['nature']!='Pont':continue
         for g in polys(make_valid(L(q))):
-            if not cad.contains(g) or g.intersects(SECT):continue
+            if not cad.contains(g) or g.intersects(SOL):continue
             c=np.asarray(g.exterior.coords)[:-1];z=c[:,2] if c.shape[1]>2 else None
             if z is None or z.min()<5:continue
             if not g.exterior.is_ccw:c=c[::-1];z=c[:,2]

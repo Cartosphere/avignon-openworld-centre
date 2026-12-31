@@ -172,41 +172,11 @@ def sol_rocher(T):
     F=np.concatenate(nf);us=np.unique(F);mp=np.full(len(V),-1);mp[us]=np.arange(len(us));T['v']=V[us].astype(T['v'].dtype);T['f']=mp[F].astype(f.dtype);T['rocher']=jupe;print('voie de la porte du Rocher : %d facettes'%len(F));return T
 def rocher_(s,sol,GT,leger):
     """courtine assise sur le roc, traversée par deux tunnels taillés, un par sens de circulation (axes : voies OpenStreetMap ; hauteur limitée à 3,7 m)"""
-    import roche
-    p=Passage(s,(16.3,205.6),(-.39,-.92),18.0);l=np.array([-p.v[1],p.v[0]]);q=lambda x,t:tuple(p.P(t)+l*x)
-    # rocher au pied des deux parements : haut du côté de la falaise (est), il s'abaisse vers la tour ronde ; la rue est à droite de la marche
-    so=lambda x,y:float(sol(x,y))
-    for t_,sg,X,H,av,gr in((p.t0+.1,-1,(-8.6,-6.2,-2.6,1.1,4.9,8.2,11.),(2.6,5.6,7.0,7.6,8.6,9.6,9.8),.85,21),(p.t1-.1,1,(-8.6,-6.2,-2.6,1.1,4.9,8.2,11.),(2.4,5.2,6.6,7.0,7.8,8.4,8.2),.8,22)):
-        Q=[q(x,t_) for x in X];d=np.subtract(Q[1],Q[0]);H=[max(1.4,18.+h-max(18.,so(*(np.array(k)+sg*p.v*1.1)))) for h,k in zip(H,Q)] # crête à niveau, même où le terrain monte
-        if (np.array([d[1],-d[0]])@p.v)*sg<0:Q,H=Q[::-1],H[::-1]
-        roche.rocher(s,Q,so,H,leger,gr,av=av,base=.68,teinte=(.77,.73,.66),bord=False)
-    # flanc est de la voie sortante, taillé dans le roc de part et d'autre du tunnel
-    from shapely.geometry import LineString
-    L=LineString(VOIE_E[:,:2]);pt=lambda d:np.array(L.interpolate(min(max(d,0.),L.length)).coords[0])
-    def e(d,w):
-        """point à w mètres à droite de la voie, à l'abscisse d"""
-        a=pt(d+.4)-pt(d-.4);a/=np.hypot(*a);return tuple(pt(d)+w*np.array([a[1],-a[0]]))
-    m0=L.project(__import__('shapely').Point(p.P(p.t1+.9)+l*4.85));m1=L.project(__import__('shapely').Point(p.P(p.t0-.9)+l*4.85))
-    for a,b,gr in((.3,m0,31),(m1,L.length-.1,32)):
-        D=np.linspace(b,a,max(3,int((b-a)/1.6)));Q=[e(d,2.3) for d in D];H=[max(.25,so(*e(d,3.3))-so(*e(d,1.2))+.35) for d in D];roche.rocher(s,Q,lambda x,y:min(so(x,y),18.6),H,leger,gr,av=.35,base=.35,teinte=(.77,.73,.66),bord=False)
-    J=pickle.load(open('data/terrain.pkl','rb')).get('rocher')
-    for a,b in zip(J[:-1],J[1:]): # tranche du terrain au bord de la voie
-        if max(a[3]-a[2],b[3]-b[2])<.15:continue
-        g=.5;m=(a[:2]+b[:2])/2;y=L.interpolate(L.project(__import__('shapely').Point(m))).coords[0]
-        Q=np.array([[*a[:2],a[2]],[*b[:2],b[2]],[*b[:2],b[3]],[*a[:2],a[3]]]);n_=np.cross(Q[1]-Q[0],Q[2]-Q[0]);Q=Q if n_[:2]@(np.array(y)-m)>0 else Q[::-1];s.quad('enduit',Q,None,np.repeat([(g,g*.95,g*.86)],4,0))
-    k=0;r=np.random.default_rng(6)
-    for x,w,h in((-2.65,2.0,4.2),(4.85,2.0,4.1)):
-        c=p.P(0)+l*x;z=max(sol(*(c-p.v*3)),sol(*(c+p.v*3)));a,b=p.t0-2.3,p.t1+2.1;n=9;t=np.linspace(0,np.pi,n);S=np.r_[[[w*.98,z-.5]],np.c_[w*np.cos(t)*(1+.05*np.sin(5*t)),z+h*.55+h*.45*np.sin(t)*(1+.03*np.cos(7*t))],[[-w*.98,z-.5]]]
-        from shapely.geometry import MultiPoint
-        H=np.array(MultiPoint(S).convex_hull.exterior.coords)[:-1];k+=percer(s,c+p.v*(a-.3),c+p.v*(b+.3),H)
-        # parois brutes : anneaux légèrement déformés
-        T=np.linspace(p.t0-.62,p.t1+.6,9);A=[]
-        for i,tt in enumerate(T):
-            d=r.normal(0,.05,(len(S),2));d[[0,-1]]*=.4;A.append(np.array([[*(c+p.v*tt+l*(xx+dx)),zz+dz] for (xx,zz),(dx,dz) in zip(S,d)]))
-        for A0,A1 in zip(A[:-1],A[1:]):
-            for i in range(len(S)-1):
-                Q=np.array([A0[i],A0[i+1],A1[i+1],A1[i]]);n_=np.cross(Q[1]-Q[0],Q[2]-Q[0]);m=np.array([*(c+p.v*np.mean(T)),z+1.3]);Q=Q if n_@(m-Q.mean(0))>0 else Q[::-1];g=.52*r.uniform(.9,1.08);s.quad('enduit',Q,None,np.repeat([(g,g*.965,g*.90)],4,0))
-    rapport('du Rocher',p,k)
+    import roc_porte as rp
+    p=Passage(s,(16.3,205.6),(-.39,-.92),18.0);l=np.array([-p.v[1],p.v[0]]);ax=rp.axe_est(VOIE_E,p.c,p.v,l);k=0
+    for x,H in rp.hull(ax,p.t0,p.t1,18.):
+        c=p.P(0)+l*x;k+=percer(s,c+p.v*(p.t0-1.6),c+p.v*(p.t1+1.6),np.c_[H[:,0],H[:,1]],HORS)
+    rp.pose(s,p,l,VOIE_E,leger);rapport('du Rocher',p,k)
 def poterne(s,sol,GT,nom,c,v,w,h,plaq=None,corb=False,R=9.):
     c,v=np.array(c,float),np.array(v,float);v/=np.hypot(*v);z=max(sol(*(c-v*2)),sol(*(c+v*2)));p=Passage(s,c,v,z+.03,R=R);k=p.ouvre(w,h,None);F=p.face(True,3.);p.dalles(w,sol,p.t0-.5,p.t1+.5)
     s.clair=True;s.teinte=(.84,.78,.66)

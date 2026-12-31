@@ -280,7 +280,7 @@ for _i in range(len(A)):
         if np.hypot(*(_q-A[_i,:2]))<3.8:A[_i,:2]=_q
 sys.path.append('../src');import arbres_rue;print('arbres ramenés au bord',len(arbres_rue.ecarte(A,'../site/data/est/profil.png',394,[b['P'].buffer(0) for b in pickle.load(open('data/bat.pkl','rb'))])))
 
-A=UN.arbres(TE.arbres(A))
+A=UN.arbres(TE.arbres(A));import passages_fer as PF_;A=PF_.sans_arbres(A,'est')
 import itertools
 def ico(sub=1):
     t=(1+5**.5)/2;v=np.array([[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]],float);f=np.array([[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]])
@@ -304,6 +304,7 @@ import enseignes as EN
 if F3 or os.path.exists('data/enseignes.json'):EN.cale_stores(INST,F3.SIG if F3 else json.load(open('data/enseignes.json',encoding='utf8')))
 F3 and F3.DV.degage(INST,W)
 _z=lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]);_p=(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None
+import passages_fer as PF_;PF_.place(s,'est',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),F3 is None)
 import portes_ville as PV_;EG.place(s,'est');PV_.place(s,'est',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),GM.texte,F3 is None)
 TE.mobilier(INST);TE.place(s,_z,GM.texte,B,INST,_p);UN.place(s,_z,GM.texte,B,INST,_p,RO)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})

@@ -37,11 +37,22 @@ Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale 
 
 `code/src/portes_ville.py`, commun aux trois secteurs : les murs sont réellement percés, et chaque passage se traverse à pied.
 
-- Porte du Rocher : deux tunnels taillés dans le roc, un par sens de circulation, sur les axes d'OpenStreetMap. Le LiDAR ne voit que le dessus du rocher : la chaussée de la voie est a été creusée dans le terrain, au niveau relevé à ses deux bouts.
+- Porte du Rocher (`code/src/roc_porte.py`) : un seul volume de roche, du pied du rempart à la falaise, où sont creusés deux tunnels, un par sens de circulation, sur les axes d'OpenStreetMap. Le LiDAR ne voit que le dessus du rocher : la chaussée de la voie est a été creusée dans le terrain, au niveau relevé à ses deux bouts. Forme des voûtes et relief de la roche estimés d'après photos.
 - Porte du Rhône, Porte Saint-Michel, Porte Saint-Lazare (tour et avant-cour), poternes Banasterie, Pompidou, Monclar et des Teinturiers ; baies des deux tours de la porte de la République.
 - Relevé : emplacement (OpenStreetMap, LiDAR HD), hauteur des murs et des tours. Estimé d'après des photos Panoramax : largeur et hauteur des passages, moulures. Le relief des rochers est interprété, les plaques sont composées en lettrage neutre.
 - Terrain : `code/src/sol_portes.py` creuse la voie du Rocher et aplanit le parvis de Saint-Agricol ; à relancer après `sol.py`. Reconstruction du secteur de la gare : `code/maj_gare.sh`.
 - Non faits : porte de la Ligne, poternes de l'Oratoire et Saint-Lazare, encore en volumes simples ; vannes de la poterne des Teinturiers.
+
+## Passages sous la voie ferrée
+
+`code/src/passages_fer.py`, commun aux secteurs gare et est : avenue Monclar, avenue Saint-Ruf (avec le tram), tunnel du Blanchissage, avenue de Saint-Jean (deux ouvrages) et avenue Ferdinand Bec. Tous se traversent à pied ou à vélo.
+
+- Relevés : tracé des rues et des voies (OpenStreetMap), niveaux de la rue et des voies (LiDAR HD), bords des ouvrages (orthophoto IGN).
+- Estimés d'après des photos Panoramax, consultées et non reproduites : murs, poutres, colonnes de l'avenue Monclar, arche de l'avenue Ferdinand Bec, garde-corps. Aucune photo utilisable n'a été trouvée pour le tunnel du Blanchissage ni pour l'avenue de Saint-Jean : leur aspect est supposé.
+- Hauteur libre sous les tabliers : 4,1 à 4,9 m, estimée. Les limites affichées dans la rue sont plus basses, par exemple 2,65 m avenue Saint-Ruf.
+- Sous le pont de l'avenue Saint-Ruf, la caténaire descend de 1,75 m et le pantographe du tram se replie d'autant. Éclairage de nuit : 40 luminaires, disposition supposée.
+- Le terrain est creusé par `code/src/sol_passages.py`, à relancer après `sol.py`. Aux sorties de Monclar, du Blanchissage et de Ferdinand Bec, le sol est prolongé de 8 à 40 m hors du secteur (`bandes` ; le relief lointain de `code/loin/build.py` y est évidé).
+- Non faits : les neuf autres passages, situés hors des secteurs détaillés.
 
 ### Cinq églises
 

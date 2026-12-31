@@ -156,6 +156,11 @@ def rails(s,leger):
                 a,b=decale(q,g*.7175+d-l/2),decale(q,g*.7175+d+l/2);k=len(q);z=S0(q,-.02);X=np.r_[np.c_[b,z+h],np.c_[a,z+h]];i=np.arange(k-1);f=np.r_[np.c_[i,i+k,i+k+1],np.c_[i,i+k+1,i+1]];J.add(X,f,c)
                 if not leger and l>.05:X=np.r_[np.c_[b,z+h],np.c_[b,z-.06],np.c_[a,z+h],np.c_[a,z-.06]];J.add(X,np.r_[np.c_[i,i+1,i+k+1],np.c_[i,i+k+1,i+k],np.c_[i+2*k,i+3*k+1,i+2*k+1],np.c_[i+2*k,i+3*k,i+3*k+1]],c)
     J.pose(s,'mobilier')
+def sous_pont(c,r):
+    """1 sous le tablier de l'avenue Saint-Ruf, décroît jusqu'à 0 à r mètres"""
+    import passages_fer as PF
+    if not hasattr(sous_pont,'p'):sous_pont.p=[PF.Rue(q).poly for q in PF.P if q['s']=='gare' and 'Ruf' in q['n']][0]
+    return max(0.,1-sous_pont.p.distance(Point(*c[:2]))/r)
 def catenaire(s,leger):
     J=VG.Lot();E,W=S0.V;lw=LineString(W);le=LineString(E);s0=lw.project(Point(-36.,-235.));PT=[]
     for k in range(-14,14):
@@ -165,6 +170,8 @@ def catenaire(s,leger):
         for o in(3.0,3.8,4.6,5.4,-6.2,-7.2):
             c=p+n*o
             if not S0.bat.buffer(.3).contains(Point(c)) and not QN.buffer(-.4).contains(Point(c)) and not AXE.buffer(.8).contains(Point(c)):break
+        
+        if sous_pont(p,3.):continue
         PT.append((c,p,-n if o>0 else n,u))
     for c,p,n,u in PT:
         z=float(S0([c])[0]);zr=float(S0([p])[0]);L=np.hypot(*(p-c))+3.9;b=c+n*L;t=6 if leger else 10
@@ -173,7 +180,7 @@ def catenaire(s,leger):
             J.poutre([*c,zr+7.3],[*(c+n*L*.75),zr+6.4],.02,.02,AC)
             for q in(p,p+n*3.):J.poutre([*q,zr+6.3],[*q,zr+5.62],.025,.025,AC)
     for q in(E,W):
-        q=np.array(shapely.segmentize(LineString(q).simplify(.12 if leger else .04),40 if leger else 12).coords);z=S0(q)+5.6
+        q=np.array(shapely.segmentize(LineString(q).simplify(.12 if leger else .04),40 if leger else 12).coords);q=np.array(shapely.segmentize(LineString(q),3.).coords) if any(sous_pont(c,25.) for c in q) else q;z=S0(q)+np.array([5.6-1.75*sous_pont(c,22.) for c in q])
         for i in range(len(q)-1):J.poutre([*q[i],z[i]],[*q[i+1],z[i+1]],.022 if not leger else .03,.022 if not leger else .03,(.03,.03,.03))
     J.pose(s,'mobilier');print('caténaire : %d poteaux'%len(PT))
 VERRES=[]
