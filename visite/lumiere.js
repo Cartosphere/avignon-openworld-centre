@@ -20,7 +20,7 @@ export function chunks(CH){
  #ifdef LUMI
   mat3 lV=transpose(mat3(viewMatrix));vec3 lW=lV*geometryPosition+cameraPosition,lN=normalize(lV*geometryNormal);vec2 lI=lIrr(lW,lN);
   vec3 lC=getIBLIrradiance((viewMatrix*vec4(normalize(lN*.55+vec3(0.,1.,0.)),0.)).xyz);
-  irradiance+=lC*lI.x+(uLe*lI.y*1.3+lC*.22*(1.-lI.x))*vec3(.50,.44,.36);
+  float lH=smoothstep(.6,.95,lN.y);/* le sol d'une rue reçoit aussi ce que renvoient les deux façades */irradiance+=lC*lI.x*(1.+.95*lH)+(uLe*lI.y*1.3*(1.+1.*lH)+lC*(.22+.42*lH)*(1.-lI.x))*vec3(.50,.44,.36)*mix(vec3(1.),vec3(1.06,1.03,1.),lH);
  #else
   irradiance += getIBLIrradiance( geometryNormal );
  #endif`).replace('radiance += iblRadiance;',`

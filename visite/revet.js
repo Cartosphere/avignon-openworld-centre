@@ -21,7 +21,7 @@ float couche(float ty){return ty<1.5?3.:ty<2.5?0.:ty<3.5?1.:ty<4.5?2.:ty<5.5?5.:
 void compose(inout vec3 t,inout vec2 nn,inout float ru,vec3 pf,vec2 rl,float ty,float pr,float lg){int k=int(pf.x);vec4 A=uPA[k],B=uPB[k];float e=pf.z,d=abs(pf.y);
  if(ty<1.5)t*=.62;
  /* trottoir des grandes voies : enrobé plus clair, fondu dans le sol au-delà de l'emprise connue */if(k==15)t*=mix(vec3(1.),vec3(1.78,1.64,1.42),smoothstep(0.,.05,e)*(1.-smoothstep(2.3,3.1,e)));
- if(k>16&&ty>5.5&&ty<6.5)t*=vec3(1.10,.98,.77);/* béton désactivé à gravier beige */
+ if(ty>5.5&&ty<6.5){vec3 mo=pow(textureLod(uSC,vec3(.5,.5,4.),9.).rgb,vec3(2.2));t=mix(t,mo,.68)*(k>16?vec3(1.08,.98,.80):vec3(.86,.82,.74));float w=max(length(dFdx(rl)),length(dFdy(rl)));t*=1.+(vn(rl*74.)-.5)*.75*(1.-smoothstep(.004,.013,w));nn*=.35;}/* béton désactivé à gravier beige */
  if(k==16){t*=vec3(1.13,1.,.80)*(.86+.22*vn(rl*.55));ru=.62;}
  if(ty>6.5&&ty<7.5){t*=vec3(1.17,1.06,.87);ru=.42;}
  if(ty>8.5){vec2 q=abs(fract(rl/2.7)-.5)*2.;float m=max(q.x,q.y),b=floor(m*4.+.35),n=mod(b,2.),j=vn(floor(rl/.3)*7.1);t=mix(vec3(.60,.56,.48),vec3(.075,.078,.082),n)*(.84+.3*j);ru=.5;vec2 g=abs(fract(rl/.3)-.5);t*=1.-.4*smoothstep(.46,.49,max(g.x,g.y))*pr;}

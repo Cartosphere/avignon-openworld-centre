@@ -193,6 +193,17 @@ Les matières viennent d'échantillons de photos Panoramax (voir « Lumière et 
 - Gouttières, descentes d'eau, salissures et coulures sont extrapolées.
 - Les cartes OpenWorld France reçoivent les nouvelles matières, mais ni la lumière calculée, ni les reflets, ni les gouttières : l'éclairage dépend du site.
 
+### Rendu réel : une couche commune à toute la ville
+
+`visite/reel.js` s'applique à tous les matériaux d'un coup, puis à l'image finale.
+
+- Murs et sols : variations de teinte à l'échelle du mètre, grain, petits creux, coulures, crasse dans les recoins peu éclairés, traces et taches au sol. Ces marques sont placées au hasard, pas relevées. Le détail fin s'efface au loin et s'arrête plus tôt sur téléphone.
+- Image finale : réponse d'un capteur photo, pour qu'un mur en plein soleil blanchisse et que l'ombre reste lisible.
+- Hors téléphone : ombres de contact au pied des objets et rebond coloré dans les recoins clairs.
+- Réglage : `code/src/ref_photos.py` compare la maquette à six photos Panoramax de la rue Carreterie (octobre 2024, SOGEFI, Licence Ouverte 2.0), aux mêmes points de vue, avec un soleil d'octobre. Hautes lumières des façades (échelle de 0 à 1) : photos 0,96 à 0,98 ; maquette 0,79 à 0,87 avant, 0,89 à 0,97 après. Contraste fin des façades : photos 0,056 à 0,067 ; maquette 0,050 à 0,059 avant, 0,059 à 0,068 après.
+- Reste différent des photos : le soleil de la visite est celui de fin juin, plus haut, donc le sol y est plus clair que sur ces photos ; câbles, volets ouverts et voitures garées manquent en partie.
+- Les cartes OpenWorld France n'ont pas cette couche.
+
 ### Le temps qu'il fait
 
 Panneau « Lumière » de la visite : clair, mistral, brume, pluie, neige. Tout est calculé à l'affichage par `visite/meteo.js`, aucun relevé météo n'est utilisé.
