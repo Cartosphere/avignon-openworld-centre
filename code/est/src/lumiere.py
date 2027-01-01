@@ -3,7 +3,7 @@ usage : lumiere.py demi-emprise sortie.npz   (dossier courant : secteur)"""
 import sys,pickle,json,numpy as np,numba as nb,time
 from scipy.spatial import cKDTree
 from scipy import ndimage as nd
-t0=time.time();H,out=float(sys.argv[1]),sys.argv[2];CX,CZ,NZ,NR=4.,2.5,14,72;HEURES=[7.5,10,13.5,16,17.6,19.5]
+t0=time.time();H,out=float(sys.argv[1]),sys.argv[2];CX,CZ,NZ,NR=4.,2.5,14,72;HEURES=[9,10.5,13.5,15.6,17,18.3];DECL=-9.5
 nb.set_num_threads(int(sys.argv[3]) if len(sys.argv)>3 else 6)
 R=json.load(open('data/repere.json'));M=pickle.load(open('data/scene_vis.pkl','rb'))['m'];T=[]
 for k in M:
@@ -14,7 +14,7 @@ lo=np.floor((T[:,:,:2].min(1)+E)/G).astype(int).clip(0,n-1);hi=np.floor((T[:,:,:
 zmx=np.full(n*n,-99.,'f4');np.maximum.at(zmx,cel[k],T[I,:,2].max(1)) # sommet de chaque case : saute les cases survolées
 TN=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);TN=(TN/np.linalg.norm(TN,axis=1)[:,None]).astype('f4')
 def soleil(h):
-    H_=np.radians((h-13.7)*15);d=np.radians(20);L=np.radians(R['lat']);sa=np.sin(L)*np.sin(d)+np.cos(L)*np.cos(d)*np.cos(H_);el=np.arcsin(sa);az=np.arccos(np.clip((np.sin(d)-sa*np.sin(L))/(np.cos(el)*np.cos(L)),-1,1));az=2*np.pi-az if H_>0 else az
+    H_=np.radians((h-13.7)*15);d=np.radians(DECL);L=np.radians(R['lat']);sa=np.sin(L)*np.sin(d)+np.cos(L)*np.cos(d)*np.cos(H_);el=np.arcsin(sa);az=np.arccos(np.clip((np.sin(d)-sa*np.sin(L))/(np.cos(el)*np.cos(L)),-1,1));az=2*np.pi-az if H_>0 else az
     v=np.array([np.sin(az)*np.cos(el),max(.045,sa),-np.cos(az)*np.cos(el)]);v/=np.linalg.norm(v);c,s=np.cos(R['g']),np.sin(R['g']);return v[0]*c+v[2]*s,v[0]*s-v[2]*c,v[1]
 SO=np.array([soleil(h) for h in HEURES],'f4')
 @nb.njit(fastmath=True)

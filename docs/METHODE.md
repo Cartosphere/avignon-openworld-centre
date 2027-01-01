@@ -188,7 +188,7 @@ Les matières viennent d'échantillons de photos Panoramax (voir « Lumière et 
 ## Lumière et matières
 
 - Matières : `code/src/preleve.py` redresse des échantillons de pierre, d'enduit et de dalle pris sur 18 photos Panoramax (octobre 2024, SOGEFI, Licence Ouverte 2.0). `code/src/matieres.py` en tire des textures répétables de 2 048 pixels, posées pierre par pierre. Joints, pavés et calades sont recomposés ; enrobé (`enrobe.py`), béton et stabilisé sont dessinés.
-- Lumière indirecte : `code/src/lumiere.py` calcule la part de ciel visible et le rebond du soleil sur une grille de 4 m, à six heures de la journée ; `lumiere_pack.py` les assemble pour la visite (fichiers `lum_*.bin`). À relancer si les bâtiments changent.
+- Lumière indirecte : `code/src/lumiere.py` calcule la part de ciel visible et le rebond du soleil sur une grille de 4 m, à six heures de la journée, pour un soleil de mi-octobre (réglage `DECL` en tête du script) ; `lumiere_pack.py` les assemble pour la visite (fichiers `lum_*.bin`). À relancer si les bâtiments changent.
 - Vitres : elles reflètent la rue autour du visiteur. Les pièces et rayonnages derrière sont inventés.
 - Gouttières, descentes d'eau, salissures et coulures sont extrapolées.
 - Les cartes OpenWorld France reçoivent les nouvelles matières, mais ni la lumière calculée, ni les reflets, ni les gouttières : l'éclairage dépend du site.
@@ -201,7 +201,9 @@ Les matières viennent d'échantillons de photos Panoramax (voir « Lumière et 
 - Image finale : réponse d'un capteur photo, pour qu'un mur en plein soleil blanchisse et que l'ombre reste lisible.
 - Hors téléphone : ombres de contact au pied des objets et rebond coloré dans les recoins clairs.
 - Réglage : `code/src/ref_photos.py` compare la maquette à six photos Panoramax de la rue Carreterie (octobre 2024, SOGEFI, Licence Ouverte 2.0), aux mêmes points de vue, avec un soleil d'octobre. Hautes lumières des façades (échelle de 0 à 1) : photos 0,96 à 0,98 ; maquette 0,79 à 0,87 avant, 0,89 à 0,97 après. Contraste fin des façades : photos 0,056 à 0,067 ; maquette 0,050 à 0,059 avant, 0,059 à 0,068 après.
-- Reste différent des photos : le soleil de la visite est celui de fin juin, plus haut, donc le sol y est plus clair que sur ces photos ; câbles, volets ouverts et voitures garées manquent en partie.
+- Ombres portées : les deux faces de chaque mur comptent (ajout signalé dans `visite/js/three.module.js`), sinon la lumière fuit sur les moulures des façades à contre-jour.
+- Soleil : celui de la mi-octobre, date des photos de référence, quelle que soit la date de la visite. Lever vers 8 h 20, coucher vers 19 h 05, 37° au plus haut. La visite s'ouvre à 16 h. Les arbres gardent leurs feuilles d'été.
+- Reste différent des photos : câbles, volets ouverts et voitures garées manquent en partie.
 - Les cartes OpenWorld France n'ont pas cette couche.
 
 ### Le temps qu'il fait

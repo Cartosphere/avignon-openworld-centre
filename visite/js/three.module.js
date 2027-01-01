@@ -9297,7 +9297,8 @@ function WebGLShadowMap( renderer, objects, capabilities ) {
 
 		_maxTextureSize = capabilities.maxTextureSize;
 
-	const shadowSide = { [ FrontSide ]: BackSide, [ BackSide ]: FrontSide, [ DoubleSide ]: DoubleSide };
+	// Cartosphere : les deux faces projettent une ombre ; avec les seules faces arriere, la lumiere fuyait sur les moulures des facades a contre-jour
+	const shadowSide = { [ FrontSide ]: DoubleSide, [ BackSide ]: FrontSide, [ DoubleSide ]: DoubleSide };
 
 	const shadowMaterialVertical = new ShaderMaterial( {
 		defines: {

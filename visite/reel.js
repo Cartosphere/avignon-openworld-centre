@@ -6,12 +6,16 @@ export const REEL={g:{value:new T.Vector4(1.3,.49,.95,1)},d:{value:new T.Vector4
 /** famille d'un matériau de la ville d'après son nom */
 export const famille=n=>/^(sol|trottoir)$|^sol_|^trot|^jardin/.test(n)?'s':/pierre|rempart|relief|fac|proc|enduit|taille|calcaire/.test(n)?'m':/toit|tuile/.test(n)?'t':/mobilier|sombre|bronze|statue/.test(n)?'o':'';
 const DE={f:'f',ile_f:'f',loin_arb:'f',i:'o',loin_sol:'s',ile_t:'s',loin_bat:'m'};
-export const REEL_P=`
+export const NUL=`
+// calcul invalide (triangle vu par la tranche) : testé sur les bits, le compilateur ne peut pas l'effacer
+bool rNul(vec3 c){return any(equal(floatBitsToUint(c)&uvec3(0x7f800000u),uvec3(0x7f800000u)));}
+`;
+export const REEL_P=NUL+`
 uniform vec4 uRg,uRd;
 float rH(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float rN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rH(i),rH(i+vec2(1,0)),f.x),mix(rH(i+vec2(0,1)),rH(i+vec2(1,1)),f.x),f.y);}
 // relief d'une hauteur en mètres, sans tangentes
-vec3 rRel(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
+vec3 rRel(vec3 n,float h){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);vec3 r=abs(d)*n-g;float q=dot(r,r);return q>1e-18?r*inversesqrt(q):n;}
 `;
 /** à poser après la couleur et le relief propres au matériau, avant la lumière */
 export function reelF(nom,fam=DE[nom]??''){if(!fam)return'';const H=`{mat3 rV=transpose(mat3(viewMatrix));vec3 rW=rV*(-vViewPosition)+cameraPosition,rO=rV*normal;float rD=length(vViewPosition),rP=1.-smoothstep(uRd.w*.3,uRd.w,rD),lu=dot(diffuseColor.rgb,vec3(.30,.55,.15));`;
