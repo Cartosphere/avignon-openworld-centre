@@ -1,0 +1,14 @@
+// relève, tous les 2 m de chaque rue, les positions latérales où la voiture tient : [décalage dm, hauteur cm]. Résultat rangé par rue et par pas.
+window.COUL={};
+window.RELEVE=async()=>{const A=__a.auto,J=A.J,V=__a.pied.constructor,P=new V(),r={n:0,loin:0,fini:false};window.RC=r;let t0=performance.now();const nu=new V();
+ for(let i=0;i<J.rues.length;i++){const q=J.rues[i];let x=q[5]/10,y=q[6]/10;const X=[[x,y]];for(let k=7;k<q.length;k+=2){x+=q[k]/10;y+=q[k+1]/10;X.push([x,y])}const D=[0];for(let k=1;k<X.length;k++)D.push(D[k-1]+Math.hypot(X[k][0]-X[k-1][0],X[k][1]-X[k-1][1]));const L=D.at(-1),N=Math.max(1,Math.round(L/2));const at=s=>{s=Math.max(0,Math.min(L,s));let k=1;while(k<D.length-1&&D[k]<s)k++;const t=(s-D[k-1])/((D[k]-D[k-1])||1);return[X[k-1][0]+(X[k][0]-X[k-1][0])*t,X[k-1][1]+(X[k][1]-X[k-1][1])*t]};
+  const C=COUL[i]??={L,N,e:{}};
+  for(let k=0;k<=N;k++){if(C.e[k])continue;const s=k*L/N,[cx,cy]=at(s);if(HH(cx,cy)===null){r.loin++;continue}const a=at(s-1.6),b=at(s+1.6),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,m=__a.M(ux,uy,0).sub(__a.M(0,0,0)),an=Math.atan2(-m.x,-m.z),E=[];
+   for(let o=-60;o<=60;o+=5){const X0=cx-uy*o/10,Y0=cy+ux*o/10;let top=60;for(let n=0;n<4;n++){const h=HH(X0,Y0,top);if(h===null)break;top=h-1.9;const R=[[.75,1.25],[-.75,1.25],[.75,-1.25],[-.75,-1.25]].map(([l,f])=>HH(X0-uy*l+ux*f,Y0+ux*l+uy*f,h+.9));if(R.some(v=>v===null||Math.abs(v-h)>.55)||Math.abs(R[0]-R[1])>.28||Math.abs(R[2]-R[3])>.28)continue;const Q=__a.M(X0,Y0,0);P.set(Q.x,Math.max(h,...R),Q.z);if(!1&&!dans)continue;if(A.heurte(P,an,true)>.05)continue;E.push(o,Math.round(h*100))}}
+   C.e[k]=E;r.n++;if(performance.now()-t0>150){await S(0);t0=performance.now()}}}
+ r.fini=true;return r};
+window.SECTEUR=async i=>{const s=__a.SECT[i];await __a.va(['x',-s.o.x,-s.o.y,-s.o.x+5,-s.o.y+20,20]);for(let k=0;k<40&&!s.ok;k++)await S(250);PAS(20);await S(1500);PAS(5);return s.ok};
+// parcourt toute la ville : va là où il reste des pas de rue non relevés, et recommence
+window.TOUT=async()=>{const A=__a.auto,J=A.J,T_=window.TO={tours:0,reste:0,log:[]},faits=[];for(;;){let c=null,n=0;for(let i=0;i<J.rues.length;i++){const q=J.rues[i],C=COUL[i];if(!C)continue;let x=q[5]/10,y=q[6]/10,k=0;for(let j=5;j<q.length;j+=2){if(j>5){x+=q[j]/10;y+=q[j+1]/10}if(!__a.dalles.L.some(d=>__a.dalles.dist(d,x,y)<1))continue;if(faits.some(f=>Math.hypot(f[0]-x,f[1]-y)<90))continue;n++;if(!c)c=[x,y]}}T_.reste=n;if(!c)break;faits.push(c);T_.tours++;
+  await Promise.race([__a.va(['x',c[0],c[1],c[0]+5,c[1]+20,20]),S(15000)]);PAS(3);for(let w=0;w<24&&!(__a.dalles.ok(c[0],c[1]));w++)await S(250);await S(300);PAS(2);const r=await RELEVE();T_.log.push([Math.round(c[0]),Math.round(c[1]),r.n])}T_.fini=true;return T_};
+window.POSTE=()=>fetch('/recu',{method:'POST',body:JSON.stringify(COUL)}).then(r=>r.status);

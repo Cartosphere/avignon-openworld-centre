@@ -73,6 +73,9 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - Les passants regardent les voitures, attendent au bord, pressent le pas quand il en vient une, contournent les obstacles et le visiteur, et s'arrêtent parfois. Ils ne suivent pas les feux piétons. Tout est dans `visite/vie.js` (fonctions `sentir`, `libre`, `roule`).
 - `visite/sons.js` synthétise moteur, portière et klaxons. Une case « Sons » les coupe dans les réglages.
 - La voiture freine seule devant un véhicule ou un passant. Elle ne sort pas des rues ouvertes aux voitures. Sa vitesse suit la limite de la rue ; Maj permet de la dépasser de 60 %.
+- Axes recalés : certains axes d'OpenStreetMap longent un mur ou un rebord dans la maquette (rue de la Vieille Juiverie, par exemple). `code/voies/releve_couloir.js` relève tous les 2 m les positions où la voiture tient, puis `code/voies/couloir.py` recale l'axe : 134 rues sur 1 549. Les ponts gardent leur axe.
+- La voiture ne se gare que là où ses roues sont à plat et où elle peut avancer de 5 m, sans borne ni voiture garée. Si elle reste coincée 3 s alors qu'on accélère, elle est remise dans la rue.
+- Essai de toutes les rues : `code/voies/essai_rues.js`.
 - Essai : `code/voies/essai_auto.js` conduit la voiture seule d'un point à un autre.
 
 ## Passages sous la voie ferrée

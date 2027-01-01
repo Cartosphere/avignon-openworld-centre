@@ -1,4 +1,4 @@
-"""Conduite libre : rues ouvertes aux voitures (OpenStreetMap) sur tous les secteurs praticables et l'île de la Barthelasse. -> site/data/auto.json
+"""Conduite libre : rues ouvertes aux voitures (OpenStreetMap) sur tous les secteurs praticables et l'île de la Barthelasse. -> voies/auto_osm.json (axes OpenStreetMap), que couloir.py recale ensuite -> site/data/auto.json
 Repère centre, en mètres. Une rue : [classe, sens unique, demi-largeur, vitesse, nom, x0,y0,dx,dy...] en décimètres."""
 import json,os,numpy as np
 from pyproj import Transformer
@@ -42,5 +42,5 @@ if __name__=='__main__':
         q=np.round(w['q']*10).astype(int);q=q[np.r_[True,(np.diff(q,axis=0)!=0).any(1)]]
         if len(q)<2:continue
         d=np.diff(q,axis=0);R.append([w['c'],int(w['un']),round(w['w'],1),w['v'],N.index(w['n']),*q[0].tolist(),*d.ravel().tolist()])
-    json.dump(dict(noms=N,rues=R),open('site/data/auto.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
-    print('rues',len(R),'km %.1f'%(sum(np.hypot(*np.diff(w['q'],axis=0).T).sum() for w in W)/1e3),os.path.getsize('site/data/auto.json')//1024,'ko')
+    json.dump(dict(noms=N,rues=R),open('voies/auto_osm.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+    print('rues',len(R),'km %.1f'%(sum(np.hypot(*np.diff(w['q'],axis=0).T).sum() for w in W)/1e3),os.path.getsize('voies/auto_osm.json')//1024,'ko')
