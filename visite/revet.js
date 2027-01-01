@@ -1,9 +1,9 @@
 // Composition des sols : profil de chaque rue (chaussée, bords, filets de pierre, caniveau, bandes) lu dans data/profils.json et profil.png
 import * as T from 'three';
-export const PROFILS={a:{value:Array.from({length:16},()=>new T.Vector4())},b:{value:Array.from({length:16},()=>new T.Vector4())}};
+export const PROFILS={a:{value:Array.from({length:17},()=>new T.Vector4())},b:{value:Array.from({length:17},()=>new T.Vector4())}};
 export async function charge(u){const j=await fetch(u).then(r=>r.json());for(const [k,[,c,b,f,x,p,l]] of Object.entries(j.profils)){PROFILS.a.value[k].set(c,b,f,x);PROFILS.b.value[k].set(p,l,0,0)}}
 export const PROFIL=`
-uniform highp sampler2D uPF;uniform vec4 uPA[16],uPB[16];
+uniform highp sampler2D uPF;uniform vec4 uPA[17],uPB[17];
 // frontière lissée entre deux revêtements (pave.webp) : parmi les quatre cases voisines, celle dont la matière couvre ce point
 /* jU : 1 là où la direction du raccord est franche, 0 où elle change ; jW : largeur d'un pixel au sol (m) */float jU=1.,jW=.01;
 struct Lim{vec2 pa;float id;float d;float k;float s;};
@@ -21,6 +21,7 @@ float couche(float ty){return ty<1.5?3.:ty<2.5?0.:ty<3.5?1.:ty<4.5?2.:ty<5.5?5.:
 void compose(inout vec3 t,inout vec2 nn,inout float ru,vec3 pf,vec2 rl,float ty,float pr,float lg){int k=int(pf.x);vec4 A=uPA[k],B=uPB[k];float e=pf.z,d=abs(pf.y);
  if(ty<1.5)t*=.62;
  /* trottoir des grandes voies : enrobé plus clair, fondu dans le sol au-delà de l'emprise connue */if(k==15)t*=mix(vec3(1.),vec3(1.78,1.64,1.42),smoothstep(0.,.05,e)*(1.-smoothstep(2.3,3.1,e)));
+ if(k==16){t*=vec3(1.13,1.,.80)*(.86+.22*vn(rl*.55));ru=.62;}
  if(ty>6.5&&ty<7.5){t*=vec3(1.17,1.06,.87);ru=.42;}
  if(ty>8.5){vec2 q=abs(fract(rl/2.7)-.5)*2.;float m=max(q.x,q.y),b=floor(m*4.+.35),n=mod(b,2.),j=vn(floor(rl/.3)*7.1);t=mix(vec3(.60,.56,.48),vec3(.075,.078,.082),n)*(.84+.3*j);ru=.5;vec2 g=abs(fract(rl/.3)-.5);t*=1.-.4*smoothstep(.46,.49,max(g.x,g.y))*pr;}
  if(e<-.25&&(ty<1.5||(ty>5.5&&ty<6.5))){

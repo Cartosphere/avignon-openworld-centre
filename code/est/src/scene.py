@@ -306,7 +306,7 @@ F3 and F3.DV.degage(INST,W)
 _z=lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]);_p=(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None
 import passages_fer as PF_;PF_.place(s,'est',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),F3 is None)
 import portes_ville as PV_;EG.place(s,'est');PV_.place(s,'est',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),GM.texte,F3 is None)
-TE.mobilier(INST);TE.place(s,_z,GM.texte,B,INST,_p);UN.place(s,_z,GM.texte,B,INST,_p,RO)
+TE.mobilier(INST);TE.place(s,_z,GM.texte,B,INST,_p);import patine_teint as PA_;PA_.place(s,W,_z);UN.place(s,_z,GM.texte,B,INST,_p,RO)
 if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
 print(s.ntri(),sum(s.ntri().values()));assert all(q[3] is not None for q in s.m['proc0']),'proc0 sans couleur'
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))

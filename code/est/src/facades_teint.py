@@ -132,10 +132,18 @@ FAC={
 FAC={('e',i):dict({'f':'P'},**q) for i,q in FAC.items()}
 def passe(c,k): # teinte passée par le soleil : le rendu sature plus que la photo
     r=[int(c[i:i+2],16) for i in(0,2,4)];y=.3*r[0]+.59*r[1]+.11*r[2];return ''.join('%02X'%max(0,min(255,round(y+(v-y)*k))) for v in r)
+SOU={6163:1.25,8477:1.25,752:1.1,37:1.,8344:1.,3033:.8,9103:.75,2984:0,11940:.9,7435:0};CIM={37:'B4AD9C',8344:'AFA797'} # soubassements cimentés lus sur les photos
 for q in FAC.values():
     q['mur']=passe(q['mur'],.86)
     if 'volet' in q:q['volet']=passe(q['volet'],.7)
     E=q['e']=[(*e[:5],passe(e[5],.66),*e[6:]) if e[0]=='A' else (*e[:4],passe(e[4],.75),*e[5:]) if e[0] in 'PRN' and len(e[0])==1 else (*e[:5],passe(e[5],.7),*e[6:]) if e[0] in 'VS' else e for e in q['e']]
+    i_=next(k for k,v in FAC.items() if v is q);i_=i_[1] if isinstance(i_,tuple) else i_;h_=SOU.get(i_,0);oc=sorted((e[1]-.03,e[2]+.03) for e in E if e[0] in('V','P','R','N','G') or e[0]=='A' and e[3]<1.1);oc+=[(x-e[2]/2-.1,x+e[2]/2+.1) for e in q.get('et',[]) if e[0]<1.2 for x in e[3]];x=0.;gs=[]
+    for a,b in sorted(oc)+[(q['L'],q['L'])]:
+        if a-x>.12:gs.append((x,a))
+        x=max(x,b)
+    if h_:E+=[A(a,b,-.2,h_,passe(CIM.get(i_,'A9A397'),.8),.014) for a,b in gs] # reprise de ciment au pied du mur
+    g_=[(a,b) for a,b in gs if b-a>.75]
+    if g_ and i_%3:a,b=g_[i_%len(g_)];m=a+.3 if i_%2 else b-.3;E+=[A(m-.19,m+.19,.72+.35*(h_>0),1.32+.35*(h_>0),'C6C1B3',.045)] # coffret
     for k,e in enumerate(E): # lettres : bornées à la largeur de leur panneau et posées nettement devant
         if e[0]!='T':continue
         x,z=e[1],e[2];P_=[a for a in E if a[0]=='A' and a[6]>0 and a[1]<=x<=a[2] and a[3]<=z<=a[4]];l=e[8] or min([q['L'],e[4]*.8*len(e[3])+.5]+[2*min(x-a[1],a[2]-x)-.08 for a in P_]+[2*min(x,q['L']-x)-.06])

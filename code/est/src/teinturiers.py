@@ -8,7 +8,7 @@ from prim import *
 ZE=16.75 # niveau de l'eau
 AXE=[(-277,-258.6,2.1),(-270,-262.2,2.2),(-264,-266.5,2.2),(-250,-276.8,2.),(-237.3,-286.5,1.8),(-232,-291.5,1.8),(-227.2,-296,1.7),(-223,-300.8,1.7),(-219.7,-305.5,1.8),(-216.6,-310.6,2.1),(-213.9,-315.2,2.3),(-210.8,-320.5,2.),(-208.8,-324.8,2.),(-206.4,-329,2.2),(-203,-336,2.3),(-198,-345,2.2),(-192.4,-352.6,2.2),(-186.4,-358.4,2.2),(-178,-362.8,2.2),(-170,-365.5,2.2),(-160,-366.6,2.2),(-148,-366.2,2.2),(-140,-364.8,2.1),(-128,-361.8,1.9),(-118,-361.1,1.8),(-106,-361.6,1.8),(-97.6,-359.8,1.9),(-91,-356.4,1.95),(-85.5,-353.6,2.),(-78,-353.2,2.05),(-40,-353.2,2.05),(5,-353.4,2.1),(10,-355.5,2.),(15.5,-359.6,2.)]
 # tronçons à ciel ouvert, repérés par l'abscisse x de l'axe ; entre eux : ponts, terrasses, rue Guillaume-Puy
-OUV=[(-272,-265.6),(-262.4,-219.8),(-214.4,-166),(-153,-144.4),(-128,-117.2),(-97.2,-57.),(-51.5,-40.2),(-37.9,-33.2),(-30.8,-24.6),(-23,14)]
+OUV=[(-272,-265.6),(-262.4,-240.3),(-237.4,-219.8),(-214.4,-208.),(-205.8,-166),(-153,-144.4),(-128,-117.2),(-97.2,-57.),(-51.5,-40.2),(-37.9,-33.2),(-30.8,-24.6),(-23,14)]
 RAIL={-166,-153,-144.4,-128,-219.8,-214.4} # garde-corps de fer plutôt que parapet
 ROUES=[(-188.6,-356.2,2.05,3.4),(-94.6,-358.2,2.1,3.2),(-62.2,-353.2,2.2,3.3),(-43.9,-353.2,2.25,3.3)] # x,y,rayon,largeur
 A_=np.array(AXE,float);_s=np.r_[0,np.cumsum(np.hypot(*np.diff(A_[:,:2],axis=0).T))];S=np.arange(0,_s[-1],.5);C=np.c_[[np.interp(S,_s,A_[:,k]) for k in range(3)]].T
@@ -44,21 +44,32 @@ def creuse(v,F):
     zone=unary_union([Polygon(x) for x in ce[ix]]).buffer(.001);ok&=contains_xy(zone,g[:,0],g[:,1]);f=f[ok];zz=np.r_[Z,[niveau(x)[0] for x in q[len(P):]]] if len(q)>len(P) else Z
     a=q[f];f=np.where((np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])>0)[:,None],f,f[:,::-1]);print('canal : ouvert %.0f m²'%CANAL.area,'sol refait',len(ix),'->',len(f),'niveau rue',_Z.min().round(2),_Z.max().round(2))
     return np.r_[v,np.c_[q,zz]],np.r_[reste,f+len(v)]
-PI=(.80,.73,.60);SO=(.50,.47,.37);MO=(.33,.36,.24)
+PI=(.80,.73,.60);MOE=(.5,.3,.42) # teinte convenue : la page la remplace par des moellons (main.js, « moellons »)
+SO=(.50,.47,.37);MO=(.33,.36,.24)
 def bande(s,P,z0,z1,n,col,mat='taille'):
     """mur le long d'une ligne ; z0,z1 par sommet, n = côté visible"""
     P=np.asarray(P,float);z0=np.broadcast_to(z0,len(P));z1=np.broadcast_to(z1,len(P));l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
     for i in range(len(P)-1):
         q=[[*P[i],z0[i]],[*P[i+1],z0[i+1]],[*P[i+1],z1[i+1]],[*P[i],z1[i]]];u=P[i+1]-P[i];m=np.array([u[1],-u[0]])@np.asarray(n[i] if np.ndim(n)>1 else n)>0;uv=np.array([[l[i],z0[i]],[l[i+1],z0[i+1]],[l[i+1],z1[i+1]],[l[i],z1[i]]])/E_
         s.quad(mat,q if m else [q[k] for k in(1,0,3,2)],uv if m else uv[[1,0,3,2]],np.repeat([col],4,0))
-def parapet(s,P,n,z,h=.86,ep=.30):
-    """muret de pierre et sa tablette ; P = nu côté canal, n = vers la rue"""
-    P=np.asarray(P,float);n=np.asarray(n,float);n=np.repeat(n[None],len(P),0) if n.ndim==1 else n;Q=P+n*ep;z=np.broadcast_to(z,len(P));bande(s,P,z-.3,z+h,-n,PI);bande(s,Q,z-.3,z+h,n,PI);o=.045
-    A=P-n*o;B=Q+n*o;k=(.88,.82,.69);bande(s,A,z+h,z+h+.13,-n,k);bande(s,B,z+h,z+h+.13,n,k)
-    for i in range(len(P)-1):
-        q=np.array([[*A[i],z[i]+h+.13],[*A[i+1],z[i+1]+h+.13],[*B[i+1],z[i+1]+h+.13],[*B[i],z[i]+h+.13]]);q=q if np.cross(q[1]-q[0],q[2]-q[0])[2]>0 else q[::-1];s.quad('taille',q,None,np.repeat([k],4,0))
+def couronne(s,P,n,z,e0,e1,h,g):
+    """dalles de couronnement usées, moussues sur le dessus : longueurs, hauteurs et teintes inégales"""
+    l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];L=l[-1]
+    if L<.2:return
+    k=max(1,int(round(L/1.45)));c=np.linspace(0,L,k+1);c[1:-1]+=g.uniform(-.2,.2,k-1)*min(1,L/k);f=lambda t,A:np.array([np.interp(t,l,A[:,i]) for i in range(A.shape[1])])
+    for a,b in zip(c,c[1:]):
+        m=g.uniform(-.012,.012,4);d=g.uniform(-.012,.012,2);t=g.uniform(.86,1.05);ve=g.random();co=np.array([.66,.615,.50])*t;ha=np.array([.60,.575,.44])*t*(1-ve*.25)+np.array([.44,.47,.27])*ve*.25
+        ga=.004;A,B=a+ga,b-ga;pa,pb=f(A,P),f(B,P);na,nb=f(A,n),f(B,n);za,zb=float(np.interp(A,l,z)),float(np.interp(B,l,z));q=.018
+        ba=[np.r_[pa-na*(e0+d[0]),za],np.r_[pb-nb*(e0+d[1]),zb],np.r_[pb+nb*(e1+d[1]),zb],np.r_[pa+na*(e1+d[0]),za]];mi=[v+[0,0,h-q+m[i]] for i,v in enumerate(ba)];x=(np.r_[pb-pa,0])/max(np.hypot(*(pb-pa)),1e-6)*q
+        to=[mi[0]+np.r_[na*q,q]+x,mi[1]+np.r_[nb*q,q]-x,mi[2]+np.r_[-nb*q,q]-x,mi[3]+np.r_[-na*q,q]+x];w=np.cross(ba[1]-ba[0],ba[2]-ba[0])[2]>0
+        Q=[([ba[i],ba[(i+1)%4],mi[(i+1)%4],mi[i]],co*.92) for i in range(4)]+[([mi[i],mi[(i+1)%4],to[(i+1)%4],to[i]],co) for i in range(4)]+[(to,ha),(ba[::-1],co*.6)]
+        for v,c_ in Q:s.quad('taille',v if w else v[::-1],None,np.repeat([c_],4,0))
+def parapet(s,P,n,z,h=.84,ep=.30):
+    """muret de moellons et ses dalles ; P = nu côté canal, n = vers la rue"""
+    P=np.asarray(P,float);n=np.asarray(n,float);n=np.repeat(n[None],len(P),0) if n.ndim==1 else n;Q=P+n*ep;z=np.broadcast_to(z,len(P)).astype(float);bande(s,P,z-.3,z+h,-n,MOE);bande(s,Q,z-.3,z+h,n,MOE)
     for e,w in((0,-1),(-1,1)): # abouts
-        u=(P[1]-P[0] if e==0 else P[-1]-P[-2]);u=u/np.hypot(*u)*w;bande(s,[A[e],B[e]],[z[e]-.3]*2,[z[e]+h+.13]*2,u,PI)
+        u=(P[1]-P[0] if e==0 else P[-1]-P[-2]);u=u/np.hypot(*u)*w;bande(s,[P[e],Q[e]],[z[e]-.3]*2,[z[e]+h]*2,u,MOE)
+    couronne(s,P,n,z+h,.05,ep+.05,.145,np.random.default_rng(int(abs(P[0]@[131.,57.]))))
 FE=(.16,.17,.16)
 def AM(s,V,F,U,C):s.add('mobilier',V,F,U,np.asarray(C,float)**2.2)
 def AMO(s,K,V,F,U,C):
@@ -110,13 +121,13 @@ def place(s,z,texte,B,INST,pose):
     r=np.random.default_rng(8);x=st(-258)
     AR=[Point(a[0],a[1]) for a in TRONCS]
     while x<st(4):
-        p=ent(RG,np.array([x]))[0]+ent(G,np.array([x]))[0]*r.uniform(.74,.96);u=ent(D,np.array([x]))[0]
+        p=ent(RG,np.array([x]))[0]+ent(G,np.array([x]))[0]*r.uniform(1.05,1.45);u=ent(D,np.array([x]))[0]
         if CANAL.distance(pt(p))<2.4 and all(q.distance(pt(p))>1.5 for q in AR) and bat.distance(pt(p))>1.2 and not(st(-117)<x<st(-97)) and not(st(-221)<x<st(-212)) and TOUT.distance(pt(p))>1:
-            an=r.normal(0,.09);c,s_=np.cos(an),np.sin(an);u=np.array([c*u[0]-s_*u[1],s_*u[0]+c*u[1]]);z0=z(*p);t=r.uniform(.80,.94);L=r.uniform(.42,.85);h=r.uniform(.40,.54);pierre_antique(s,p,u,L,r.uniform(.21,.30),z0-.1,z0+h,(t*.95,t*.87,t*.72),r)
+            an=r.normal(0,.09);c,s_=np.cos(an),np.sin(an);u=np.array([c*u[0]-s_*u[1],s_*u[0]+c*u[1]]);z0=z(*p);t=r.uniform(.82,1.);L=r.uniform(.50,.98);h=r.uniform(.36,.50);pierre_antique(s,p,u,L,r.uniform(.22,.30),z0-.1,z0+h,(t*.80,t*.74,t*.60),r)
         x+=r.uniform(4.4,8.5)
     for x_,y_,z_,h_,r_ in TRONCS:
         if h_<16:cage(s,(x_,y_),z(x_,y_))
-    pompe(s,(-211.2,-312.8),z(-211.2,-312.8));portail(s,z,texte)
+    import rive_teint as RI;RI.place(s);pompe(s,(-211.2,-312.8),z(-211.2,-312.8));portail(s,z,texte)
 def palier(c,u,z):
     n=np.array([-u[1],u[0]]);a=np.linspace(0,2*np.pi,11)[:-1];V=np.concatenate([np.c_[c+u*np.cos(a)[:,None]*.14+n*w*.11,z+np.sin(a)*.14] for w in(-1,1)]);i=np.arange(10);j=(i+1)%10;F=np.r_[np.c_[i,j+10,j],np.c_[i,i+10,j+10],[[0,k,k+1] for k in range(1,9)],[[10,k+11,k+10] for k in range(1,9)]];return V,np.r_[F,F[:,::-1]],None,np.repeat([(.13,.12,.11)],20,0)
 def pierre_antique(s,p,u,a,b,z0,z1,col,r):
@@ -126,7 +137,7 @@ def pierre_antique(s,p,u,a,b,z0,z1,col,r):
     for i in range(4):
         k=(i+1)%4;s.quad('taille',[[*base[i],z0],[*base[k],z0],[*base[k],zz[k]],[*base[i],zz[i]]],None,np.repeat([np.array(col)*.93],4,0));s.quad('taille',[[*base[i],zz[i]],[*base[k],zz[k]],[*haut[k],zh[k]],[*haut[i],zh[i]]],None,np.repeat([col],4,0))
     s.quad('taille',[[*haut[i],zh[i]] for i in range(4)],None,np.repeat([col],4,0))
-BO=(.66,.50,.32)
+BO=(.52,.445,.345)
 def poutre(s,a,b,e,col):
     a,b=np.asarray(a,float),np.asarray(b,float);d=b-a;d/=np.linalg.norm(d);u=np.cross(d,[0,0,1.]);u=np.array([1.,0,0]) if np.linalg.norm(u)<1e-3 else u/np.linalg.norm(u);v=np.cross(d,u);K=[a+u*x*e+v*y*e for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]+[b+u*x*e+v*y*e for x,y in((-1,-1),(1,-1),(1,1),(-1,1))]
     for f in((0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(3,2,1,0),(4,5,6,7)):AMO(s,K,[K[i] for i in f],[[0,1,2],[0,2,3]],None,[np.array(col)*(1.05 if f[0]==4 else .92+.05*(f[0]%2))]*4)
@@ -172,6 +183,8 @@ def portail(s,z,texte):
     g=ent(RG,np.array([sm]))[0]+n*.35;grille(s,g-u*2.3,g-u*.1,z0,z0,2.9,.12);grille(s,g+u*.1,g+u*2.3,z0,z0,2.9,.12)
     for w in(-1,1):boite(s,'taille',g+u*w*2.55,u,.24,.24,z0-.3,z0+3.1)
 TRONCS=[]
+# arbustes des jardins, devinés derrière les grilles (x, y, hauteur, rayon) : essences et tailles supposées
+JARDIN=[(-205.6,-345.2,8.8,3.3),(-210.5,-340.,7.6,3.),(-202.6,-350.2,7.2,2.9),(-214.5,-337.,9.2,3.5),(-231.8,-299.8,9.6,4.1),(-238.2,-293.8,8.4,3.4)]
 def arbres(A):
     """les platanes du quai reviennent entre le parapet et la chaussée"""
     A=A.copy();ax=LineString(C[:,:2]);n=0;TRONCS.clear()
@@ -182,7 +195,7 @@ def arbres(A):
         if any(np.hypot(*(ent(C[:,:2],np.array([s_]))[0]-np.array(w[:2])))<3.4 for w in ROUES):s_+=5.2
         if d<-h-1.6:continue # jardin de l'autre rive
         a[:2]=ent(RG,np.array([s_]))[0]+ent(G,np.array([s_]))[0]*(1.25 if a[3]>16 else 1.35);a[2]=niveau(a[:2])[0];n+=1;TRONCS.append(tuple(float(q) for q in a[:5]))
-    print('arbres du quai',n);return A
+    A=np.r_[A,[[x,y,float(niveau((x,y))[0])+.15,h,r] for x,y,h,r in JARDIN]];print('arbres du quai',n);return A
 def remplace(w):return False
 def voirie(M):return M
 def mobilier(INST):

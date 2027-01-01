@@ -73,6 +73,7 @@ for g in get_parts(CH.intersection(CAR)):
     m=np.zeros_like(TY);_cv.fillPoly(m,[np.round(px(np.asarray(k.coords)[:,:2])).astype('i4') for k in [g.exterior,*g.interiors]],1);TY[m>0]=1
 # un trottoir longe une façade : on écarte les bandes en plein champ
 fb=bat.buffer(1.3);tro=unary_union([g for g in get_parts(tro) if g.intersects(fb)]);print('trottoirs %.0f m²'%tro.area,len(get_parts(tro)),'tronçons')
+import os as _os;_cd=_os.getcwd();_os.chdir('..');import sys as _sy;_sy.path.insert(0,'src');import pave_teint as PT_;_os.chdir(_cd);tro=tro.difference(PT_.zone().buffer(.15)) # rue des Teinturiers : pas de trottoir
 tro=tro.simplify(.06).buffer(0)
 nappe(tro,'trottoir',.13,(.50,.48,.45));CHb=CH.buffer(.12);nb=0
 for g in get_parts(tro):

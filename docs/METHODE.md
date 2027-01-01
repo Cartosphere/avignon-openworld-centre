@@ -69,7 +69,7 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - `visite/mobilier.js` : conteneurs, lanternes, lampadaires, bancs, corbeilles, bornes, arceaux, chaises, tables et coffrets redessinés en détail. Mêmes emplacements qu'avant. Formes génériques, sans marque ; ce ne sont pas des relevés. Sur téléphone, chaises et tables restent simples.
 - Haut de la rue de la Vieille Juiverie (`code/src/juiverie.py`) : un mur de soutènement et une rampe remplacent un talus qui n'existait pas. Tracé et altitudes lus sur les points LiDAR HD : rue à 30,4 m, rampe de 30,7 à 33,9 m, parapet de 1,05 m. Revêtement de la rampe supposé.
 - Cathédrale : le portail sous le grand arc est dégagé ; un volume de remplissage le masquait. Le point de vue du parvis n'est plus dans le calvaire.
-- Rue des Teinturiers : les bancs de pierre sont contre le parapet, hors de la chaussée. Leurs emplacements restent supposés.
+- Rue des Teinturiers : les bancs de pierre sont posés entre les platanes et la chaussée, comme sur les photos ; l'emplacement exact de chacun reste supposé.
 
 ## Conduite, feux et stops
 
@@ -275,11 +275,15 @@ Le menu « Lieux » donne accès à 1 479 lieux nommés dans OpenStreetMap, en p
 
 Troisième secteur de la visite, à l'est (`code/est/src`, fichiers dans `visite/data/est/`). Les cartes OpenWorld France ne le contiennent pas.
 
-- Rue des Teinturiers (`teinturiers.py`) : canal creusé dans le terrain, parapets, passerelles, pompe, portail des Pénitents Gris. Tracé, largeurs et niveau de l'eau viennent du LiDAR HD, les formes de photos Panoramax consultées et non reproduites. Les quatre roues tournent dans la page (`visite/roues.js`) ; vitesse et détails interprétés.
+- Rue des Teinturiers (`teinturiers.py`) : canal creusé dans le terrain, parapets de moellons à dalles usées, passerelles, pompe, portail des Pénitents Gris. Tracé, largeurs et niveau de l'eau viennent du LiDAR HD, les formes de photos Panoramax consultées et non reproduites. Les quatre roues tournent dans la page (`visite/roues.js`) ; vitesse et détails interprétés.
 - Université, ancien hôpital Sainte-Marthe : façade et parvis (`univ.py`), hall (`hallu.py`), grand escalier (`escal.py`). Dimensions calculées à partir de neuf photos 360° de l'auteur (1er septembre 2022), à quelques décimètres près. Textes, tableaux et statues sont évoqués, non reproduits.
 - Université, bâtiment sud (`sud.py`) : la façade nord suit les photos 360° ; les autres reprennent la même composition. L'intérieur s'arrête au vestibule. Emprise et hauteurs : BD TOPO et LiDAR HD.
 - Sols du campus : `code/src/hall_sol.py` pose les dalles, l'allée et les pelouses. À relancer après `revet.py` et après `maj_est.sh`.
 - Villa Créative (`code/src/villa3dgs.py`) : relevé 3DGS de l'auteur, environ 7 000 m². 2,95 millions de splats sur ordinateur (37 Mo), 0,83 million sur téléphone (10 Mo), chargés à l'approche. Ciel pris dans les arbres effacé, véhicules garés floutés.
+- Sol de la rue des Teinturiers (`code/src/pave_teint.py`, puis `joints.py est`) : petits pavés bruns d'un mur à l'autre, sans trottoir, traversée de la rue Guillaume-Puy comprise, lus sur les photos Panoramax du 17 octobre 2024.
+- Rive des jardins (`rive_teint.py`) : deux passerelles fermées par des grilles de fer, portail à pilastres, mur gris, mur de béton et son appentis, clôtures. Positions tirées des photos recalées, à environ 1 m près ; hauteurs recoupées au LiDAR HD quand il les voit. Supposé : les arbustes derrière les grilles (six, essences et tailles devinées) et le détail des ferronneries.
+- Patine (`patine_teint.py`) : câbles, coffrets, soubassements de ciment, herbes au pied des platanes et des murets. Leur présence est réelle, leur tracé est inventé. Les griffonnages sont des traits sans texte : aucun tag réel n'est recopié.
+- Platanes : plusieurs troncs étaient étêtés ou morts sur les photos d'octobre 2024. La maquette garde les arbres entiers relevés par le LiDAR.
 - Façades de la rue des Teinturiers (`facades_teint.py`) : 63 murs décrits un par un, sur les deux rives, de la rue de la Bonneterie au rempart. Étages, baies, volets, balcons, portes, devantures et enseignes sont lus sur 220 photos Panoramax (SOGEFI, 17 octobre 2024, Licence Ouverte 2.0), recalées puis redressées sur les murs de la BD TOPO à 25-40 cm près. Les photos ne sont pas reproduites. Les noms sont recoupés avec OpenStreetMap et écrits en lettres neutres.
   - Supposé : les étages cachés par les platanes ou hors du cadre (surtout au n° 73 et aux immeubles voisins, à l'est de la rue Guillaume-Puy, et rive sud derrière les arbres) prolongent les travées visibles. L'échafaudage présent le jour de la photo n'est pas repris.
   - Deux enseignes illisibles restent sans nom. Les commerces sont ceux d'octobre 2024 et ont pu changer.
