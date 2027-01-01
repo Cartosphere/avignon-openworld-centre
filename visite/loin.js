@@ -35,7 +35,7 @@ export async function relais(base,{R,U,BRUIT,nuit}){const [d,a]=await Promise.al
  const ge=geo(d.eau_p,d.eau_i),me=matEau(U,BRUIT,nuit);for(const[n,a,b,c,e,f,h]of d.meta.cel){const l=[];if(b)l.push(maille(part(gb,a,b),mb,MB,'relais'));l.push(maille(part(gs,c,e),ms,MB,'relais'));if(h)l.push(maille(part(ge,f,h),me,MB,'eau'));l.forEach((o,i)=>o.castShadow=!!b&&!i);D.set(n,l)}return{G,D}}
 function batiments(d){const P=d.bat_p,g=new T.BufferGeometry(),ab=new T.InterleavedBuffer(P,4);g.setAttribute('position',new T.InterleavedBufferAttribute(ab,3,0));g.setAttribute('haut',new T.InterleavedBufferAttribute(ab,1,3));g.setAttribute('coul',new T.BufferAttribute(d.bat_c,4,true));g.setAttribute('fen',new T.BufferAttribute(d.bat_w,2));g.setIndex(new T.BufferAttribute(new Uint32Array(d.bat_i.buffer),1));return g}
 export async function ville(base,{R,U,BRUIT,nuit,refs}){
- const l=Q.tex<1?'_l':'',[d,a8,a2,a100]=await Promise.all([lire(base),tx(base,`sol8${l}.jpg`),l?null:tx(base,'sol2.jpg'),tx(base,`sol100${l}.jpg`)]);s8.value=a8;s100.value=a100;if(a2){s2.value?.dispose();s2.value=a2}
+ const l=Q.tex<1?'_l':'',[d,a8,a2,a100]=await Promise.all([lire(base),tx(base,`sol8${Q.tel?'_l':l}.jpg`),l?null:tx(base,'sol2.jpg'),tx(base,`sol100${l}.jpg`)]);s8.value=a8;s100.value=a100;if(a2){s2.value?.dispose();s2.value=a2}
  const G=new T.Group(),{mat,maille,geo,cg,sg,k,CX,CY}=outils(d.meta.c,R,G);matieres(U,BRUIT,nuit);
  const PAV=[];
  // --- sol : ortho IGN, reprise près des secteurs

@@ -9500,7 +9500,8 @@ function WebGLShadowMap( renderer, objects, capabilities ) {
 
 					} else {
 
-						shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y );
+						// Cartosphere : la couleur de cette cible n'est jamais lue, un octet par pixel suffit (quatre par defaut)
+						shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, { format: RedFormat } );
 						shadow.map.depthTexture = new DepthTexture( _shadowMapSize.x, _shadowMapSize.y, UnsignedIntType );
 
 					}

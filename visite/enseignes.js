@@ -3,7 +3,7 @@ import {Q} from './qualite.js';
 import * as T from 'three';
 export async function enseignes(d,o,{M,nuit,U}){
  const [b,tx]=await Promise.all([fetch(d+'enseignes.bin').then(r=>r.arrayBuffer()),new T.TextureLoader().loadAsync(d+(Q.tex<1?'enseignes_l.png':'enseignes.png'))]);
- tx.flipY=false;tx.colorSpace=T.NoColorSpace;tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.anisotropy=8;tx.needsUpdate=true;
+ tx.flipY=false;tx.colorSpace=T.NoColorSpace;tx.format=T.RedFormat;tx.unpackAlignment=1;/* image en gris : un octet par point au lieu de quatre */tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.anisotropy=8;tx.needsUpdate=true;
  const D=new Float32Array(b),S=20,n=D.length/S,g=new T.BufferGeometry(),A={position:3,normal:3,uv:2,aCel:4,aFond:3,aLet:3,aOpt:2},B={},O=M(0,0,0);
  for(const k in A)B[k]=new Float32Array(n*A[k]);let q=0;
  for(let i=0;i<n;i++){const e=i*S,p=M(D[e]+o[0],D[e+1]+o[1],D[e+2]),v=M(D[e+3],D[e+4],0).sub(O);p.toArray(B.position,i*3);B.normal.set([v.x,D[e+5],v.z],i*3);let j=e+6;for(const k of['uv','aCel','aFond','aLet','aOpt']){B[k].set(D.subarray(j,j+A[k]),i*A[k]);j+=A[k]}}

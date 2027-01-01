@@ -260,11 +260,15 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 ## Qualité d'image et téléchargement
 
 - Trois niveaux, choisis selon l'appareil et modifiables dans « Réglages » : léger (téléphone), standard, ultra. La visite baisse d'elle-même la définition si l'image ralentit.
+- Standard et ultra ont une version téléphone (`TEL` dans `visite/qualite.js`), choisie dès que l'écran est tactile : textures, ombres et rayon chargé réduits, sans anticrénelage matériel. Mémoire graphique estimée sur un même trajet de cinq lieux, écran de téléphone simulé sur PC : ultra 4,1 Go avant, environ 1,5 Go après (1,7 Go en pointe). Ce n'est pas une mesure sur un vrai téléphone.
+- Si l'appareil manque de mémoire, la visite redémarre un palier plus bas, au même endroit, et le dit à l'écran. Si la page a été fermée de force en standard ou en ultra, l'ouverture suivante descend aussi d'un palier.
+- Les textures identiques d'un quartier à l'autre ne sont chargées qu'une fois (`visite/data/tx_unis.json`, fabriqué par `code/src/tx_unis.py` : 132 fichiers renvoyés vers 14).
+- `?diag` dans l'adresse affiche un relevé : puce graphique, palier, définition, images par seconde. Rien n'est envoyé.
 - La ville détaillée est découpée en 627 dalles (48 Mo en tout) d'environ 100 m (`code/src/dalles.py`, `visite/dalles.js`). Seules les dalles proches sont chargées, et on attend au bord d'une dalle qui n'est pas encore arrivée. Au loin, des volumes simples tirés de la BD TOPO les remplacent (`code/src/relais.py`).
 - L'eau du Rhône est recoupée sur la grille des dalles, pour qu'aucun trou n'apparaisse dans le fleuve pendant le chargement.
 - Le grain des matières (`hg()` dans `visite/main.js`) reste régulier loin du centre ; l'ancienne fonction dessinait des rayures sur l'herbe des talus.
 - Ce qui est derrière la caméra ou caché par les immeubles n'est pas dessiné (`visite/occultation.js`).
-- Première ouverture : les matières (une cinquantaine de programmes graphiques) se préparent toutes en même temps au lieu d'une par une, et la page ne se fige plus. Mesuré en local sur un PC : 17,6 secondes avant, 8,3 après. Cela tient à deux courts ajouts signés « Cartosphere » dans `visite/js/three.module.js`, à reporter si three.js est mis à jour, et à `matieres()` dans `visite/main.js`.
+- Première ouverture : les matières (une cinquantaine de programmes graphiques) se préparent toutes en même temps au lieu d'une par une, et la page ne se fige plus. Mesuré en local sur un PC : 17,6 secondes avant, 8,3 après. Cela tient à deux des quatre courts ajouts signés « Cartosphere » dans `visite/js/three.module.js`, à reporter si three.js est mis à jour, et à `matieres()` dans `visite/main.js`.
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
 - `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle, `code/maj_voies.sh sudest|lyon|sudouest|ile|villeneuve|ligne` les trois quartiers le long des voies, les deux carrés de l'île et le quartier de la Ligne.
 

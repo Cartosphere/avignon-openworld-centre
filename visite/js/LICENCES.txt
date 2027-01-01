@@ -1,4 +1,4 @@
-three.js (three.core.js, three.module.js, addons/) ; three.module.js modifie par Cartosphere (trois ajouts signales dans le fichier)
+three.js (three.core.js, three.module.js, addons/) ; three.module.js modifie par Cartosphere (quatre ajouts signales dans le fichier)
 three-mesh-bvh (three-mesh-bvh.js)
 
 The MIT License
