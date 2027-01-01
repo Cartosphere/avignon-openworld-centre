@@ -79,8 +79,9 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - Les voitures de la circulation s'arrêtent au rouge et au stop, et cèdent le passage. Chaque conducteur a son tempérament : temps de réaction, distance, accélération, courtoisie. Un sur deux environ laisse passer le piéton qui attend au bord, avec un appel de phares ; bloqués, ils klaxonnent.
 - Les passants regardent les voitures, attendent au bord, pressent le pas quand il en vient une, contournent les obstacles et le visiteur, et s'arrêtent parfois. Ils ne suivent pas les feux piétons. Tout est dans `visite/vie.js` (fonctions `sentir`, `libre`, `roule`).
 - `visite/sons.js` synthétise moteur, portière et klaxons. Une case « Sons » les coupe dans les réglages.
-- La voiture freine seule devant un véhicule ou un passant. Elle ne sort pas des rues ouvertes aux voitures. Sa vitesse suit la limite de la rue ; Maj permet de la dépasser de 60 %.
-- Axes recalés : certains axes d'OpenStreetMap longent un mur ou un rebord dans la maquette (rue de la Vieille Juiverie, par exemple). `code/voies/releve_couloir.js` relève tous les 2 m les positions où la voiture tient, puis `code/voies/couloir.py` recale l'axe : 134 rues sur 1 549. Les ponts gardent leur axe.
+- La voiture freine seule devant un véhicule ou un passant. Elle circule dans les rues ouvertes aux voitures et, au pas (10 km/h), dans les rues et places piétonnes. Sa vitesse suit la limite de la rue ; Maj permet de la dépasser de 60 %.
+- Zones piétonnes : OpenStreetMap isole des bouts de rue ouverts aux voitures, comme la rue de la Vieille Juiverie, qui débouche sur la place du Palais, piétonne. Sans ces zones, la voiture y restait enfermée. `code/voies/pietonnes.py` ajoute 11 km de rues et 4,7 ha de places piétonnes (à relancer après `couloir.py`). C'est un choix de jeu, pas la réglementation : en vrai, ces rues restent interdites à la circulation ordinaire.
+- Axes recalés : certains axes d'OpenStreetMap longent un mur ou un rebord dans la maquette (rue de la Vieille Juiverie, par exemple). `code/voies/releve_couloir.js` relève tous les 2 m les positions où la voiture tient, puis `code/voies/couloir.py` recale l'axe : 134 rues sur 1 549. Un tronçon de la rue de la Banasterie, qui passait dans un contrefort, est recalé à la main (`MAIN` dans le même script). Les ponts gardent leur axe.
 - Lignes de voies : `visite/marquage.js`, données `visite/data/marquage.json` calculées par `code/voies/marquage.py`. 1 703 traits sur les axes dont OpenStreetMap donne le nombre de voies ou la bande cyclable. Rythme réglementaire (3 m peints, 10 m de vide entre voies ; 3 m et 1,33 m le long des bandes cyclables). La position exacte des lignes n'est pas relevée : elle se déduit de l'axe et d'une largeur de voie supposée.
 - La voiture ne se gare que là où ses roues sont à plat et où elle peut avancer de 5 m, sans borne ni voiture garée. Si elle reste coincée 3 s alors qu'on accélère, elle est remise dans la rue.
 - Essai de toutes les rues : `code/voies/essai_rues.js`.
@@ -94,7 +95,6 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - secteur sud-est : avenues de l'Arrousaire, des Sources, de la Trillade (deux ouvrages) et Pierre-Semard (deux ouvrages), route de Montfavet ;
 - secteur route de Lyon : avenues de la Folie et du Cimetière, traverse du Chemin de fer, route de Lyon ;
 - secteur sud-ouest : avenue Eisenhower.
-
 
 - Relevés : tracé des rues et des voies (OpenStreetMap), niveaux de la rue et des voies (LiDAR HD), bords des ouvrages (orthophoto IGN).
 - Estimés d'après des photos Panoramax, consultées et non reproduites : murs, poutres, colonnes de l'avenue Monclar, arche de l'avenue Ferdinand Bec, garde-corps. Aucune photo utilisable n'a été trouvée pour le tunnel du Blanchissage ni pour l'avenue de Saint-Jean : leur aspect est supposé.
@@ -144,7 +144,13 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 2. Étiquettes OpenStreetMap (`surface`, `highway`), puis type de voie, pour le reste.
 3. Orthophoto IGN : contrôle de la clarté et de la teinte par profil dans le secteur du centre. Elle ne tranche pas entre deux revêtements, car les rues étroites y sont à l'ombre.
 
-Le résultat est une image par secteur (`visite/data/profil.png` : profil, distance à l'axe, distance au bord), dessinée à l'affichage par `visite/revet.js`. 31 vues ont été comparées à leur photo. Les largeurs, les joints, les reprises d'enrobé et les regards sont interprétés. Les cartes OpenWorld France gardent l'ancien sol.
+Le résultat est une image par secteur (`visite/data/profil.png` : profil, distance à l'axe, distance au bord), dessinée à l'affichage par `visite/revet.js`. 31 vues ont été comparées à leur photo. Les largeurs, les joints, les reprises d'enrobé et les regards sont interprétés.
+
+Raccords entre deux sols : `code/src/joints.py` lisse les frontières de ces images, fond les éclats de moins de 7 m² dans leur voisinage et calcule la distance à chaque frontière (`visite/data/joint.webp`, une image par secteur). L'affichage y pose un rang de pierre entre deux revêtements, ou une bordure contre la terre et l'herbe. Le tracé suit les données ; le rang de pierre et la bordure sont un choix de dessin, pas un relevé.
+
+Mains courantes des escaliers : posées seulement sur la partie en pente, car OpenStreetMap prolonge l'escalier jusqu'à l'axe de la rue et la rampe barrait la chaussée (`code/src/escaliers.py`). Feuillages : `code/src/arbres_voie.py` réduit ou retire ceux qui pendaient dans la chaussée, à relancer après chaque export.
+
+ Les cartes OpenWorld France gardent l'ancien sol.
 
 ### Voitures et passants
 

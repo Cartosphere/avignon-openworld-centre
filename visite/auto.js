@@ -57,10 +57,10 @@ function habitacle(){
 export async function auto({sc,cam,K,joy,cap,pied,sonde,pousse,dans,bon,va,etat,cv,M,local,dit,selle,quitteVelo,mode,temps,nuit,eau,gens,croix}){
  const J=await fetch('data/auto.json').then(r=>r.ok?r.json():Promise.reject(new Error('auto.json'))),H=habitacle();H.G.visible=false;sc.add(H.G);
  // ---------- rues : tronçons rangés par cases de 40 m
- const C=new Map(),S=[],cle=(i,j)=>i*4096+j;for(const r of J.rues){let x=r[5]/10,y=r[6]/10;for(let k=7;k<r.length;k+=2){const u=x+r[k]/10,w=y+r[k+1]/10,s={a:x,b:y,c:u,d:w,L:Math.hypot(u-x,w-y),r};S.push(s);for(let i=Math.floor((Math.min(x,u)-12)/40);i<=Math.floor((Math.max(x,u)+12)/40);i++)for(let j=Math.floor((Math.min(y,w)-12)/40);j<=Math.floor((Math.max(y,w)+12)/40);j++){const q=cle(i+1e3,j+1e3);C.has(q)?C.get(q).push(s):C.set(q,[s])}x=u;y=w}}
+ const C=new Map(),S=[],cle=(i,j)=>i*4096+j;for(const r of[...J.rues,...J.pietonnes??[]]){let x=r[5]/10,y=r[6]/10;for(let k=7;k<r.length;k+=2){const u=x+r[k]/10,w=y+r[k+1]/10,s={a:x,b:y,c:u,d:w,L:Math.hypot(u-x,w-y),r};S.push(s);for(let i=Math.floor((Math.min(x,u)-12)/40);i<=Math.floor((Math.max(x,u)+12)/40);i++)for(let j=Math.floor((Math.min(y,w)-12)/40);j<=Math.floor((Math.max(y,w)+12)/40);j++){const q=cle(i+1e3,j+1e3);C.has(q)?C.get(q).push(s):C.set(q,[s])}x=u;y=w}}
  const VIDE=[],pres=(x,y)=>C.get(cle(Math.floor(x/40)+1e3,Math.floor(y/40)+1e3))??VIDE,proj=(s,x,y,o)=>{const t=lim(((x-s.a)*(s.c-s.a)+(y-s.b)*(s.d-s.b))/(s.L*s.L||1),0,1);o.x=s.a+(s.c-s.a)*t;o.y=s.b+(s.d-s.b)*t;o.d=Math.hypot(o.x-x,o.y-y);o.s=s;o.t=t;return o};
- const marge=s=>s.r[2]+(s.r[0]===6?1.6:s.r[0]>3?1.7:2.2),O={},Bo={};/** tronçon le plus proche, compté depuis le bord de la chaussée */
- function rue(x,y){let m=1e9;Bo.s=null;for(const s of pres(x,y)){proj(s,x,y,O);const e=O.d-marge(s);if(e<m){m=e;Object.assign(Bo,O);Bo.e=e}}return Bo.s?Bo:null}
+ const marge=s=>s.r[2]+(s.r[0]>5?1.6:s.r[0]>3?1.7:2.2),O={},Bo={};/** tronçon le plus proche, compté depuis le bord de la chaussée */
+ function rue(x,y){let m=1e9;Bo.s=null;for(const s of pres(x,y)){proj(s,x,y,O);const e=O.d-marge(s);/* à égalité, la rue ouverte aux voitures l'emporte sur la zone piétonne */if((e<m&&!(s.r[0]===7&&m<0&&Bo.s.r[0]!==7))||(e<0&&s.r[0]!==7&&Bo.s?.r[0]===7)){m=e;Object.assign(Bo,O);Bo.e=e}}return Bo.s?Bo:null}
  // ---------- état
  let bord=false,la=false,a=0,s=0,dl=0,pen=0,rou=0,y0=0,off=0,lacP=0,calme=9,acc=0,tG=0,tI=0,ra=0,vr=0,tq=[0,0],rq=[0,0],tk=0,tE=9,tV=0,vMax=99,ici=null,nomR='',tS=0,tT=0,cT=0,cx=0,cz=0,essuie=0,sec=0;const p=V(0,0,0),w=V(0,0,0),o=V(0,0,0),ray=new T.Ray(),A={x:0,y:0,z:0,dx:0,dz:1,a:0,i:0,v:0,la:false,bord:false,c:TEINTE,ro:0};
  const sous=(x,y,z)=>{ray.origin.set(x,y,z);ray.direction.set(0,-1,0);return sonde(ray)?.point.y??null},bt=$('#b-auto');
@@ -72,7 +72,7 @@ export async function auto({sc,cam,K,joy,cap,pied,sonde,pousse,dans,bon,va,etat,
  const publie=()=>{A.x=p.x;A.y=p.y;A.z=p.z;A.dx=-Math.sin(a);A.dz=-Math.cos(a);A.a=a+Math.PI;A.i=pen;A.v=s;A.la=la;A.bord=bord;const g=gens();if(g)g.E.auto=A};
  // ---------- trouver une place dans la rue
  const occupe=(x,z)=>{const g=gens();if(!g)return false;for(const v of g.VO)if(v.vu&&Math.hypot(v.x-x,v.z-z)<5.4)return true;for(const v of g.PK)if(v.r<=.93&&Math.abs(v.x-x)<5&&Math.hypot(v.x-x,v.z-z)<2.6)return true;return false};
- function gare(x,y,yRef,vue){const L=[];for(const q of S){if(q.r[0]===6||Math.abs((q.a+q.c)/2-x)>q.L/2+400||Math.abs((q.b+q.d)/2-y)>q.L/2+400)continue;L.push(proj(q,x,y,{}))}L.sort((a,b)=>a.d-b.d);
+ function gare(x,y,yRef,vue){const L=[];for(const q of S){if(q.r[0]>5||Math.abs((q.a+q.c)/2-x)>q.L/2+400||Math.abs((q.b+q.d)/2-y)>q.L/2+400)continue;L.push(proj(q,x,y,{}))}L.sort((a,b)=>a.d-b.d);
   for(const c of L.slice(0,60)){const q=c.s,ux=(q.c-q.a)/q.L,uy=(q.d-q.b)/q.L,hw=q.r[2];let e=M(ux,uy,0).sub(M(0,0,0)),k=1;if(!q.r[1]&&e.x*vue.x+e.z*vue.z<0)k=-1;const de=q.r[1]?Math.max(0,hw-1.9):q.r[0]<3?hw/2:Math.min(.95,hw/2);
    const an=Math.atan2(-e.x*k,-e.z*k);for(const av of[0,6,-6,12,-12])for(const la of[de,de-.8,0,de+1.3,de-1.6,-de,de+2.6,de-2.6]){const t=c.t*q.L+av;if(t<-.5||t>q.L+.5)continue;const X=q.a+ux*t+uy*k*la,Y=q.b+uy*t-ux*k*la,P=M(X,Y,0),R={P,an,n:J.noms[q.r[4]],d:c.d,x:X,y:Y,ux:ux*k,uy:uy*k};let h=sous(P.x,yRef,P.z);if(h===null){if(!dans(V(P.x,0,P.z)))return{...R,loin:true};continue}P.y=h;if(!dans(P))return{...R,loin:true};if(occupe(P.x,P.z))continue;
     /* un rebord ou une terrasse peut surplomber la rue : on essaie aussi le sol d'en dessous */for(let n=0;n<2&&h!==null;n++,h=sous(P.x,h-1.9,P.z)){P.y=h;if(tient(P,an))return R}}}return null}
@@ -94,13 +94,13 @@ export async function auto({sc,cam,K,joy,cap,pied,sonde,pousse,dans,bon,va,etat,
  // ---------- assiette sur le sol : quatre roues
  function assiette(k){const n=Math.sin(a),c=Math.cos(a),q=[];for(const[l,f]of[[-.75,-1.25],[.75,-1.25],[-.75,1.25],[.75,1.25]])q.push(sous(p.x+c*l+n*f,p.y+1.05,p.z-n*l+c*f));const v=q.filter(h=>h!==null&&Math.abs(h-p.y)<.8);if(!v.length)return;const m=q.map(h=>h!==null&&Math.abs(h-p.y)<.8?h:p.y),h=(m[0]+m[1]+m[2]+m[3])/4;p.y=h;pen+=(Math.atan2((m[0]+m[1]-m[2]-m[3])/2,2.5)-pen)*k;rou+=(Math.atan2((m[1]+m[3]-m[0]-m[2])/2,1.5)-rou)*k}
  // ---------- conduite
- function roule(dt){
+ let tZ=0;function roule(dt){
   const jx=joy.x,jy=joy.y,av=Math.min(1,(K.KeyW||K.ArrowUp?1:0)+Math.max(0,jy)),fr=Math.min(1,(K.KeyS||K.ArrowDown?1:0)+Math.max(0,-jy)),tg=lim((K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+jx*Math.abs(jx),-1,1),vite=K.ShiftLeft||K.ShiftRight||joy.court;
   const m=Math.atan2(Math.sin(etat.lac-lacP),Math.cos(etat.lac-lacP));off=lim(off+m,-2.7,2.7);calme=Math.abs(m)>1e-4?0:calme+dt;if(calme>1.5&&Math.abs(s)>1){const k=Math.exp(-dt*1.4);off*=k;etat.tan=-.05+(etat.tan+.05)*k}
   const n0=Math.sin(a),c0=Math.cos(a);
   // ce qui se trouve devant : circulation, passants, terrain pas encore chargé
-  if((tV-=dt)<=0){tV=.12;let v=99;const g=gens();if(g?.devant){A.passe=tG>3.4;tI=av>0&&Math.abs(s)<.6?tI+.12:0;A.ins=tI>.4;A.att=Math.abs(s)<.6&&(!!attd||av===0&&!!croix()?.devant(p,-n0,-c0,DL,30));const d=g.devant(A)-1.1;v=Math.sqrt(2*5.5*Math.max(0,d));/* arrêté devant des passants : ils finissent par s'écarter, on repart au pas */tG=A.gens&&(Math.abs(s)<.4||A.passe)&&!K.KeyS?tG+.12:0;if(A.passe&&A.gens)v=Math.min(v,1.7)}for(let d=6;d<52;d+=6){w.set(p.x-n0*d,p.y,p.z-c0*d);if(!dans(w)){v=Math.min(v,Math.sqrt(2*3.5*Math.max(0,d-7)));break}}vMax=v;const[x,y]=local(p),r=rue(x,y);ici=r?{s:r.s,e:r.e}:null}
-  const li=ici?.s.r[3]??30,but=Math.max(20,li)/3.6*(vite?1.6:1)*av,s0=s;
+  if((tV-=dt)<=0){tV=.12;let v=99;const g=gens();if(g?.devant){A.passe=tG>3.4;tI=av>0&&Math.abs(s)<.6?tI+.12:0;A.ins=tI>.4;A.att=Math.abs(s)<.6&&(!!attd||av===0&&!!croix()?.devant(p,-n0,-c0,DL,30));const d=g.devant(A)-1.1;v=Math.sqrt(2*5.5*Math.max(0,d));/* arrêté devant des passants : ils finissent par s'écarter, on repart au pas */tG=A.gens&&(Math.abs(s)<.4||A.passe)&&!K.KeyS?tG+.12:0;if(A.passe&&A.gens)v=Math.min(v,1.7)}for(let d=6;d<52;d+=6){w.set(p.x-n0*d,p.y,p.z-c0*d);if(!dans(w)){v=Math.min(v,Math.sqrt(2*3.5*Math.max(0,d-7)));break}}vMax=v;const[x,y]=local(p),r=rue(x,y),zp=ici?.s.r[0]===7;ici=r?{s:r.s,e:r.e}:null;if(ici?.s.r[0]===7&&!zp&&tZ<=0){dit('Zone piétonne : au pas.',3);tZ=25}}tZ-=dt;
+  const pie=ici?.s.r[0]===7,li=ici?.s.r[3]??30,but=Math.max(pie?10:20,li)/3.6*(vite?1.6:1)*av,s0=s;
   if(fr>0){if(s>.15)s=Math.max(0,s-7*fr*dt);else s=Math.max(s-2*dt*fr,-2.4*fr)}else if(s<0)s=Math.min(0,s+4*dt);else if(av>0&&s<but)s=Math.min(but,s+(3.4-.10*s)*dt);else s=Math.max(av>0?but:0,s-(av>0?2.4:1.1)*dt);
   // la masse : l'effort monte et retombe progressivement
   {const v=(s-s0)/Math.max(dt,1e-3);ra+=(v-ra)*Math.min(1,dt*(fr>0?9:v<ra?5:3.6));const u=s0+ra*dt;if(s===0&&(Math.abs(u)<.12||u*s0<0)||s0>.15&&u<0){s=0;ra=0}else s=u}
@@ -110,7 +110,7 @@ export async function auto({sc,cam,K,joy,cap,pied,sonde,pousse,dans,bon,va,etat,
   for(let i=0;i<n;i++){const h=EMP/2,bx=p.x+Math.sin(a)*h,bz=p.z+Math.cos(a)*h;a+=ro*t;p.x=bx-Math.sin(a)*(h+s*t);p.z=bz-Math.cos(a)*(h+s*t);const d=heurte(p,a);if(d>1e-4){p.x+=r_.x;p.z+=r_.z;a+=lim(tour,-.02,.02);choc+=d}}
   carrosseries();
   // la chaussée : la voiture glisse le long du bord des rues qui lui sont ouvertes
-  {const[x,y]=local(p),r=rue(x,y);if(r&&r.e>0){const q=M(x+(r.x-x)/r.d*r.e,y+(r.y-y)/r.d*r.e,0),dx=q.x-p.x,dz=q.z-p.z,ou=-(dx*-Math.sin(a)+dz*-Math.cos(a))/(Math.hypot(dx,dz)||1);p.x=q.x;p.z=q.z;if(ou>.5*Math.sign(s||1)&&Math.abs(s)>.4){s*=Math.exp(-dt*9*Math.abs(ou));if(tT<=0){dit('Ici, la rue est réservée aux piétons.',4);tT=9}}}else if(!r){p.set(ax,ay,az);a=aa;s=0}}tT-=dt;
+  {const[x,y]=local(p),r=rue(x,y);if(r&&r.e>0){const q=M(x+(r.x-x)/r.d*r.e,y+(r.y-y)/r.d*r.e,0),dx=q.x-p.x,dz=q.z-p.z,ou=-(dx*-Math.sin(a)+dz*-Math.cos(a))/(Math.hypot(dx,dz)||1);p.x=q.x;p.z=q.z;if(ou>.5*Math.sign(s||1)&&Math.abs(s)>.4){s*=Math.exp(-dt*9*Math.abs(ou));if(tT<=0){dit('La voiture ne peut pas aller plus loin ici.',4);tT=9}}}else if(!r){p.set(ax,ay,az);a=aa;s=0}}tT-=dt;
   // marches, talus, bord du terrain
   {const n=Math.sin(a),c=Math.cos(a),k=s<0?1:-1,h=sous(p.x+n*k*1.9,p.y+1.05,p.z+c*k*1.9),e=h===null?9:h-p.y;if(Math.abs(e)>.62&&Math.abs(s)>0||!dans(p)){p.set(ax,ay,az);a=aa;s=0}}
   if(choc>0){const v=((p.x-ax)*-Math.sin(a)+(p.z-az)*-Math.cos(a))/dt;if(Math.abs(v)<Math.abs(s)*.93)s+=(v-s)*Math.min(1,dt*14)}

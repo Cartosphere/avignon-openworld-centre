@@ -61,9 +61,16 @@ def traite(J,C):
         V=np.array(LineString(V).simplify(.25).coords);q=np.round(V*10).astype(int);q=q[np.r_[True,(np.diff(q,axis=0)!=0).any(1)]]
         d=np.diff(q,axis=0);R.append([*r[:5],*q[0].tolist(),*d.ravel().tolist()]);bil['recalees']+=1;bil.setdefault('noms',[]).append((J['noms'][r[4]] or '(sans nom)',r[0],round(float(np.abs(o).max()),1),len(mal)*2))
     return dict(noms=J['noms'],rues=R),bil
+# tronçons relevés à la main dans la maquette : l'axe passait dans un contrefort. (rue, point de départ) -> axe libre, en mètres
+MAIN={('Rue de la Banasterie',2838,2024):[[283.8,202.4],[283,196.2],[282,188.8],[274.9,125.6],[272.6,120.8],[268,115.5],[265.6,110],[263,103],[260.8,97],[259,90],[257.6,83],[256.6,77],[255,70],[253.5,62],[252.6,54.4]]}
+def a_la_main(K):
+    for r in K['rues']:
+        q=MAIN.get((K['noms'][r[4]],r[5],r[6]))
+        if q:q=np.round(np.array(q)*10).astype(int);r[5:]=[*q[0].tolist(),*np.diff(q,axis=0).ravel().tolist()];print('à la main',K['noms'][r[4]])
+    return K
 if __name__=='__main__':
     J=json.load(open('voies/auto_osm.json',encoding='utf8'));C=json.load(open('doms/couloir.json'))
-    K,b=traite(J,C);json.dump(K,open('site/data/auto.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+    K,b=traite(J,C);a_la_main(K);json.dump(K,open('site/data/auto.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
     print(b['rues'],'rues relevées,',b['recalees'],'recalées');print(sorted(b.get('noms',[]),key=lambda q:-q[3])[:60])
     print('bouchées',len(b['bouchees']))
     for i,run in b['bouchees']:

@@ -77,7 +77,7 @@ def pose(s,B,demi,leger=False):
             zp=zt
         m_+=1
         if t.get('handrail')=='yes' and not leger:
-            k_=sorted({*range(0,len(C),max(1,int(1.5/(L/ns)))),len(C)-1})
+            m_r=max(1,int(1./(L/ns)));x_=np.arange(len(C));pe=(z[np.minimum(x_+m_r,len(C)-1)]-z[np.maximum(x_-m_r,0)])/(2*m_r*L/ns);r_=np.where(pe>.2)[0];i0,i1=(r_[0],r_[-1]) if len(r_)>2 else (0,0);k_=sorted({*range(i0,i1,max(1,int(1.5/(L/ns)))),i1}) # la rampe s'arrête avec les marches, elle ne barre pas la rue
             for sg in(-1,1):
                 o=l-.07
                 for i in k_:p=C[i]+N[i]*sg*o;boite(s,'sombre',p,D[i],.015,.015,z[i]-.05,z[i]+h+.92)
