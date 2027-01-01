@@ -29,6 +29,8 @@ class F3:
             b=W[i]['b']
             if b not in s.lu or r['L']>s.R[s.lu[b]]['L']:s.lu[b]=i
         s.bati=DV.bati(W)
+        for (q,i),d in DV.FAC.items(): # façades décrites à la main : base du relevé = pied du mur
+            if q==DV.SEC and i<len(W):s.R[i]=dict(L=W[i]['L'],z0=W[i]['z0'],etages=[],rdc=[dict(x0=0,x1=.1,t='fenetre')],bandeaux=[],joint=6.,mur=hx(d['mur']).tolist())
     def rue(s,q):
         if s.tv is None:return ''
         j=s.tv.nearest(Point(q));return s.V[j][1] if s.V[j][0].distance(Point(q))<14 else ''
@@ -61,7 +63,7 @@ class F3:
         t['bois']=hx(g.choice(BOIS[f]));t['porte']=hx(g.choice(PORT[f]));t['fer']=hx(g.choice(SER[f]));t['ens']=hx(g.choice(ENS));cl=np.clip(c*1.09+.035,0,.98);t['pierre']=cl if f in 'HCA' else (np.array([.97,.95,.90]) if g.random()<.35 else np.clip(c*.35+np.array([.84,.79,.69])*.65,0,1))
         t['fen']=dict(H='fen_h',C='fen_c',A='fen_c',P='fen_c' if g.random()<.45 else 'fen_p',M='fen_m')[f]
         t['cad']=dict(H=g.choice(['cad_h','cad_f','cad_s']),C=g.choice(['cad_arc','cad_f','cad_s','cad_arc','cad_l']),A='cad_l',P=g.choice(['cad_0','cad_0','cad_b','cad_l']),M='cad_0')[f]
-        t['vt']='volet_p' if f in 'HC' or g.random()<.6 else 'volet_b';t['gt']=dict(H='garde_h',C='garde_h' if g.random()<.5 else 'garde_f',A='garde_f',P='garde_f',M='garde_m')[f];t['cad']=Z.get('cad',t['cad']) if Z else t['cad'];s.st[b]=t;s.n['fam'][f]=s.n['fam'].get(f,0)+1;return t
+        t['vt']='volet_p' if f in 'HC' or g.random()<.6 else 'volet_b';t['gt']=dict(H='garde_h',C='garde_h' if g.random()<.5 else 'garde_f',A='garde_f',P='garde_f',M='garde_m')[f];t['cad']=Z.get('cad',t['cad']) if Z else t['cad'];t.update({k:(hx(Z[k]) if k in('volet','porte') else Z[k]) for k in('volet','porte','fen') if Z and k in Z});s.st[b]=t;s.n['fam'][f]=s.n['fam'].get(f,0)+1;return t
     def pose(s,t,p,z,a,sc,o,col=None):
         k=16777215. if col is None else pack(col)
         if s.cx:s.cx[2].append((t,float((np.asarray(p)-s.cx[0])@s.cx[1]),float(z),float(sc[1]),float(sc[2]),None if col is None else np.asarray(col).tolist()))
@@ -127,7 +129,7 @@ class F3:
         for i,e in enumerate(E_):
             z0,z1=e['z0']+zref,e['z1']+zref;h=z1-z0
             if h<.6:continue
-            vo='volet' in e and f!='M';gd=e.get('garde',0);X=[]
+            vo='volet' in e and (f!='M' or dv);gd=e.get('garde',0);X=[]
             # ornement hiérarchisé : étage noble mouluré, attique plus simple
             cad=T['cad']
             if f in 'HC' and i==ne-1 and ne>2:cad='cad_l'
@@ -137,14 +139,17 @@ class F3:
             if h<1.2 and f!='M':cad='cad_0' if f=='P' else 'cad_l'
             for k,(x,l,v) in enumerate(e['fen']):
                 l=float(np.clip(l,.65,1.6 if f!='M' else 2.2));x=float(np.clip(x,l/2+.15,L-l/2-.15)) if L>l+.3 else x
-                if not ouvre(x-l/2,x+l/2,z0,z1):continue
+                if not ouvre(x-l/2,x+l/2,z0,z1):
+                    if dv:print('fenêtre refusée',iw,round(x,2),e['z0'],e['z1'],'haut du mur',round(top(x)-zref,2))
+                    continue
                 v=int(v and lu);X.append(x);s.n['fen']+=1;s.n['fen_vu']+=v;fen(x,z0,l,h,v,('cad_s' if alt and k%2 else cad))
                 if vo:
-                    fe=f=='P' and g.random()<.14 # volets clos
+                    fe=e.get('clos',0) if dv else f=='P' and g.random()<.14 # volets clos
                     for q in(-1,1):
                         if fe:s.pose(T['vt'],Q(x+q*l*.25,-.06),z0,an,(1,l*.5,h),v,T['volet'])
                         elif .02<x+q*l*.77-l*.26 and x+q*l*.77+l*.26<L-.02:s.pose(T['vt'],Q(x+q*(l*.5+.05+l*.25),.035),z0,an,(1,l*.5,h),v,T['volet'])
-                if gd==1 or(gd==0 and h>2.35):s.pose(T['gt'],Q(x,.07 if f!='H' else .10),z0,an,(1,l*1.06,min(.98,h*.5)),v,T['fer'])
+                if gd==3:s.pose('grille',Q(x,.02),z0,an,(1,l,h),v,T['fer'])
+                elif gd==1 or(gd==0 and h>2.35 and not dv):s.pose(T['gt'],Q(x,.07 if f!='H' else .10),z0,an,(1,l*1.06,min(.98,h*.5)),v,T['fer'])
             if gd==2 and len(X)>1:
                 x0,x1=max(.1,min(X)-1.1),min(L-.1,max(X)+1.1)
                 if f=='C' and x1-x0>8: # balcon d'apparat, centré sur trois travées
@@ -198,6 +203,7 @@ class F3:
             for z in np.arange(zg+3.,min(top(x)-.6,zg+7.5),.12):
                 if im(x-l/2,x+l/2,z-.26,z+.26):O.append((x-l/2,x+l/2,z-.26,z+.26,1));s.signe(e,Q(x,.02),z,an,l,h,cl if T['taille'] else col,0);break
             else:s.n['sans_place']=s.n.get('sans_place',0)+1
+        if dv:O+=[(e[1],e[2],e[3]+zref,e[4]+zref,1) for e in dv['e'] if e[0]=='A' and e[3]>1.9]+[(e[1]-e[8]/2,e[1]+e[8]/2,e[2]+zref-e[4]/2,e[2]+zref+e[4]/2,1) for e in dv['e'] if e[0]=='T'] # plaques de rue hors des enseignes
         for x,n in s.PLQ.get(iw,[]):
             x=float(np.clip(x,1.3,L-1.3)) if L>3.2 else x;zg=pied(x) # hors du chaînage d'angle
             for dz in(2.6,2.9,3.2,3.6,2.35):

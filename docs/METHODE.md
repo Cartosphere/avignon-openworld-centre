@@ -23,7 +23,7 @@ Limites du format : 500 000 triangles et 15 Mo.
 
 ## Ce qui est relevé, ce qui ne l'est pas
 
-Le panneau « Sources » de la visite le détaille. En bref : volumes et hauteurs viennent du LiDAR HD de l'IGN ; 911 façades sont redessinées d'après les photos Panoramax d'octobre 2024 ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. S'y ajoutent 3 105 façades du quartier des Teinturiers et de l'université, toutes dessinées par règles pour l'instant.
+Le panneau « Sources » de la visite le détaille. En bref : volumes et hauteurs viennent du LiDAR HD de l'IGN ; 911 façades sont redessinées d'après les photos Panoramax d'octobre 2024 ; 3 581 façades sans photo exploitable suivent des règles d'architecture par rue et par époque. S'y ajoutent environ 3 100 façades du quartier des Teinturiers et de l'université : 63 sont redessinées d'après photo le long de la rue des Teinturiers, les autres suivent des règles.
 
 Hôtel de ville, Opéra, Halles, Petit Palais, Hôtel des Monnaies, cathédrale et basilique Saint-Pierre sont modelés d'après le LiDAR, la BD TOPO et des photos de référence ; leurs ornements sont interprétés. Les escaliers suivent OpenStreetMap et les hauteurs du LiDAR.
 
@@ -280,7 +280,10 @@ Troisième secteur de la visite, à l'est (`code/est/src`, fichiers dans `visite
 - Université, bâtiment sud (`sud.py`) : la façade nord suit les photos 360° ; les autres reprennent la même composition. L'intérieur s'arrête au vestibule. Emprise et hauteurs : BD TOPO et LiDAR HD.
 - Sols du campus : `code/src/hall_sol.py` pose les dalles, l'allée et les pelouses. À relancer après `revet.py` et après `maj_est.sh`.
 - Villa Créative (`code/src/villa3dgs.py`) : relevé 3DGS de l'auteur, environ 7 000 m². 2,95 millions de splats sur ordinateur (37 Mo), 0,83 million sur téléphone (10 Mo), chargés à l'approche. Ciel pris dans les arbres effacé, véhicules garés floutés.
-- Façades courantes : 3 105, dessinées par règles d'architecture, aucune lue sur photo pour l'instant. Enseignes et plaques de rue d'après OpenStreetMap.
+- Façades de la rue des Teinturiers (`facades_teint.py`) : 63 murs décrits un par un, sur les deux rives, de la rue de la Bonneterie au rempart. Étages, baies, volets, balcons, portes, devantures et enseignes sont lus sur 220 photos Panoramax (SOGEFI, 17 octobre 2024, Licence Ouverte 2.0), recalées puis redressées sur les murs de la BD TOPO à 25-40 cm près. Les photos ne sont pas reproduites. Les noms sont recoupés avec OpenStreetMap et écrits en lettres neutres.
+  - Supposé : les étages cachés par les platanes ou hors du cadre (surtout au n° 73 et aux immeubles voisins, à l'est de la rue Guillaume-Puy, et rive sud derrière les arbres) prolongent les travées visibles. L'échafaudage présent le jour de la photo n'est pas repris.
+  - Deux enseignes illisibles restent sans nom. Les commerces sont ceux d'octobre 2024 et ont pu changer.
+- Autres façades du quartier : environ 3 000, dessinées par règles d'architecture. Enseignes et plaques de rue d'après OpenStreetMap.
 - Passants : 152 trajets (`code/src/vie_est.py`, à relancer après `vie2.py`). Pas de voitures en circulation dans ce secteur.
 
 ## Allées de l'Oulle, pont Daladier, île Piot
