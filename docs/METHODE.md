@@ -152,9 +152,17 @@ Mains courantes des escaliers : posées seulement sur la partie en pente, car Op
 
  Les cartes OpenWorld France gardent l'ancien sol.
 
+### Éclairage des rues et boulevards
+
+- Aucun relevé public des lampadaires d'Avignon : OpenStreetMap en compte 345 sur la zone et data.gouv.fr n'a pas de jeu de données. Les 1 260 mâts ajoutés (`code/src/lampes_voies.py` -> `visite/data/lampes.json`, `visite/lampes.js`) sont donc **extrapolés** : ni leur position, ni leur modèle, ni leur hauteur (8,2 m sur les boulevards, 5,6 m ailleurs) ne sont relevés.
+- Règle : au bord du trottoir, tous les 28 m environ, en quinconce sur les voies larges, à au moins 19 m de toute lumière déjà posée, hors troncs, bâtiments et chaussées. Mâts du parc relais de l'île Piot : supposés aussi.
+- La carte de lumière nocturne couvre maintenant toute la zone visitable, rive nord comprise.
+- Ordre : `parkings_photo.py` et `lampes_voies.py`, mesure du sol dans la visite, puis `vie_parcs.py`, qui écarte ce qui tombe sur un toit, un pont ou un relief.
+
 ### Voitures et passants
 
 - Silhouettes (`code/src/passants.py` -> `visite/data/passants.bin`) : six modèles imaginaires, aucune personne réelle, en deux niveaux de détail. Visages, cheveux et tissus sont colorés dans la page (`visite/vie.js`).
+- Parkings (`code/src/parkings_photo.py`, `code/src/vie_parcs.py`) : 1 022 voitures relevées sur l'orthophoto de l'IGN (20 cm), dont 751 au parc relais de l'île Piot. Ce sont les places occupées le jour de la prise de vue. Détection automatique, puis tri à l'œil : quelques erreurs possibles. Sous les arbres et dans l'ombre, les rangées sont complétées par règle. Modèles et couleurs inventés. 47 voitures garées trop près de l'axe d'une rue ont été retirées. Au loin, la page affiche une carrosserie allégée.
 - Passants : 850 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette, hors talus, pelouses et massifs (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
 - Voitures : 49 itinéraires selon les sens de circulation d'OpenStreetMap, 547 places tirées des parkings et du stationnement cartographiés. Elles freinent devant le visiteur, les passants, le tram et les autres voitures.
 - Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel ; les signes des plaques sont illisibles.

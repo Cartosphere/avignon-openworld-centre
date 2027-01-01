@@ -2,7 +2,7 @@
 // Repère d'une pièce : x = avant, y = haut, origine au sol.
 import * as T from 'three';
 const FO=[.07,.08,.08],VE=[.05,.13,.09],VERRE=[1,.90,.66],PNEU=[.02,.02,.022];
-class Piece{
+export class Piece{
  constructor(){this.P=[];this.C=[]}
  tri(a,b,c,k){this.P.push(...a,...b,...c);for(let i=0;i<3;i++)this.C.push(k[0]*255,k[1]*255,k[2]*255,255)}
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
