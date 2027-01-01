@@ -3,7 +3,7 @@ Cotes lues sur les photos Panoramax redressées (SOGEFI, octobre 2024, Licence O
 OpenStreetMap (ODbL, 27 décembre 2026) et les photos Fotoshi de @jlzimmermann (CC BY 4.0), consultées et non reproduites.
 x : mètres depuis l'extrémité a du mur ; z : mètres au-dessus de la base du relevé (r['z0']). Enseignes en lettres neutres, sans logo."""
 import os,numpy as np
-SEC='e'
+SEC=dict(ligne='n').get(os.path.basename(os.getcwd()),'e')
 hx=lambda s:np.array([int(s[i:i+2],16)/255 for i in(0,2,4)])
 # intérieurs (shader vBoutique) et accents
 K=dict(rayons=255,mode=1,chaussures=2,cosmetique=3,banque=4,fournil=5,vide=6,salle=7,affiche=8,super=9,optique=10,pharmacie=11,noir=12,etage=13)
@@ -134,6 +134,7 @@ FAC={
  V(2.1,6.2,3.05,'fournil','6E5A44',.85,(),(),'rose'),A(2.0,6.3,.45,1.05,'3A2E27',.12),S(2.0,12.5,4.05,1.1,'C9CED2','LE FESTIVAL DES GLACES','3B4654',.2),T(4.15,3.27,'GELATERIA · GLACES À EMPORTER',.16,'5A4632','G',.04),D(7.5,8.8,3.2,'salle','A0714A','jaune'),V(9.85,12.4,3.1,'salle','A0714A',.55,(10.7,11.55),(2.45,),'jaune')]),
 }
 from facades_teint import FAC # rue des Teinturiers
+import facades_carr;FAC={**FAC,**facades_carr.FAC} # rue Carreterie
 GEN=dict(mode='clothes boutique fashion tailor bag leather fabric second_hand variety_store sports',chaussures='shoes',cosmetique='cosmetics perfumery beauty hairdresser massage soap e-cigarette mobile_phone electronics',banque='bank insurance estate_agent travel_agency bureau_de_change office',fournil='bakery pastry confectionery chocolate ice_cream fast_food deli butcher cheese',salle='restaurant cafe bar pub hotel wine_bar nightclub',super='supermarket convenience greengrocer alcohol wine tobacco newsagent',optique='optician jewelry watches hearing_aids',pharmacie='pharmacy chemist')
 GEN={g:k for k,v in GEN.items() for g in v.split()}
 def genre(nm):

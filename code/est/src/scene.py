@@ -36,7 +36,7 @@ for r in T['eau']:
 from shapely.geometry import LineString as _LS;from shapely.ops import unary_union
 import teinturiers as TE,univ as UN
 json.dump([],open('data/massifs.json','w'))
-import eglises as EG;SKIP=set(UN.SKIP)|EG.IDS['est']
+import eglises as EG,carreterie as CT;SKIP=set(UN.SKIP)|EG.IDS['est']|CT.IDS
 for _d,_x,_y in(('../data/bat.pkl',-734,350),('../gare/data/bat.pkl',-784,-392)): # bâtiments déjà dessinés par les deux autres secteurs
     _K={(round(c.x+_x),round(c.y+_y)):b['P'].area for b in pickle.load(open(_d,'rb')) for c in[b['P'].centroid]}
     for i_,b_ in enumerate(B):
@@ -306,8 +306,8 @@ F3 and F3.DV.degage(INST,W)
 _z=lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]);_p=(lambda t,q,z,a_,sc,col=None:F3.pose(t,q,z,a_,sc,1,col)) if F3 else None
 import passages_fer as PF_;PF_.place(s,'est',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),F3 is None)
 import portes_ville as PV_;EG.place(s,'est');PV_.place(s,'est',lambda x,y:float(np.ravel(M.sol(float(x),float(y)))[0]),GM.texte,F3 is None)
-TE.mobilier(INST);TE.place(s,_z,GM.texte,B,INST,_p);import patine_teint as PA_;PA_.place(s,W,_z);UN.place(s,_z,GM.texte,B,INST,_p,RO)
-if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()})
+CT.place(s,B,lambda p:float(np.ravel(M.sol(float(p[0]),float(p[1])))[0]));TE.mobilier(INST);TE.place(s,_z,GM.texte,B,INST,_p);import patine_teint as PA_;PA_.place(s,W,_z);UN.place(s,_z,GM.texte,B,INST,_p,RO)
+if F3:INST.update(F3.inst);print('façades 3D',F3.n,{k:len(v) for k,v in F3.inst.items()});CT.mobilier(s,INST,lambda p:float(np.ravel(M.sol(float(p[0]),float(p[1])))[0]))
 print(s.ntri(),sum(s.ntri().values()));assert all(q[3] is not None for q in s.m['proc0']),'proc0 sans couleur'
 if F3:pickle.dump(dict(murs=F3.log,PV=F3.PV,PP=F3.PP),open('data/fac/plan.pkl','wb'))
 if F3:json.dump(F3.SIG,open('data/enseignes.json','w',encoding='utf8'),ensure_ascii=False);print('enseignes',len(F3.SIG),'sans place',F3.n.get('sans_place',0))

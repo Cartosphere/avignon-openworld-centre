@@ -1,9 +1,9 @@
 // Composition des sols : profil de chaque rue (chaussée, bords, filets de pierre, caniveau, bandes) lu dans data/profils.json et profil.png
 import * as T from 'three';
-export const PROFILS={a:{value:Array.from({length:17},()=>new T.Vector4())},b:{value:Array.from({length:17},()=>new T.Vector4())}};
+export const PROFILS={a:{value:Array.from({length:20},()=>new T.Vector4())},b:{value:Array.from({length:20},()=>new T.Vector4())}};
 export async function charge(u){const j=await fetch(u).then(r=>r.json());for(const [k,[,c,b,f,x,p,l]] of Object.entries(j.profils)){PROFILS.a.value[k].set(c,b,f,x);PROFILS.b.value[k].set(p,l,0,0)}}
 export const PROFIL=`
-uniform highp sampler2D uPF;uniform vec4 uPA[17],uPB[17];
+uniform highp sampler2D uPF;uniform vec4 uPA[20],uPB[20];
 // frontière lissée entre deux revêtements (pave.webp) : parmi les quatre cases voisines, celle dont la matière couvre ce point
 /* jU : 1 là où la direction du raccord est franche, 0 où elle change ; jW : largeur d'un pixel au sol (m) */float jU=1.,jW=.01;
 struct Lim{vec2 pa;float id;float d;float k;float s;};
@@ -21,6 +21,7 @@ float couche(float ty){return ty<1.5?3.:ty<2.5?0.:ty<3.5?1.:ty<4.5?2.:ty<5.5?5.:
 void compose(inout vec3 t,inout vec2 nn,inout float ru,vec3 pf,vec2 rl,float ty,float pr,float lg){int k=int(pf.x);vec4 A=uPA[k],B=uPB[k];float e=pf.z,d=abs(pf.y);
  if(ty<1.5)t*=.62;
  /* trottoir des grandes voies : enrobé plus clair, fondu dans le sol au-delà de l'emprise connue */if(k==15)t*=mix(vec3(1.),vec3(1.78,1.64,1.42),smoothstep(0.,.05,e)*(1.-smoothstep(2.3,3.1,e)));
+ if(k>16&&ty>5.5&&ty<6.5)t*=vec3(1.10,.98,.77);/* béton désactivé à gravier beige */
  if(k==16){t*=vec3(1.13,1.,.80)*(.86+.22*vn(rl*.55));ru=.62;}
  if(ty>6.5&&ty<7.5){t*=vec3(1.17,1.06,.87);ru=.42;}
  if(ty>8.5){vec2 q=abs(fract(rl/2.7)-.5)*2.;float m=max(q.x,q.y),b=floor(m*4.+.35),n=mod(b,2.),j=vn(floor(rl/.3)*7.1);t=mix(vec3(.60,.56,.48),vec3(.075,.078,.082),n)*(.84+.3*j);ru=.5;vec2 g=abs(fract(rl/.3)-.5);t*=1.-.4*smoothstep(.46,.49,max(g.x,g.y))*pr;}
@@ -30,7 +31,8 @@ void compose(inout vec3 t,inout vec2 nn,inout float ru,vec3 pf,vec2 rl,float ty,
   c=vec2(9.5,3.1);i=floor(rl/c);f=(fract(rl/c)-.5)*c;a=h21(i+31.);b=h21(i+47.);g=h21(i+3.);if(a<.30){f-=(vec2(b,g)-.5)*vec2(6.,1.7);bool ro=b>.45;float x=ro?length(f)-.31:max(abs(f.x),abs(f.y))-.27,w=max(fwidth(x),.003),m=1.-smoothstep(-w,w,x);vec2 u=fract(f*15.)-.5;float mo=.7+.6*step(.0,u.x*u.y);t=mix(t,vec3(.085,.080,.074)*mix(1.,mo,pr)*(1.-.5*(1.-smoothstep(.0,.02+w,abs(x+.045)))*pr),m);nn*=1.-m;ru=mix(ru,.46,m);}
   t*=mix(1.,.80,smoothstep(-.55,-.12,e)*.7);}
  if(B.x>0.){float x=abs(mod(rl.x,B.x)-B.x*.5),m=bord(x,B.y*.5);t=mix(t,t*vec3(.20,.215,.245),m);}
- if(A.w>.5){float m=bord(d,.17);float j=1.-.45*(1.-smoothstep(.0,.012+fwidth(rl.x),abs(fract(rl.x/.62)-.5)*.62))*pr;t=mix(t,vec3(.50,.465,.40)*j*(.86+.26*vn(vec2(floor(rl.x/.62+.5)*3.7,1.)))*(1.-.35*bord(d,.04)),m);nn*=1.-m*.8;}
+ if(k==17||k==18){if(e<-.3){/* deux rangs de dalles calcaires entre deux bandes d'enrobé sombre */float q=step(0.,pf.y)*3.3,lx=rl.x+q*.13,m=bord(d,.36);t*=1.-.30*bord(d,.66)*(1.-m);float j=1.-.5*(1.-smoothstep(0.,.010+fwidth(rl.x),abs(fract(lx/.9)-.5)*.9))*pr;t=mix(t,vec3(.60,.565,.49)*j*(.84+.28*vn(vec2(floor(lx/.9+.5)*3.7,q)))*(1.-.4*bord(d,.012)*pr),m);nn*=1.-m*.8;ru=mix(ru,.7,m);}}
+ else if(A.w>.5){float m=bord(d,.17);float j=1.-.45*(1.-smoothstep(.0,.012+fwidth(rl.x),abs(fract(rl.x/.62)-.5)*.62))*pr;t=mix(t,vec3(.50,.465,.40)*j*(.86+.26*vn(vec2(floor(rl.x/.62+.5)*3.7,1.)))*(1.-.35*bord(d,.04)),m);nn*=1.-m*.8;}
  if(A.z>0.){float m=bord(abs(e-A.z*.5),A.z*.5);float j=1.-.5*(1.-smoothstep(.0,.012+jW,abs(fract(lg/.95)-.5)*.95))*pr*jU;t=mix(t,vec3(.55,.515,.445)*j*(.84+.28*vn(rl*vec2(1.1,0.)+7.))*(1.-.3*(1.-smoothstep(0.,.03,abs(e)))*pr),m);nn*=1.-m*.8;ru=mix(ru,.7,m);}}
 // rang de pierre ou bordure posé sur la frontière ; la longueur des pierres suit la direction de la ligne, arrondie pour rester stable dans les courbes
 void jointe(inout vec3 t,inout vec2 nn,inout float ru,Lim L,vec2 lo,float pr,float e,float ty){if(L.k<.5||(L.k<1.5&&e<.17&&(e>-.02||(ty<1.5&&e>-.45))))return;float l=L.k>1.5?.085:.10,m=bord(L.d,l);if(m<=0.&&L.d>l+.12)return;float an=max(L.s,0.),s=dot(lo,vec2(cos(an),sin(an))),pas=L.k>1.5?1.05:.80,x=abs(fract(s/pas)-.5)*pas;

@@ -3,7 +3,7 @@ Cotes lues sur les photos Panoramax redressées (SOGEFI, octobre 2024, Licence O
 OpenStreetMap (ODbL, 27 décembre 2026) et les photos Fotoshi de @jlzimmermann (CC BY 4.0), consultées et non reproduites.
 x : mètres depuis l'extrémité a du mur ; z : mètres au-dessus de la base du relevé (r['z0']). Enseignes en lettres neutres, sans logo."""
 import os,numpy as np
-SEC='g' if os.path.basename(os.getcwd())=='gare' else 'c'
+SEC=dict(ligne='n').get(os.path.basename(os.getcwd()),'e')
 hx=lambda s:np.array([int(s[i:i+2],16)/255 for i in(0,2,4)])
 # intérieurs (shader vBoutique) et accents
 K=dict(rayons=255,mode=1,chaussures=2,cosmetique=3,banque=4,fournil=5,vide=6,salle=7,affiche=8,super=9,optique=10,pharmacie=11,noir=12,etage=13)
@@ -13,7 +13,7 @@ NO,AN,BL='1D1E20','3A3B3D','F2F0EA'
 def V(x0,x1,z1,k='rayons',c=NO,sol=.0,m=(),t=(),a='n',lu=1.,z0=None):return('V',x0,x1,z1,k,c,sol,m,t,a,lu,z0)
 def D(x0,x1,z1,k='rayons',c=NO,a='n',lu=1.,t=None):m=(x0+x1)/2;return('V',x0,x1,z1,k,c,0.,(m,) if x1-x0>1.3 else (),(t,) if t else (),a,lu,None)
 def R(x0,x1,z1,c='77797A',z0=None):return('R',x0,x1,z1,c,z0)
-def P(x0,x1,z1,c='4A3426',t='porte_c'):return('P',x0,x1,z1,c,t)
+def P(x0,x1,z1,c='4A3426',t='porte_c',z0=None):return('P',x0,x1,z1,c,t,z0)
 def N(x0,x1,z1,c='CFC5B0',z0=None):return('N',x0,x1,z1,c,z0)
 def A(x0,x1,z0,z1,c,e=.07):return('A',x0,x1,z0,z1,c,e)
 def T(x,z,s,h=.4,c=BL,p='b',e=.02,l=None,lu=.8):return('T',x,z,s,h,c,p,e,l,lu)
@@ -133,7 +133,8 @@ FAC={
 ('c',2856):dict(L=12.6,mur='DDD3BE',bd=[8.8,12.9],bal=[(.1,12.5,4.45,H,1.)],gd={0:0},e=[
  V(2.1,6.2,3.05,'fournil','6E5A44',.85,(),(),'rose'),A(2.0,6.3,.45,1.05,'3A2E27',.12),S(2.0,12.5,4.05,1.1,'C9CED2','LE FESTIVAL DES GLACES','3B4654',.2),T(4.15,3.27,'GELATERIA · GLACES À EMPORTER',.16,'5A4632','G',.04),D(7.5,8.8,3.2,'salle','A0714A','jaune'),V(9.85,12.4,3.1,'salle','A0714A',.55,(10.7,11.55),(2.45,),'jaune')]),
 }
-FAC={} # aucune devanture décrite dans ce secteur
+from facades_teint import FAC # rue des Teinturiers
+import facades_carr;FAC={**FAC,**facades_carr.FAC} # rue Carreterie
 GEN=dict(mode='clothes boutique fashion tailor bag leather fabric second_hand variety_store sports',chaussures='shoes',cosmetique='cosmetics perfumery beauty hairdresser massage soap e-cigarette mobile_phone electronics',banque='bank insurance estate_agent travel_agency bureau_de_change office',fournil='bakery pastry confectionery chocolate ice_cream fast_food deli butcher cheese',salle='restaurant cafe bar pub hotel wine_bar nightclub',super='supermarket convenience greengrocer alcohol wine tobacco newsagent',optique='optician jewelry watches hearing_aids',pharmacie='pharmacy chemist')
 GEN={g:k for k,v in GEN.items() for g in v.split()}
 def genre(nm):
@@ -159,12 +160,14 @@ def bati(W):
     for (s,i),q in FAC.items():
         if s==SEC and i<len(W):
             assert abs(W[i]['L']-q['L'])<.35,(i,W[i]['L'],q['L']);d=dict(f=q.get('f','H'),mur=hx(q['mur']),taille=q.get('f','H') in 'HC');
-            if 'cad' in q:d['cad']=q['cad']
+            if 'taille' in q:d['taille']=bool(q['taille'])
+            for k in('cad','volet','porte','fen'):
+                if k in q:d[k]=q[k]
             R[W[i]['b']]=d
     return R
 def etages(q,r):
     r=dict(r,rdc=[]) if r else dict(etages=[],rdc=[],bandeaux=[])
-    if 'et' in q:r['etages']=[dict(z0=a,z1=b,w=w,fen=[(x,w,1) for x in X],garde=gd) for a,b,w,X,gd in sorted(q['et'])]
+    if 'et' in q:r['etages']=[dict(z0=e[0],z1=e[1],w=e[2],fen=[(x,e[2],1) for x in e[3]],garde=e[4],**(dict(volet=1,clos=e[5]>1) if len(e)>5 and e[5] else {})) for e in sorted(q['et'],key=lambda e:e[:3])]
     else:
         E=[{k:v for k,v in e.items() if k!='volet'} for e in r['etages']]
         for k,g in q.get('gd',{}).items():
@@ -187,7 +190,7 @@ def rdc(s,S_,q,L,u,an,Q,pied,ouvre,O,z,cl,col,mat,f):
         k=e[0]
         if k in 'VRPN' and len(k)==1:
             x0,x1,z1=e[1:4];g=pied((x0+x1)/2);x0,x1=max(x0,.13),min(x1,L-.13);zb=z+z1
-            z0=dict(V=lambda:e[11],R=lambda:e[5],P=lambda:None,N=lambda:e[5])[k]();za=g+.02+(e[6] if k=='V' else 0) if z0 is None else z+z0
+            z0=dict(V=lambda:e[11],R=lambda:e[5],P=lambda:e[6],N=lambda:e[5])[k]();za=g+.02+(e[6] if k=='V' else 0) if z0 is None else z+z0
             if not ouvre(x0,x1,za,zb,.04):rate.append((k,x0,x1,round(za-z,2),z1));continue
             m=(x0+x1)/2;w=x1-x0;h=zb-za
             if k=='V':
