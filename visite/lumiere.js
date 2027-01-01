@@ -2,6 +2,10 @@
 import {Q} from './qualite.js';import * as T from 'three';
 const gz=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 export const L={ciel:{value:null},a:{value:null},b:{value:null},m:{value:0},sol:{value:null},bo:{value:new T.Vector4()},di:{value:new T.Vector4()},rep:{value:new T.Vector3()},es:{value:new T.Color()},on:{value:0},cube:{value:null},pc:{value:new T.Vector3()},pr:{value:0}};
+// pièces fermées où l'on entre : centre x z, axe x z, demi-longueurs (hall et grand escalier de l'université)
+export const PIECES=[[913.70,162.11,.966,-.26,13.05,13.65]];
+// facteur du nuanceur (GLSL et WGSL) : 0 dans une pièce, 1 dehors
+export const horsPiece=(w,v2)=>PIECES.map(([x,z,a,b,l,m])=>{const f=(c,d)=>`abs(dot(${w}.xz-${v2}(${x.toFixed(2)},${z.toFixed(2)}),${v2}(${c.toFixed(3)},${d.toFixed(3)})))`;return`smoothstep(-.10,.30,max(${f(a,b)}-${l.toFixed(2)},${f(b,-a)}-${m.toFixed(2)}))`}).join('*');
 export const LUMI=`
 #define LUMI
 uniform highp sampler3D uLC,uLA,uLB;uniform sampler2D uLZ;uniform vec4 uLbo,uLdi;uniform vec3 uLr,uLe;uniform float uLm,uLon;

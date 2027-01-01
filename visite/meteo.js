@@ -1,6 +1,6 @@
 // Temps qu'il fait : sols mouillés qui reflètent la rue, pluie, neige, brume et mistral
 import * as T from 'three';
-import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
+import {LUMI,brancheL,horsPiece} from './lumiere.js';import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 // eau : sol mouillé, neige : couche au sol, gris : ciel couvert, dens : densité de brume, voile : brume devant le ciel, vent : feuillages
 export const TEMPS={
  clair:{eau:0,neige:0,gris:0,dens:0,voile:0,vent:1,nu:1,chute:0},
@@ -24,8 +24,8 @@ if(uMt.x+uMt.y>.001){mat3 mV=transpose(mat3(viewMatrix));vec3 mW=mV*(-vViewPosit
 #include <lights_physical_fragment>`;
 // ---------- flaques et chaussée mouillée : la scène déjà rendue sert de miroir, la sonde de rue prend le relais hors champ
 export class Mouille extends Pass{constructor(U,L,pas=34){super();this.enabled=false;this.needsSwap=true;this.pas=pas;
- this.u={tDiffuse:{value:null},tD:{value:null},iP:{value:new T.Matrix4()},P:{value:new T.Matrix4()},cW:{value:new T.Matrix4()},cV:{value:new T.Matrix4()},rs:{value:new T.Vector2()},uT:U.t,uMt:MET.u,uCube:L.cube,uPc:L.pc,uPr:L.pr,uG:{value:0},uPro:{value:0}};
- this.q=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse,tD;uniform mat4 iP,P,cW,cV;uniform vec2 rs;uniform float uT,uPr,uG,uPro;uniform vec4 uMt;uniform samplerCube uCube;uniform vec3 uPc;
+ this.u={tDiffuse:{value:null},tD:{value:null},iP:{value:new T.Matrix4()},P:{value:new T.Matrix4()},cW:{value:new T.Matrix4()},cV:{value:new T.Matrix4()},rs:{value:new T.Vector2()},uT:U.t,uMt:MET.u,uCube:L.cube,uPc:L.pc,uPr:L.pr,uG:{value:0},uPro:{value:0}};brancheL({uniforms:this.u});
+ this.q=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse,tD;uniform mat4 iP,P,cW,cV;uniform vec2 rs;uniform float uT,uPr,uG,uPro;uniform vec4 uMt;uniform samplerCube uCube;uniform vec3 uPc;${LUMI}
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  vec3 vp(vec2 u){vec4 p=iP*vec4(vec3(u,textureLod(tD,u,0.).r)*2.-1.,1.);return p.xyz/p.w;}
  float lin(vec2 u){vec4 p=iP*vec4(0.,0.,textureLod(tD,u,0.).r*2.-1.,1.);return p.z/p.w;}
@@ -34,7 +34,8 @@ export class Mouille extends Pass{constructor(U,L,pas=34){super();this.enabled=f
  void main(){vec4 c=texture2D(tDiffuse,vUv);gl_FragColor=c;float d=textureLod(tD,vUv,0.).r;if(d>.99999)return;vec3 p=vp(vUv);if(-p.z>170.||-p.z<uPro)return;vec2 e=1./rs;
   vec3 r1=vp(vUv+vec2(e.x,0))-p,l1=p-vp(vUv-vec2(e.x,0)),u1=vp(vUv+vec2(0,e.y))-p,d1=p-vp(vUv-vec2(0,e.y));vec3 dx=abs(r1.z)<abs(l1.z)?r1:l1,dy=abs(u1.z)<abs(d1.z)?u1:d1;vec3 gn=normalize(cross(dx,dy)),wn=mat3(cW)*gn;if(wn.y>.9)gn=normalize(mix(gn,mat3(cV)*vec3(0.,1.,0.),smoothstep(.9,.99,wn.y)));
   float g=smoothstep(.86,.965,wn.y)*uMt.x*smoothstep(170.,70.,-p.z);if(g<.01)return;
-  vec3 w=(cW*vec4(p,1.)).xyz;float fl=n(w.xz*.42)*.55+n(w.xz*1.15+5.)*.3+n(w.xz*3.3)*.15,q=smoothstep(.50,.60,fl);float pr=smoothstep(17.,4.,-p.z);
+  vec3 w=(cW*vec4(p,1.)).xyz;g*=smoothstep(.08,.19,lIrr(w,vec3(0.,1.,0.)).x)*${horsPiece('w','vec2')};if(g<.01)return; // rien n'est mouillé sous un toit
+  float fl=n(w.xz*.42)*.55+n(w.xz*1.15+5.)*.3+n(w.xz*3.3)*.15,q=smoothstep(.50,.60,fl);float pr=smoothstep(17.,4.,-p.z);
   vec2 ri=ronds(w.xz,uT)*pr*uMt.x*.16,mi=(vec2(n(w.xz*19.),n(w.xz*19.+31.))-.5)*.055*smoothstep(34.,6.,-p.z)+(vec2(n(w.xz*61.),n(w.xz*61.+17.))-.5)*.05*pr;
   float ras=clamp(-dot(mat3(cW)*normalize(p),vec3(0.,1.,0.))*3.2,.04,1.);mi*=ras;vec3 N=normalize(vec3(mix(mi,vec2(0.),q*.92)+ri*mix(.35,1.,q),1.).xzy),V=normalize(p),R=reflect(V,mat3(cV)*N);vec3 Rw=mat3(cW)*R;if(Rw.y<.015){Rw.y=.015;Rw=normalize(Rw);R=mat3(cV)*Rw;}
   float co=clamp(-dot(mat3(cW)*V,N),0.,1.),F=.03+.97*pow(1.-co,4.6);F*=mix(.62,1.,q);

@@ -1,6 +1,6 @@
 // Effets du moteur WebGPU : sol mouillé qui reflète la rue, pluie, neige, relevés en nuages de points triés par la carte graphique, mode Photo.
 // Les images intermédiaires ont leur première ligne en bas, comme en WebGL : position du pixel / définition = coordonnée d'écran.
-import * as T from 'three';
+import * as T from 'three';import {horsPiece} from './lumiere.js';
 const PLEIN='@vertex fn plein(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{return vec4f(vec2f(f32((i<<1u)&2u),f32(i&2u))*2.-1.,0.,1.);}\n';
 const LAMPE=`fn lampe(w:vec3f)->vec3f{let u=(w.xz-g.lb.xy)/g.lb.zw;if(g.nu<=0.||any(u<vec2f(0.))||any(u>vec2f(1.))){return vec3f(0.);}let t=textureSampleLevel(lam,sl,u,0.);return vec3f(1.,.66,.34)*t.r*5.*exp(-max(w.y-(t.g*128.-16.)-3.,0.)*.35)*g.nu;}\n`;
 export function effets({D,HDR,FC,DF,msaa,sL,texture,vide,U,LX,mou,chute,parc,MET}){
@@ -16,15 +16,17 @@ export function effets({D,HDR,FC,DF,msaa,sL,texture,vide,U,LX,mou,chute,parc,MET
  const profondeur=(e,td)=>{if(!tz){tz=tex(W,H,'depth32float',X.RENDER_ATTACHMENT|X.TEXTURE_BINDING);vz=tz.createView();gM=gS=null}if(!gZ||tdZ!==td){tdZ=td;gZ=grp(pZ,[[0,td.createView()]])}
   const p=e.beginRenderPass({colorAttachments:[],depthStencilAttachment:{view:vz,depthClearValue:1,depthLoadOp:'clear',depthStoreOp:'store'}});p.setPipeline(pZ);p.setBindGroup(0,gZ);p.draw(3);p.end()};
  // ---------- flaques et chaussée mouillée (même calcul que meteo.js) : l'image déjà dessinée sert de miroir
- const mM=module(PLEIN+`struct M_{iP:mat4x4f,P:mat4x4f,cW:mat4x4f,cV:mat4x4f,rs:vec2f,t:f32,pr:f32,mt:vec4f,pc:vec3f,g:f32,pro:f32};@group(0) @binding(0) var<uniform> m:M_;@group(0) @binding(1) var tD:texture_depth_2d;@group(0) @binding(2) var im:texture_2d<f32>;@group(0) @binding(3) var sl:sampler;@group(0) @binding(4) var cu:texture_cube<f32>;override PAS:i32=34;
+ const mM=module(PLEIN+`struct M_{iP:mat4x4f,P:mat4x4f,cW:mat4x4f,cV:mat4x4f,rs:vec2f,t:f32,pr:f32,mt:vec4f,pc:vec3f,g:f32,pro:f32,lon:f32,lbo:vec4f,ldi:vec4f,lr:vec3f};@group(0) @binding(5) var lC:texture_3d<f32>;@group(0) @binding(6) var lZ:texture_2d<f32>;@group(0) @binding(0) var<uniform> m:M_;@group(0) @binding(1) var tD:texture_depth_2d;@group(0) @binding(2) var im:texture_2d<f32>;@group(0) @binding(3) var sl:sampler;@group(0) @binding(4) var cu:texture_cube<f32>;override PAS:i32=34;
 fn h(q:vec2f)->f32{var p=fract(q*vec2f(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}fn n(p:vec2f)->f32{let i=floor(p);var f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2f(1.,0.)),f.x),mix(h(i+vec2f(0.,1.)),h(i+vec2f(1.,1.)),f.x),f.y);}
 fn pz(u:vec2f)->f32{return textureLoad(tD,clamp(vec2i(floor(u*m.rs)),vec2i(0),vec2i(m.rs)-1),0);}fn vp(u:vec2f)->vec3f{let p=m.iP*vec4f(vec3f(u,pz(u))*2.-1.,1.);return p.xyz/p.w;}fn lin(u:vec2f)->f32{let p=m.iP*vec4f(0.,0.,pz(u)*2.-1.,1.);return p.z/p.w;}
+// part de ciel vue d'un point du sol (lIrr de lumiere.js, normale vers le haut) : rien n'est mouillé sous un toit
+fn ciel(w0:vec3f)->f32{let w=w0+vec3f(0.,2.1,0.);let u=(vec2f(w.x*m.lr.x+w.z*m.lr.y,w.x*m.lr.y-w.z*m.lr.x)/m.lr.z-m.lbo.xy)*m.lbo.zw;let e=abs(u*2.-1.);let h_=1.-smoothstep(.93,.995,max(e.x,e.y));if(h_<=0.||m.lon<.5){return 1.;}let z=((w.y-textureSampleLevel(lZ,sl,u,0.).r-m.ldi.x)/m.ldi.y+.5)/m.ldi.z;let t=textureSampleLevel(lC,sl,vec3f(u,clamp(z,.5/m.ldi.z,1.-.5/m.ldi.z)),0.);return mix(1.,clamp(t.r+(t.a*2.-1.)*2.,0.,1.),h_);}
 fn m3(a:mat4x4f)->mat3x3f{return mat3x3f(a[0].xyz,a[1].xyz,a[2].xyz);}
 fn ronds(p:vec2f,t:f32)->vec2f{var g=vec2f(0.);for(var k=0;k<2;k++){let q=p*select(4.7,3.1,k==0)+f32(k)*7.3;let i=floor(q);let f=fract(q)-.5;let a=h(i+f32(k)*3.);let c=fract(t*(.9+.5*a)+a*17.);let o=f-(vec2f(h(i+4.),h(i+8.))-.5)*.5;let d=length(o)+1e-4;let r=c*.46;g+=o/d*sin((d-r)*42.)*exp(-abs(d-r)*20.)*(1.-c)*(1.-smoothstep(.38,.5,d));}return g;}
 @fragment fn fs(@builtin(position) fc:vec4f)->@location(0) vec4f{let vUv=fc.xy/m.rs;let d=pz(vUv);if(d>.99999){discard;}let p=vp(vUv);if(-p.z>170.||-p.z<m.pro){discard;}let e=1./m.rs;
  let r1=vp(vUv+vec2f(e.x,0.))-p;let l1=p-vp(vUv-vec2f(e.x,0.));let u1=vp(vUv+vec2f(0.,e.y))-p;let d1=p-vp(vUv-vec2f(0.,e.y));let dx=select(l1,r1,abs(r1.z)<abs(l1.z));let dy=select(d1,u1,abs(u1.z)<abs(d1.z));let cW=m3(m.cW);let cV=m3(m.cV);var gn=normalize(cross(dx,dy));let wn=cW*gn;if(wn.y>.9){gn=normalize(mix(gn,cV*vec3f(0.,1.,0.),smoothstep(.9,.99,wn.y)));}
- let g=smoothstep(.86,.965,wn.y)*m.mt.x*(1.-smoothstep(70.,170.,-p.z));if(g<.01){discard;}
- let w=(m.cW*vec4f(p,1.)).xyz;let fl=n(w.xz*.42)*.55+n(w.xz*1.15+5.)*.3+n(w.xz*3.3)*.15;let q=smoothstep(.50,.60,fl);let pr=1.-smoothstep(4.,17.,-p.z);
+ var g=smoothstep(.86,.965,wn.y)*m.mt.x*(1.-smoothstep(70.,170.,-p.z));if(g<.01){discard;}
+ let w=(m.cW*vec4f(p,1.)).xyz;g*=smoothstep(.08,.19,ciel(w))*${horsPiece('w','vec2f')};if(g<.01){discard;}let fl=n(w.xz*.42)*.55+n(w.xz*1.15+5.)*.3+n(w.xz*3.3)*.15;let q=smoothstep(.50,.60,fl);let pr=1.-smoothstep(4.,17.,-p.z);
  let ri=ronds(w.xz,m.t)*pr*m.mt.x*.16;var mi=(vec2f(n(w.xz*19.),n(w.xz*19.+31.))-.5)*.055*(1.-smoothstep(6.,34.,-p.z))+(vec2f(n(w.xz*61.),n(w.xz*61.+17.))-.5)*.05*pr;
  let ras=clamp(-dot(cW*normalize(p),vec3f(0.,1.,0.))*3.2,.04,1.);mi*=ras;let N=normalize(vec3f(mix(mi,vec2f(0.),q*.92)+ri*mix(.35,1.,q),1.).xzy);let V=normalize(p);var R=reflect(V,cV*N);var Rw=cW*R;if(Rw.y<.015){Rw.y=.015;Rw=normalize(Rw);R=cV*Rw;}
  let co=clamp(-dot(cW*V,N),0.,1.);var F=.03+.97*pow(1.-co,4.6);F*=mix(.62,1.,q);
@@ -35,9 +37,9 @@ fn ronds(p:vec2f,t:f32)->vec2f{var g=vec2f(0.);for(var k=0;k<2;k++){let q=p*sele
  if(ok){let a=smoothstep(vec2f(0.),vec2f(.07),hu)*(1.-smoothstep(vec2f(.93),vec2f(1.),hu));let fo=(1.-q)*.030+.0015;var c=vec3f(0.);for(var l=0;l<7;l++){let v=(f32(l)-3.+(j-.75))/3.;c+=min(textureSampleLevel(im,sl,hu+vec2f(v*fo*.18,v*fo),0.).rgb,vec3f(6.))*(1.-.22*abs(f32(l)-3.));}c/=4.36;re=mix(re,c,a.x*a.y);}
  return vec4f(min(re,vec3f(9.)),clamp(F*g,0.,1.));}`);
  const MEL={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'one',dstFactor:'one-minus-src-alpha'}},pM=D.createRenderPipeline({layout:'auto',vertex:{module:mM,entryPoint:'plein'},fragment:{module:mM,entryPoint:'fs',constants:{PAS:mou.pas},targets:[{format:HDR,blend:MEL}]}});
- const bM=uni(336),aM=new Float32Array(84);let gM=null,cuV=null;
- const mouille=(e,tc,vc,cam,tps)=>{if(!te){te=tex(W,H,HDR,X.TEXTURE_BINDING|X.COPY_DST);ve=te.createView();gM=null}const u=mou.u,cu=texture(LX.cube.value,'samplerCube')?.vue??vide.samplerCube;if(!gM||cuV!==cu){cuV=cu;gM=grp(pM,[[0,bM],[1,vz],[2,ve],[3,sL],[4,cu]])}
-  aM.set(cam.projectionMatrixInverse.elements,0);aM.set(cam.projectionMatrix.elements,16);aM.set(cam.matrixWorld.elements,32);aM.set(cam.matrixWorldInverse.elements,48);const t=MET.u.value,c=LX.pc.value;aM.set([W,H,U.t.value,LX.pr.value,t.x,t.y,t.z,t.w,c.x,c.y,c.z,u.uG.value,u.uPro.value],64);ecrit(bM,aM);
+ const bM=uni(384),aM=new Float32Array(96);let gM=null,cuV=null,lcV=null,lzV=null;
+ const mouille=(e,tc,vc,cam,tps)=>{if(!te){te=tex(W,H,HDR,X.TEXTURE_BINDING|X.COPY_DST);ve=te.createView();gM=null}const u=mou.u,cu=texture(LX.cube.value,'samplerCube')?.vue??vide.samplerCube,lc=texture(LX.ciel.value,'sampler3D')?.vue??vide.sampler3D,lz=texture(LX.sol.value,'sampler2D')?.vue??vide.sampler2D;if(!gM||cuV!==cu||lcV!==lc||lzV!==lz){cuV=cu;lcV=lc;lzV=lz;gM=grp(pM,[[0,bM],[1,vz],[2,ve],[3,sL],[4,cu],[5,lc],[6,lz]])}
+  aM.set(cam.projectionMatrixInverse.elements,0);aM.set(cam.projectionMatrix.elements,16);aM.set(cam.matrixWorld.elements,32);aM.set(cam.matrixWorldInverse.elements,48);const t=MET.u.value,c=LX.pc.value;aM.set([W,H,U.t.value,LX.pr.value,t.x,t.y,t.z,t.w,c.x,c.y,c.z,u.uG.value,u.uPro.value,LX.on.value&&lc!==vide.sampler3D&&lz!==vide.sampler2D?1:0,0,...LX.bo.value,...LX.di.value,...LX.rep.value],64);ecrit(bM,aM);
   e.copyTextureToTexture({texture:tc},{texture:te},[W,H]);const p=e.beginRenderPass({colorAttachments:[{view:vc,loadOp:'load',storeOp:'store'}],...tps});p.setPipeline(pM);p.setBindGroup(0,gM);p.draw(3);p.end()};
  // ---------- gouttes et flocons
  const mG=module(`struct G_{v:mat4x4f,p:mat4x4f,c:vec3f,t:f32,k:vec3f,a:f32,lb:vec4f,nu:f32,ve:f32,px:f32,z:f32,rs:vec2f};@group(0) @binding(0) var<uniform> g:G_;@group(0) @binding(1) var lam:texture_2d<f32>;@group(0) @binding(2) var sl:sampler;

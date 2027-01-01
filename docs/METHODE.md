@@ -298,6 +298,9 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 | Légère | après six lieux | 0,8 Go | 1,3 Go |
 
 - Sur un téléphone à puce Adreno 840, qualité légère, rue de la République (version précédente du moteur) : 60 images par seconde avec les deux moteurs ; temps de processeur de 6,0 ms par image en WebGPU, 13,0 ms en WebGL.
+- Sur le même téléphone, version du 2 janvier 2027 avant la correction ci-dessous : qualité ultra à 50 images par seconde sous la pluie (université : 8,1 ms de processeur et 17,8 ms de carte graphique par image ; rue de la République : 6,8 et 17,3 ms) ; qualité légère à 60 images par seconde (5,6 et 11,6 ms).
+- Tri par la carte graphique : fait deux fois par image, d'abord contre la profondeur de l'image précédente, puis contre celle de l'image en cours. Sans le second passage, ce qui se découvre en marchant manque pendant une image. La profondeur réduite se lit à partir de la pleine définition : avec des tailles impaires, une lecture proportionnelle tombe une case à côté et fait disparaître des objets visibles.
+- Intérieurs : le sol n'est mouillé que là où le ciel est visible (volume de lumière précalculé) et jamais dans les pièces de la liste `PIECES` de `visite/lumiere.js`. Les menuiseries et grandes vitres des intérieurs (`hall_mobilier`, `hall_mobilier_objet`) arrêtent le promeneur, dans les deux moteurs.
 - Limites : WebGPU occupe encore plus de mémoire que WebGL, car la géométrie des quartiers chargés reste sur la carte. Si WebGPU est absent, la visite s'ouvre en WebGL ; s'il est perdu en route, la page se recharge en WebGL.
 - `&garde` (essais seulement) garde les deux moteurs en vie pour comparer leurs images.
 - `code/voies/essai_webgpu.js` : banc de comparaison des deux moteurs.
