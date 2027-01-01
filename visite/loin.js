@@ -72,9 +72,10 @@ export function matEau(U,BRUIT,nuit){if(_me)return _me;const m=_me=new T.MeshSta
 // caméra miroir sous le plan d'eau
 export class Miroir{constructor(U,niveau){this.U=U;this.n=niveau;this.cam=new T.PerspectiveCamera();this.rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:0});U.ref.value=this.rt.texture;this.b=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1)}
  taille(w,h){this.rt.setSize(Math.max(4,w*Q.miroir|0),Math.max(4,h*Q.miroir|0))}
- rendre(rd,sc,cam,cache){const y=this.n+.02,c=this.cam,S=new T.Matrix4().set(1,0,0,0,0,-1,0,2*y,0,0,1,0,0,0,0,1);cam.updateMatrixWorld();
+ rendre(rd,sc,cam,cache){this.vise(cam);
+  const vis=cache.filter(o=>o.visible);for(const o of vis)o.visible=false;const t=rd.getRenderTarget(),tm=rd.toneMapping;rd.toneMapping=T.NoToneMapping;rd.setRenderTarget(this.rt);rd.clear();rd.render(sc,this.cam);rd.setRenderTarget(t);rd.toneMapping=tm;for(const o of vis)o.visible=true}
+ vise(cam){const y=this.n+.02,c=this.cam,S=new T.Matrix4().set(1,0,0,0,0,-1,0,2*y,0,0,1,0,0,0,0,1);cam.updateMatrixWorld();
   // regard miroir : position et cible symétriques, haut inversé
   const p=new T.Vector3().setFromMatrixPosition(cam.matrixWorld),f=new T.Vector3(0,0,-1).transformDirection(cam.matrixWorld),u=new T.Vector3(0,1,0).transformDirection(cam.matrixWorld);c.position.set(p.x,2*y-p.y,p.z);c.up.set(-u.x,u.y,-u.z).negate();f.y*=-1;c.up.set(u.x,-u.y,u.z);c.lookAt(c.position.clone().add(f));c.projectionMatrix.copy(cam.projectionMatrix);c.near=cam.near;c.far=cam.far;c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert();
   this.U.refM.value.copy(this.b).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-  const pl=new T.Plane(new T.Vector3(0,1,0),-y).applyMatrix4(c.matrixWorldInverse),q=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),P=c.projectionMatrix,e=P.elements,v=new T.Vector4((Math.sign(q.x)+e[8])/e[0],(Math.sign(q.y)+e[9])/e[5],-1,(1+e[10])/e[14]);q.multiplyScalar(2/q.dot(v));e[2]=q.x;e[6]=q.y;e[10]=q.z+1;e[14]=q.w;c.projectionMatrixInverse.copy(P).invert();
-  const vis=cache.filter(o=>o.visible);for(const o of vis)o.visible=false;const t=rd.getRenderTarget(),tm=rd.toneMapping;rd.toneMapping=T.NoToneMapping;rd.setRenderTarget(this.rt);rd.clear();rd.render(sc,c);rd.setRenderTarget(t);rd.toneMapping=tm;for(const o of vis)o.visible=true}}
+  const pl=new T.Plane(new T.Vector3(0,1,0),-y).applyMatrix4(c.matrixWorldInverse),q=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),P=c.projectionMatrix,e=P.elements,v=new T.Vector4((Math.sign(q.x)+e[8])/e[0],(Math.sign(q.y)+e[9])/e[5],-1,(1+e[10])/e[14]);q.multiplyScalar(2/q.dot(v));e[2]=q.x;e[6]=q.y;e[10]=q.z+1;e[14]=q.w;c.projectionMatrixInverse.copy(P).invert()}}

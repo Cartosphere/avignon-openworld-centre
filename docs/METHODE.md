@@ -272,6 +272,18 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 - Mode Photo (touche P) : l'image fixe s'affine pendant quelques secondes, puis s'enregistre.
 - `code/maj.sh` refabrique le secteur centre, `code/maj_est.sh` le quartier des Teinturiers et de l'université, `code/maj_ouest.sh` les allées de l'Oulle, `code/maj_voies.sh sudest|lyon|sudouest|ile|villeneuve|ligne` les trois quartiers le long des voies, les deux carrés de l'île et le quartier de la Ligne.
 
+### Moteur WebGPU (essai)
+
+`?moteur=webgpu` dans l'adresse fait dessiner la visite par WebGPU au lieu de WebGL. Sans ce paramètre, rien ne change. Ajouter `&diag` pour lire le moteur actif, les images par seconde et le temps par image.
+
+- `visite/webgpu.js` : même scène three.js, mêmes effets. `visite/glsl2wgsl.js` traduit les nuanceurs GLSL de la visite en WGSL ; `visite/gpu_tri.js` contient le tri fait par la carte graphique.
+- Les objets immobiles sont réunis par matière et découpés en paquets de 128 triangles. À chaque image, la carte graphique écarte elle-même ce qui est hors champ, de dos, trop loin ou caché, puis dessine. Passants, véhicules et vitres restent dessinés un par un.
+- Anticrénelage 4× (`&msaa=1` pour le couper). Les reflets des vitrines sont refaits une face par image au lieu de six d'un coup.
+- Mesuré sur ordinateur (RTX 2080 Super), palier ultra téléphone, 800×1560, rue de la République, place du Palais et rue des Teinturiers : 6,9 à 9,3 ms par image en WebGL, 3,9 à 4,8 ms en WebGPU. Pire image d'une marche dans un quartier déjà chargé : 36 à 56 ms en WebGL, 15 à 23 ms en WebGPU. Au palier standard, place du Palais, pas de gain de fluidité constaté au premier passage.
+- Non mesuré sur un vrai téléphone.
+- Limites : sol mouillé, nuages de points et mode photo repassent d'eux-mêmes en WebGL. Les deux moteurs coexistent en mémoire : environ 1,65 Go au lieu de 1,5 Go rue de la République, et près de 2 Go après un passage par la pluie. Si WebGPU est absent ou perdu, la visite continue en WebGL.
+- `code/voies/essai_webgpu.js` : banc de comparaison des deux moteurs.
+
 ## Mesure d'audience
 
 `visite/compteur.js` compte les visites avec l'Umami de Cartosphere, sans cookie. Il ne s'active que sur `cartosphere.github.io` : une copie locale ou déposée ailleurs n'envoie rien. Il note aussi le temps de chargement, les lieux choisis dans la liste, la balade, le vélo, les sources et la surprise trouvée.

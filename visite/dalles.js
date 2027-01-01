@@ -6,7 +6,7 @@ export function decode(b){const u=new Uint8Array(b),L=new DataView(b).getUint32(
  if(d.U){const a=plan(u,o,d.U),v=new Float32Array(a.length);for(let i=0;i<a.length;i++)v[i]=a[i]/16384;g.setAttribute('uv',new T.BufferAttribute(v,2))}if(d.N)g.setAttribute('normal',new T.BufferAttribute(plan(u,o,d.N),3,true));if(d.C)g.setAttribute('color',new T.BufferAttribute(plan(u,o,d.C),d.C[1],true));
  const x=plan(u,o,d.I);g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(x):new Uint32Array(x.buffer),1));g.boundingBox=new T.Box3(new T.Vector3(...B.slice(0,3)),new T.Vector3(B[0]+B[3],B[1]+B[4],B[2]+B[5]));g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere());return{m:d.m,g}})}
 const VIDE={};/** libère la copie en mémoire vive une fois la géométrie sur la carte graphique */
-export function allege(g){for(const a of[...Object.values(g.attributes),g.index])a?.onUpload(function(){const C=this.array.constructor;this.array=VIDE[C.name]??=new C(4)})}
+export function allege(g){for(const a of[...Object.values(g.attributes),g.index])a?.onUpload(function(){if(globalThis.GARDE_GPU&&this.array.length>4)this.gpu=this.array;const C=this.array.constructor;this.array=VIDE[C.name]??=new C(4)})}
 export class Dalles{
  constructor(L,poser,oter){this.L=L.map(d=>({...d,e:0}));this.poser=poser;this.oter=oter;this.n=0;this.t=0;this.octets=0;this.max=Q.nom==='leger'?2:4}
  a(x,y){return this.L.find(d=>Math.abs(x-d.x)<=d.t/2&&Math.abs(y-d.y)<=d.t/2)}
