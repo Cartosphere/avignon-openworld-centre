@@ -1,14 +1,15 @@
 // Platanes : tronc court et clair, charpentières ouvertes en éventail, feuillage porté par les branches.
 // Position, hauteur et rayon viennent du LiDAR ; la forme des branches est générée, d'après les photos de la place.
 import * as T from 'three';
-export const estPlatane=w=>w.length===5&&w[3]>11&&w[3]<32&&w[4]>3.4&&w[4]/w[3]>.2;
-export const estJeune=w=>w.length===5&&w[3]>5.2&&w[3]<=11&&w[4]>1.4&&w[4]/w[3]>.19&&w[4]/w[3]<.62;
+/** sixième valeur : bas du houppier au-dessus d'une rue (m), ou -1 pour un arbre ôté */
+const arbre=w=>w.length<7&&!(w[5]<0);export const estPlatane=w=>arbre(w)&&w[3]>11&&w[3]<32&&w[4]>3.4&&w[4]/w[3]>.2;
+export const estJeune=w=>arbre(w)&&w[3]>5.2&&w[3]<=11&&w[4]>1.4&&w[4]/w[3]>.19&&w[4]/w[3]<.62;
 const alea=s=>{let k=(s>>>0)%2147483646+1;return()=>(k=(k*16807)%2147483647)/2147483647};
 /** retire du modèle les anciens troncs des arbres redessinés */
 export function sansTroncs(g,A){const p=g.attributes.position,ix=g.index,K=new Map(),c=8,cle=(i,j)=>i*4096+j;for(const a of A){const i=Math.floor(a[0]/c),j=Math.floor(a[2]/c);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const k=cle(i+u,j+v);K.has(k)?K.get(k).push(a):K.set(k,[a])}}
  const o=[];for(let i=0;i<ix.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),d=ix.getX(i+2),x=(p.getX(a)+p.getX(b)+p.getX(d))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(d))/3;if(!K.get(cle(Math.floor(x/c),Math.floor(z/c)))?.some(q=>Math.hypot(q[0]-x,q[2]-z)<.12+q[3]*.028))o.push(a,b,d)}g.setIndex(o)}
 /** arbre moyen : flèche centrale et branches en spirale */
-function jeune(w){const [X,Y,Z,h,rr]=w,r=alea(Math.abs(X*73856+Z*19349|0)+7),R=Math.min(rr,h*.5),B=[],F=[],rb=.055+h*.0095,yf=Math.max(1.9,h*.26),P=[],q=[],px=r()*6.28;for(let i=0;i<=6;i++){const t=i/6;P.push([X+Math.sin(t*3+px)*.10*t*h*.12,Y-.3+(h*.9+.3)*t,Z+Math.cos(t*3.4+px)*.10*t*h*.12]);q.push(rb*(i?1:1.5)*(1-t)**.8+.014)}B.push([P,q,7]);
+function jeune(w){const [X,Y,Z,h,rr]=w,r=alea(Math.abs(X*73856+Z*19349|0)+7),R=Math.min(rr,h*.5),B=[],F=[],rb=.055+h*.0095,yf=Math.min(h*.6,Math.max(1.9,h*.26,w[5]??0)),P=[],q=[],px=r()*6.28;for(let i=0;i<=6;i++){const t=i/6;P.push([X+Math.sin(t*3+px)*.10*t*h*.12,Y-.3+(h*.9+.3)*t,Z+Math.cos(t*3.4+px)*.10*t*h*.12]);q.push(rb*(i?1:1.5)*(1-t)**.8+.014)}B.push([P,q,7]);
  const n=8+(r()*4|0),a0=r()*6.28;for(let k=0;k<n;k++){const t=k/(n-1),a=a0+k*2.4,y=yf+(h*.80-yf)*t*.95,L=R*(1-.62*t*t)*(.72+r()*.3),v=(y+.3)/(h*.9+.3)*6,i=Math.min(5,v|0),f=v-i,o=P[i].map((c,e)=>c+(P[i+1][e]-c)*f),S=[],u=[],mo=.45+.5*t+r()*.3;for(let e=0;e<=3;e++){const s=e/3;S.push([o[0]+Math.cos(a+s*.25)*L*s,o[1]+L*mo*s,o[2]+Math.sin(a+s*.25)*L*s]);u.push(rb*.45*(1-t*.5)*(1-s)+.012)}B.push([S,u,4]);F.push({p:S[3],r:R*.40,b:1},{p:S[2],r:R*.40,b:.86})}
  F.push({p:[P[6][0],Y+h*.86,P[6][2]],r:R*.36,b:1.08},{p:[P[5][0],Y+h*.7,P[5][2]],r:R*.5,b:.8});return{B,F,R,yf,r}}
 /** squelette : [points, rayons] par branche, et touffes {x,y,z,r} */
@@ -27,7 +28,7 @@ function tube(P,q,n,pos,nor,idx,col,Y,h,te){const b=pos.length/3,t=new T.Vector3
 /** branches regroupées par carrés de 90 m : [BufferGeometry] */
 export function branches(A){const C=new Map();for(const w of A){const k=Math.floor(w[0]/90)+','+Math.floor(w[2]/90);C.has(k)?C.get(k).push(w):C.set(k,[w])}const G=[];for(const l of C.values()){const p=[],n=[],x=[],c=[];for(const w of l){const te=estJeune(w)?[.70,.63,.54]:[1,1,1];for(const [P,q,e] of (w.sq??=squelette(w)).B)tube(P,q,e,p,n,x,c,w[1],w[3],te)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(x);G.push(g)}return G}
 /** brins de feuilles : [x,y,z,taille,[clarté,teinte],hauteur relative] */
-export function brins(A){const O=[];for(const w of A){const {F,r}=w.sq??=squelette(w),[X,Y,Z,h]=w,col=[.86+r()*.34,.35+r()*.65],jn=estJeune(w),nt=jn?Math.round(90+w[4]*w[4]*h*2.6):Math.min(1050,210+h*42),so=F.reduce((s,f)=>s+f.r*f.r,0),yb=Y+h*(jn?.22:.30);
+export function brins(A){const O=[];for(const w of A){const {F,r}=w.sq??=squelette(w),[X,Y,Z,h]=w,col=[.86+r()*.34,.35+r()*.65],jn=estJeune(w),nt=jn?Math.round(90+w[4]*w[4]*h*2.6):Math.min(1050,210+h*42),so=F.reduce((s,f)=>s+f.r*f.r,0),yb=Y+Math.max(h*(jn?.22:.30),w[5]>0?w[5]+.3:0);
   for(const f of F){const n=Math.round(nt*f.r*f.r/so);for(let i=0;i<n;i++){const u=r()*2-1,a=r()*6.28,s=Math.sqrt(1-u*u),d=Math.cbrt(.12+.88*r()),x=f.p[0]+Math.cos(a)*s*f.r*d*1.12,z=f.p[2]+Math.sin(a)*s*f.r*d*1.12;let y=f.p[1]+u*f.r*d*.80-(d>.8&&u<0?r()*.7:0);if(y>Y+h)y=Y+h-r()*.8;if(y<yb)continue;O.push([x,y,z,.62+r()*.50,[col[0]*f.b*(.85+r()*.3),col[1]],(y-yb)/(h*.7)*2-1])}}}return O}
 /** rameau de platane : feuilles palmées à cinq pointes sur une tige */
 export function dessin(){const N=512,k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d'),r=alea(4242);const f=(px,py,l,a,v)=>{x.save();x.translate(px,py);x.rotate(a);x.fillStyle=`rgb(${28+v*.70|0},${30+v*.86|0},${8+v*.36|0})`;x.beginPath();x.moveTo(0,l*.30);for(const [b,d] of[[2.35,.62],[1.95,.42],[1.45,.92],[1.0,.50],[.62,1.0],[.30,.55],[0,1.12],[-.30,.55],[-.62,1.],[-1.0,.50],[-1.45,.92],[-1.95,.42],[-2.35,.62]])x.lineTo(Math.sin(b)*l*d,-Math.cos(b)*l*d+l*.1);x.closePath();x.fill();x.strokeStyle=`rgba(190,200,120,.35)`;x.lineWidth=1.2;x.beginPath();for(const b of[0,.62,-.62,1.45,-1.45]){x.moveTo(0,l*.25);x.lineTo(Math.sin(b)*l*.8,-Math.cos(b)*l*.8+l*.1)}x.stroke();x.restore()};

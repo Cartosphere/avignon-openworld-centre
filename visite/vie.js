@@ -88,21 +88,31 @@ attribute vec2 aU;attribute vec3 aR;attribute vec4 iV;varying vec2 vU;varying ve
 void anime(inout vec3 p,inout vec3 n){vU=aU;vV=iV;vOb=p;if(aR.z>.5){vOb=vec3(p.x,p.y-aR.x,p.z-aR.y);float c=cos(iV.y),s=sin(iV.y);p.yz=vec2(vOb.y*c-vOb.z*s,vOb.y*s+vOb.z*c)+aR.xy;n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}}`;
 const AUTO_F=`
 varying vec2 vU;varying vec3 vOb;varying vec4 vV;uniform vec4 uG,uK;uniform vec3 uPo;float gRu=.34,gMe=0.;vec3 gFe=vec3(0.);
-vec3 carrosse(){float s=vU.x,v=vU.y,x=abs(vOb.x),y=vOb.y,D=uK.x*.5,L=uK.y;vec3 c=pow(vec3(floor(vV.x/65536.),mod(floor(vV.x/256.),256.),mod(vV.x,256.))/255.,vec3(2.2));gRu=.30;gMe=.15;
+vec3 plaque(float h){float u=vOb.x+.26;gRu=.5;gMe=0.;if(u<.035||u>.485)return vec3(.012,.05,.30);float k=floor((u-.05)/.060),f=fract((u-.05)/.060);if(k==2.||k==5.)return abs(h)<.006&&abs(f-.5)<.2?vec3(.05):vec3(.72);float g=step(.42,fract(sin(dot(vec3(k,floor(f*4.),floor((h+.034)/.017)),vec3(12.99,78.2,37.7))+vV.x*.0031)*437.5));return f>.14&&f<.86&&abs(h)<.034&&g>.5?vec3(.07):vec3(.72);}
+vec3 carrosse(){float s=vU.x,v=vU.y,x=abs(vOb.x),y=vOb.y,D=uK.x*.5,L=uK.y,fi=max(.0045,length(fwidth(vOb)))*.8;vec3 c=pow(vec3(floor(vV.x/65536.),mod(floor(vV.x/256.),256.),mod(vV.x,256.))/255.,vec3(2.2));gRu=.24;gMe=.22;
  if(s<-50.){float r=length(vOb.yz);gRu=.9;gMe=0.;if(v<uK.z*.69){float a=abs(fract(atan(vOb.y,vOb.z)/6.28318*5.)-.5)*r*1.26;bool ra=a<.022+.02*r||r<.05||r>uK.z*.60;gRu=ra?.38:.9;gMe=ra?.5:0.;return ra?vec3(.42,.43,.45):vec3(.012);}return vec3(.018);}
  if(s>50.)return c;
  if(v<1.5){gRu=.95;gMe=0.;return vec3(.010);}
  if(v<2.25){gRu=.8;gMe=0.;return vec3(.022);}
  float t=clamp(v-5.,0.,1.);bool cab=s<mix(uG.x-.14,uG.y-.02,t)&&s>mix(uG.z,uG.w,t);
  bool vl=v>5.10&&v<5.94&&cab&&abs(s-uPo.x)>.035,pb=v>6.12&&s<uG.x-.03&&s>uG.y+.02,lu=v>6.15&&s<uPo.z-.0-0.&&false;
- if(vl||pb||(v>6.12&&s<uK.w&&s>uK.w-.30)){gRu=.045;gMe=0.;return vec3(.012,.014,.015);}
+ if(vl||pb||(v>6.12&&s<uK.w&&s>uK.w-.30)){gRu=.04;gMe=.72;return vec3(.085,.098,.104);}
  if(v>5.&&v<5.12&&cab){gRu=.4;return vec3(.02);}
  float j=min(abs(s-uPo.x),min(abs(s-uPo.y),abs(s-uPo.z)));if(v>2.4&&v<5.&&j<.006)return c*.12;
  if(v>4.1&&v<4.35&&(abs(s-uPo.x-.13)<.075||abs(s-uPo.z-.13)<.075)){return c*.35;}
- if(s>D-.40&&v>3.35&&v<4.75&&x>L*.55&&s<D-.03){gRu=.08;gFe=vec3(1.,.93,.80)*vV.z*3.2;float o=length(vec2((x-uK.y*.76)*1.0,(v-4.05)*.16));return o<.085?vec3(.62,.64,.66):vec3(.05,.055,.06);}
- if(s<-D+.24&&v>3.3&&v<5.2&&x>L*.60){gRu=.12;gFe=vec3(1.,.03,.015)*(vV.z*.55+vV.w*2.2);return vec3(.30,.008,.008);}
- if(s>D-.30&&abs(y-.45)<.052&&x<.26){gRu=.5;return vec3(.72);}if(s>D-.10){if(y<.60&&y>.30&&x<L*.62){gRu=.6;gMe=0.;return vec3(.015)*(1.+step(.5,fract(y*28.)));}}
- if(s<-D+.10&&abs(y-.62)<.055&&x<.26){gRu=.5;return vec3(.72);}
+ if(s>D-.40&&v>3.35&&v<4.75&&x>L*.55&&s<D-.03){gRu=.08;gFe=vec3(1.,.93,.80)*vV.z*3.2;float o=min(length(vec2(x-L*.72,(v-4.05)*.16)),length(vec2(x-L*.88,(v-4.10)*.16)));gMe=.6;if(o<.058)return vec3(.66,.68,.70)*(.55+.45*smoothstep(.012,.05,o));if(abs(v-3.52)<.06)return vec3(.42,.43,.45);return vec3(.045,.05,.055);}
+ if(s<-D+.24&&v>3.3&&v<5.2&&x>L*.60){gRu=.12;gFe=vec3(1.,.012,.006)*(vV.z*.55+vV.w*1.2);if(v>3.86&&v<4.10){gFe*=.15;return vec3(.50,.50,.49);}float b=abs(fract(v*4.5)-.5)*2.;return mix(vec3(.085,.003,.003),vec3(.36,.012,.010),smoothstep(.12,.5,b));}
+ if(s>D-.30&&abs(y-.45)<.052&&x<.26)return plaque(y-.45);if(s>D-.10){if(y<.60&&y>.30&&x<L*.62){gRu=.6;gMe=0.;return vec3(.015)*(1.+step(.5,fract(y*28.)));}}
+ if(s<-D+.14&&abs(y-.62)<.052&&x<.26)return plaque(y-.62);
+ // hayon, pare-chocs, capot : joints de tôle ; poussière en bas de caisse
+ if(s<-D+.16&&abs(y-.62)<.075&&x<.30)return c*.22;
+ float l=9.;if(s<-D+.5){l=min(l,abs(y-.49));if(y>.49&&v<6.1)l=min(l,abs(x-L*.585));}
+ if(s>uG.x+.03&&v>4.6){if(s<D-.25)l=min(l,abs(x-L*.80));if(x<L*.80)l=min(l,abs(s-D+.25));}
+ if(s>D-.45&&v<4.6)l=min(l,abs(y-.58)+step(x,L*.5)*9.);
+ c*=1.-.80*(1.-smoothstep(fi*.5,fi*1.3,l))*clamp(.011/fi,.12,1.);
+ if(s<-D+.35&&y<.36&&x<L*.8){gRu=.8;gMe=0.;return vec3(.020);}
+ if(abs(s)<D-.42)c*=1.-.16*(1.-smoothstep(.0,.16,abs(v-3.45)))*step(v,3.45)+.05*(1.-smoothstep(.0,.16,abs(v-3.6)));
+ float sa=(.25+.75*fract(vV.x*.00137+vV.y*.31))*smoothstep(.72,.22,y);c=mix(c,vec3(.19,.165,.13),sa*.42);gRu=mix(gRu,.75,sa*.6);gMe*=1.-sa*.7;
  return c;}`;
 // ombre portée : la silhouette couchée sur le sol suivant le soleil, effacée là où la ville fait déjà de l'ombre
 const uRe={value:new T.Vector2(1,1)},taille=r=>{const c=r.getRenderTarget();c?uRe.value.set(c.width,c.height):r.getDrawingBufferSize(uRe.value)};

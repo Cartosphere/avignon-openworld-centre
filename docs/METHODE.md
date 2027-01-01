@@ -138,7 +138,7 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 
 ### Revêtements des rues
 
-`code/src/revet.py` donne à chaque rue un profil parmi 14 : enrobé et trottoirs clairs, ruelle bordée de pierre, caniveau central, pavés entre trottoirs de dalles, dalles blondes à bandes sombres, etc. Les sources sont prises dans cet ordre :
+`code/src/revet.py` donne à chaque rue un profil parmi 15 : enrobé et trottoirs clairs, ruelle bordée de pierre, caniveau central, pavés entre trottoirs de dalles, dalles blondes à bandes sombres, etc. Les sources sont prises dans cet ordre :
 
 1. Photos Panoramax : 301 vues lues rue par rue, soit 137 rues et environ 53 % du linéaire. Une rue qui change de revêtement a plusieurs profils.
 2. Étiquettes OpenStreetMap (`surface`, `highway`), puis type de voie, pour le reste.
@@ -146,9 +146,9 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 
 Le résultat est une image par secteur (`visite/data/profil.png` : profil, distance à l'axe, distance au bord), dessinée à l'affichage par `visite/revet.js`. 31 vues ont été comparées à leur photo. Les largeurs, les joints, les reprises d'enrobé et les regards sont interprétés.
 
-Raccords entre deux sols : `code/src/joints.py` lisse les frontières de ces images, fond les éclats de moins de 7 m² dans leur voisinage et calcule la distance à chaque frontière (`visite/data/joint.webp`, une image par secteur). L'affichage y pose un rang de pierre entre deux revêtements, ou une bordure contre la terre et l'herbe. Le tracé suit les données ; le rang de pierre et la bordure sont un choix de dessin, pas un relevé.
+Raccords entre deux sols : `code/src/joints.py` lisse les frontières de ces images, fond les éclats de moins de 7 m² dans leur voisinage et calcule la distance à chaque frontière (rangée avec le revêtement dans `visite/data/pave.webp`, une image par secteur ; ce fichier remplace `pave.png` et `joint.webp`). L'affichage y pose un rang de pierre entre deux revêtements, ou une bordure contre la terre et l'herbe. Le tracé suit les données ; le rang de pierre et la bordure sont un choix de dessin, pas un relevé. Hors du centre, la chaussée en enrobé des voies publiques a une bordure et un trottoir plus clair (profil 15) : contour de la chaussée issu des données, teinte du trottoir et dessin de la bordure choisis. `joints.py` passe en dernier, après `revet.py` et les scripts qui retouchent `pave.png`.
 
-Mains courantes des escaliers : posées seulement sur la partie en pente, car OpenStreetMap prolonge l'escalier jusqu'à l'axe de la rue et la rampe barrait la chaussée (`code/src/escaliers.py`). Feuillages : `code/src/arbres_voie.py` réduit ou retire ceux qui pendaient dans la chaussée, à relancer après chaque export.
+Mains courantes des escaliers : posées seulement sur la partie en pente, car OpenStreetMap prolonge l'escalier jusqu'à l'axe de la rue et la rampe barrait la chaussée (`code/src/escaliers.py`). Feuillages : `code/src/arbres_voie.py` relève le bas du feuillage au-dessus des chaussées et des trottoirs, resserre les arbustes et replante au bord du trottoir les troncs tombés dans une chaussée ; 10 arbres sans place libre sont retirés. À relancer après chaque export. Les positions d'`arbres.json` sont celles de la page : repère de la ville entière, tourné de 1,3° par rapport au Lambert-93, sans décalage de secteur.
 
  Les cartes OpenWorld France gardent l'ancien sol.
 
@@ -157,7 +157,7 @@ Mains courantes des escaliers : posées seulement sur la partie en pente, car Op
 - Silhouettes (`code/src/passants.py` -> `visite/data/passants.bin`) : six modèles imaginaires, aucune personne réelle, en deux niveaux de détail. Visages, cheveux et tissus sont colorés dans la page (`visite/vie.js`).
 - Passants : 850 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette, hors talus, pelouses et massifs (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
 - Voitures : 49 itinéraires selon les sens de circulation d'OpenStreetMap, 547 places tirées des parkings et du stationnement cartographiés. Elles freinent devant le visiteur, les passants, le tram et les autres voitures.
-- Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel.
+- Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel ; les signes des plaques sont illisibles.
 - Deux cases du panneau « Lumière » les masquent. Les cartes OpenWorld France n'en ont pas.
 
 ### Carrousel de la place de l'Horloge

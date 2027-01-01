@@ -4,12 +4,11 @@ export const PROFILS={a:{value:Array.from({length:16},()=>new T.Vector4())},b:{v
 export async function charge(u){const j=await fetch(u).then(r=>r.json());for(const [k,[,c,b,f,x,p,l]] of Object.entries(j.profils)){PROFILS.a.value[k].set(c,b,f,x);PROFILS.b.value[k].set(p,l,0,0)}}
 export const PROFIL=`
 uniform highp sampler2D uPF;uniform vec4 uPA[16],uPB[16];
-uniform sampler2D uJT;
-// frontière lissée entre deux revêtements (joint.webp) : parmi les quatre cases voisines, celle dont la matière couvre ce point
+// frontière lissée entre deux revêtements (pave.webp) : parmi les quatre cases voisines, celle dont la matière couvre ce point
 /* jU : 1 là où la direction du raccord est franche, 0 où elle change ; jW : largeur d'un pixel au sol (m) */float jU=1.,jW=.01;
 struct Lim{vec2 pa;float id;float d;float k;float s;};
 Lim limite(vec2 u){ivec2 n=textureSize(uP,0);vec2 p=u*vec2(n)-.5,f=fract(p);ivec2 i=ivec2(floor(p)),m=n-1;vec3 a[4];vec2 j[4];float cr[4];vec4 w=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
- for(int q=0;q<4;q++){ivec2 c=clamp(i+ivec2(q&1,q>>1),ivec2(0),m);a[q]=vec3(texelFetch(uP,c,0).rg,texelFetch(uPF,c,0).r);if(a[q].z>.02)a[q].x=.5;vec2 z=texelFetch(uJT,c,0).rg*255.;float v=floor(z.x+.5),k=floor(v/64.);cr[q]=floor(z.y/15.+.5);j[q]=vec2((v-k*64.)*.01,k);}
+ for(int q=0;q<4;q++){ivec2 c=clamp(i+ivec2(q&1,q>>1),ivec2(0),m);vec3 z=texelFetch(uP,c,0).rgb*255.;float mt=floor((z.r+.5)/18.);a[q]=vec3(mt*30./255.,z.g/255.,texelFetch(uPF,c,0).r);if(a[q].z>.02)a[q].x=.5;float v=floor(z.b+.5),k=floor(v/64.);cr[q]=floor(z.r+.5-mt*18.);j[q]=vec2((v-k*64.)*.01,k);}
  float b=-9.,kk=0.;int o=0;for(int q=0;q<4;q++){float v=0.;vec4 t;for(int r=0;r<4;r++){t[r]=all(lessThan(abs(a[q]-a[r]),vec3(.01)))?j[r].x:-j[r].x;v+=w[r]*t[r];}if(v>b){b=v;o=q;}if(j[q].x<.4)kk=max(kk,j[q].y);}
  jU=(cr[0]==cr[1]&&cr[1]==cr[2]&&cr[2]==cr[3])?1.:0.;jW=dot(fwidth(u),vec2(n))*.25;
  float c=0.;if(kk>.5)for(int q=0;q<4;q++)if(c<.5&&j[q].y>.5)c=cr[q];if(c<.5)c=cr[o];for(int q=0;q<4;q++)if(c<.5)c=cr[q];return Lim(a[o].xy,a[o].z,max(b,0.),kk,c<.5?-1.:(c-1.)*.19635);}
@@ -21,6 +20,7 @@ float couche(float ty){return ty<1.5?3.:ty<2.5?0.:ty<3.5?1.:ty<4.5?2.:ty<5.5?5.:
 // filets, caniveau, bandes sombres, damier, plaques de fonte et reprises d'enrobé par-dessus la matière de base
 void compose(inout vec3 t,inout vec2 nn,inout float ru,vec3 pf,vec2 rl,float ty,float pr,float lg){int k=int(pf.x);vec4 A=uPA[k],B=uPB[k];float e=pf.z,d=abs(pf.y);
  if(ty<1.5)t*=.62;
+ /* trottoir des grandes voies : enrobé plus clair, fondu dans le sol au-delà de l'emprise connue */if(k==15)t*=mix(vec3(1.),vec3(1.78,1.64,1.42),smoothstep(0.,.05,e)*(1.-smoothstep(2.3,3.1,e)));
  if(ty>6.5&&ty<7.5){t*=vec3(1.17,1.06,.87);ru=.42;}
  if(ty>8.5){vec2 q=abs(fract(rl/2.7)-.5)*2.;float m=max(q.x,q.y),b=floor(m*4.+.35),n=mod(b,2.),j=vn(floor(rl/.3)*7.1);t=mix(vec3(.60,.56,.48),vec3(.075,.078,.082),n)*(.84+.3*j);ru=.5;vec2 g=abs(fract(rl/.3)-.5);t*=1.-.4*smoothstep(.46,.49,max(g.x,g.y))*pr;}
  if(e<-.25&&(ty<1.5||(ty>5.5&&ty<6.5))){

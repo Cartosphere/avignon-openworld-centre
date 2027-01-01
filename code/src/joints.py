@@ -1,14 +1,15 @@
 """Frontières entre revêtements : lignes lissées au centimètre, petites taches absorbées, joint de pierre ou bordure là où deux matières se rencontrent.
-usage : joints.py centre est ...   lit joints/brut/<secteur>/{pave,profil,masque}.png, écrit pave.png, profil.png et joint.webp
-joint.webp (gris) : 2 bits de genre (0 rien, 1 rang de pierre, 2 bordure contre la terre ou l'herbe), 6 bits de distance à la frontière (cm)"""
+usage : joints.py centre est ...   lit joints/brut/<secteur>/{pave,profil,masque}.png, écrit pave.webp et profil.png
+pave.webp : R matière (0-9) x 18 + direction du raccord (0 aucune, 1-16), G sens de pose, B 2 bits de genre (0 rien, 1 rang de pierre, 2 bordure contre la terre ou l'herbe) et 6 bits de distance à la frontière (cm)
+Le profil 12 (grande voie en enrobé) devient 15 en ville, le long des voies publiques : bordure de trottoir au bord de la chaussée relevée, absente des allées de parking."""
 from PIL import Image
 import sys,json,pickle,os,numpy as np,cv2
 from concurrent.futures import ThreadPoolExecutor as TP
-K=4;PAD=48;TT=352;PM=4;cv2.setNumThreads(2)
+SERVICE=6;K=4;PAD=48;TT=352;PM=4;cv2.setNumThreads(2)
 PR=json.load(open('site/data/profils.json',encoding='utf8'))['profils'];CE=np.zeros(64,'u1');BO=CE.copy()
 for k,(n,a,b,*_) in PR.items():CE[int(k)]=a;BO[int(k)]=b
 FAM=np.array([0,1,2,3,4,5,6,3,8,9,0,0,0,0,0,0],'u1');TENDRE=np.isin(np.arange(16),(0,5,8))
-CAMPAGNE={'ile','villeneuve'}
+CAMPAGNE={'ile','villeneuve'};NV=dict(centre=(0,0),gare=(-50,-742),est=(734,-350),ouest=(-742,-50),sudest=(734,-1134),lyon=(1518,-350),sudouest=(-834,-834),ile=(42,742),villeneuve=(-742,734),ligne=(734,434));RUES=json.load(open('site/data/auto.json',encoding='utf8'))['rues']
 def proche(ok,*A):
     """chaque case vide prend la valeur de la case remplie la plus proche"""
     if ok.all():return A
@@ -16,6 +17,11 @@ def proche(ok,*A):
 def secteur(S):
     B='joints/brut/%s/'%S;O='site/data/'+('' if S=='centre' else S+'/');P=cv2.imread(B+'pave.png');F=cv2.imread(B+'profil.png');M=cv2.imread(B+'masque.png').astype('f4')/255;N=P.shape[0];H=N/8
     ID=(F[...,2]/10).round().astype('u1');TY=(P[...,2]/30).round().astype('u1');AN=P[...,1].copy();m=cv2.resize(M,(N,N),interpolation=cv2.INTER_CUBIC);m=cv2.GaussianBlur(m,(0,0),2.5);vert,enr,pav=m[...,1],m[...,0],m[...,2]
+    if S not in CAMPAGNE: # voies publiques et allées de service : la plus proche, à largeur égale, dit s'il y a une bordure
+        dv=[np.ones((N,N),'u1') for _ in range(2)]
+        for r in RUES:
+            q=np.cumsum(np.array(r[5:]).reshape(-1,2),0)/10-np.array(NV[S]);cv2.polylines(dv[int(r[0]==SERVICE)],[np.round(np.c_[(q[:,0]+H)*PM-.5,(H-q[:,1])*PM-.5]).astype('i4')],False,0,max(1,int(r[2]*PM)))
+        dv=[cv2.distanceTransform(d,cv2.DIST_L2,5) for d in dv];ID[(ID==12)&(dv[0]<=dv[1])&(dv[0]<8*PM)]=15
     # le sol sans revêtement déclaré reçoit ici sa matière (herbe et roche restent au masque)
     lib=(ID==0)&(TY==0)&(vert<.45);TY[lib&(enr>.5)]=1;TY[lib&(enr<=.5)&(pav>.5)]=2
     bat=np.zeros((N,N),'u1');D='data/' if S=='centre' else S+'/data/'
@@ -74,8 +80,8 @@ def secteur(S):
         c=cv2.GaussianBlur(c.astype('f4'),(0,0),1.);gx,gy=cv2.Sobel(c,cv2.CV_32F,1,0),-cv2.Sobel(c,cv2.CV_32F,0,1);b=lambda q:cv2.GaussianBlur(q*w,(0,0),4.);a=.5*np.arctan2(2*b(gx*gy),b(gx*gx)-b(gy*gy))+np.pi/2
         return (np.round((a%np.pi)/np.pi*16)%16).astype('u1')+1
     G=np.where((di<.34)&(J>0),sens(di,1.),np.where((nID>0)&(e>-.2)&(e<.6),sens(e,np.exp(-(e/.5)**2).astype('f4')),0)).astype('u1');G[dedans]=0;JT=np.dstack([np.zeros_like(JT),G*15,JT])
-    for n,I in(('pave',P2),('profil',F2)):cv2.imwrite(O+n+'.png',I,[cv2.IMWRITE_PNG_COMPRESSION,9])
-    Image.fromarray(JT[...,::-1].copy()).save(O+'joint.webp',lossless=True,quality=75,method=4,exact=True) # sans perte, deux fois plus léger que le PNG
-    v=~dedans;print(S,N,'étiquettes',len(u),'| cases changées %.1f %%'%(100*((nID!=ID0)|(nTY!=TY0))[v].mean()),'| frontières m : pierre %.0f, bordure %.0f'%tuple(((J==k)&(di<.125)&v).sum()/PM/PM/.25 for k in(1,2)),'|',*(os.path.getsize(O+n)//1024 for n in('pave.png','profil.png','joint.webp')),'Ko',flush=True)
+    cv2.imwrite(O+'profil.png',F2,[cv2.IMWRITE_PNG_COMPRESSION,9]);TYF=(P2[...,2]/30.).round().astype('u1');assert TYF.max()<10;Q=np.dstack([TYF*18+G,P2[...,1],JT[...,2]])
+    Image.fromarray(Q.copy()).save(O+'pave.webp',lossless=True,quality=75,method=4,exact=True) # sans perte, deux fois plus léger que le PNG
+    v=~dedans;print(S,N,'étiquettes',len(u),'| cases changées %.1f %%'%(100*((nID!=ID0)|(nTY!=TY0))[v].mean()),'| frontières m : pierre %.0f, bordure %.0f'%tuple(((J==k)&(di<.125)&v).sum()/PM/PM/.25 for k in(1,2)),'|',*(os.path.getsize(O+n)//1024 for n in('pave.webp','profil.png')),'Ko',flush=True)
 if __name__=='__main__':
     for s in sys.argv[1:]:secteur(s)
