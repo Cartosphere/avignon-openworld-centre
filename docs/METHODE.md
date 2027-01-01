@@ -64,6 +64,13 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - Non fait : circulation propre au quartier. Les feux changent, mais aucune voiture ne roule sur ce boulevard.
 - Reconstruction : `code/sol_voies.sh ligne`, puis `code/maj_voies.sh ligne`. Le bac se refait par `python src/bateaux.py site/data`.
 
+## Mobilier et reprises de détail
+
+- `visite/mobilier.js` : conteneurs, lanternes, lampadaires, bancs, corbeilles, bornes, arceaux, chaises, tables et coffrets redessinés en détail. Mêmes emplacements qu'avant. Formes génériques, sans marque ; ce ne sont pas des relevés. Sur téléphone, chaises et tables restent simples.
+- Haut de la rue de la Vieille Juiverie (`code/src/juiverie.py`) : un mur de soutènement et une rampe remplacent un talus qui n'existait pas. Tracé et altitudes lus sur les points LiDAR HD : rue à 30,4 m, rampe de 30,7 à 33,9 m, parapet de 1,05 m. Revêtement de la rampe supposé.
+- Cathédrale : le portail sous le grand arc est dégagé ; un volume de remplissage le masquait. Le point de vue du parvis n'est plus dans le calvaire.
+- Rue des Teinturiers : les bancs de pierre sont contre le parapet, hors de la chaussée. Leurs emplacements restent supposés.
+
 ## Conduite, feux et stops
 
 - `visite/auto.js` : habitacle et conduite. `visite/data/auto.json` (2 860 rues, 279 km, par `code/voies/auto.py`) porte les sens uniques et les vitesses d'OpenStreetMap.
@@ -74,6 +81,7 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - `visite/sons.js` synthétise moteur, portière et klaxons. Une case « Sons » les coupe dans les réglages.
 - La voiture freine seule devant un véhicule ou un passant. Elle ne sort pas des rues ouvertes aux voitures. Sa vitesse suit la limite de la rue ; Maj permet de la dépasser de 60 %.
 - Axes recalés : certains axes d'OpenStreetMap longent un mur ou un rebord dans la maquette (rue de la Vieille Juiverie, par exemple). `code/voies/releve_couloir.js` relève tous les 2 m les positions où la voiture tient, puis `code/voies/couloir.py` recale l'axe : 134 rues sur 1 549. Les ponts gardent leur axe.
+- Lignes de voies : `visite/marquage.js`, données `visite/data/marquage.json` calculées par `code/voies/marquage.py`. 1 703 traits sur les axes dont OpenStreetMap donne le nombre de voies ou la bande cyclable. Rythme réglementaire (3 m peints, 10 m de vide entre voies ; 3 m et 1,33 m le long des bandes cyclables). La position exacte des lignes n'est pas relevée : elle se déduit de l'axe et d'une largeur de voie supposée.
 - La voiture ne se gare que là où ses roues sont à plat et où elle peut avancer de 5 m, sans borne ni voiture garée. Si elle reste coincée 3 s alors qu'on accélère, elle est remise dans la rue.
 - Essai de toutes les rues : `code/voies/essai_rues.js`.
 - Essai : `code/voies/essai_auto.js` conduit la voiture seule d'un point à un autre.
@@ -143,7 +151,7 @@ Le résultat est une image par secteur (`visite/data/profil.png` : profil, dista
 - Silhouettes (`code/src/passants.py` -> `visite/data/passants.bin`) : six modèles imaginaires, aucune personne réelle, en deux niveaux de détail. Visages, cheveux et tissus sont colorés dans la page (`visite/vie.js`).
 - Passants : 850 trajets calculés sur les trottoirs, places et rues piétonnes de la maquette, hors talus, pelouses et massifs (`code/src/vie1.py`, `vie2.py`). Affluence selon l'heure, moindre sous la pluie et la neige. Clients assis sur les chaises des terrasses.
 - Voitures : 49 itinéraires selon les sens de circulation d'OpenStreetMap, 547 places tirées des parkings et du stationnement cartographiés. Elles freinent devant le visiteur, les passants, le tram et les autres voitures.
-- Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel. Les feux tricolores ne sont pas simulés.
+- Personnages, véhicules, trajets et densité sont inventés. Aucune marque, aucun comptage réel.
 - Deux cases du panneau « Lumière » les masquent. Les cartes OpenWorld France n'en ont pas.
 
 ### Carrousel de la place de l'Horloge

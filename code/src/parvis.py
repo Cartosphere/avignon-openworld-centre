@@ -49,7 +49,9 @@ def calvaire(s,zg,vis):
         t_=np.pi/4+a*np.pi/2;d=np.array([np.cos(t_),np.sin(t_)]);p=c+d*2.9;boite(s,'taille',p,d,.36,.36,z,z+.22);boite(s,'taille',p,d,.28,.28,z+.22,z+1.3);boite(s,'taille',p,d,.36,.36,z+1.3,z+1.44,True);statue(L,p,z+1.44,1.35,PI,vis,np.array([-d[1],d[0]]),g)
     # lanternes sur consoles
     for sg in(-1,1):
-        p=c+v*sg*1.75;L.tube([[*(c+v*sg*.76),z+1.6],[*(c+v*sg*1.3),z+1.75],[*p,z+2.2]],.03,FER,5 if vis else 3);L.rev(p,[(.09,z+2.2),(.2,z+2.75),(.22,z+2.78),(.06,z+3.05),(0,z+3.15)],6,(.10,.10,.10))
+        p=c+v*sg*1.75;L.tube([[*(c+v*sg*.76),z+1.6],[*(c+v*sg*1.3),z+1.75],[*p,z+2.2]],.03,FER,5 if vis else 3);L.rev(p,[(.02,z+2.14),(.06,z+2.18),(.11,z+2.22),(.11,z+2.25)],6,FER);L.rev(p,[(.095,z+2.25),(.175,z+2.68)],6,(.62,.57,.46));L.rev(p,[(.21,z+2.68),(.215,z+2.71),(.14,z+2.82),(.07,z+2.88),(.07,z+2.93),(.02,z+3.0),(0,z+3.08)],6,FER)
+        for q_ in range(6 if vis else 0):
+            w_=np.array([np.cos(q_*np.pi/3),np.sin(q_*np.pi/3)]);L.poutre([*(p+w_*.10),z+2.24],[*(p+w_*.182),z+2.69],.016,.016,FER)
     R=2.85;m=88 if vis else 20;T=np.arange(m)*2*np.pi/m;P=[c+R*np.array([np.cos(x),np.sin(x)]) for x in T]
     for i in range(m):
         a,b=P[i],P[(i+1)%m];L.poutre([*a,z],[*a,z+1.12],.024,.024,FER)

@@ -17,7 +17,7 @@ from shapely import affinity
 REM=[g for q in f if q['properties']['nature_detaillee']=='Rempart' for g in [L2(q).intersection(box(-349.5,-349.5,349.5,349.5))] if not g.is_empty and g.length>3];REM=[h for g in REM for h in getattr(g,'geoms',[g])]
 SOUT=[h for q in f if q['properties']['nature_detaillee']=='Mur de soutènement' or q['properties']['nature']=='Mur de soutènement' for g in [L2(q).intersection(box(-349,-349,349,349))] if not g.is_empty for h in getattr(g,'geoms',[g])]
 # --- terrain
-import quai_ligne as QL_;T=QL_.terrain(T,0,0);v,F=T['v'].astype('f8'),T['f']
+import quai_ligne as QL_;T=QL_.terrain(T,0,0);import juiverie as JU_;T=JU_.terrain(T);v,F=T['v'].astype('f8'),T['f']
 import escaliers as ES;v,F=ES.creuse(v,F,B,350,.9 if 'owf' in sys.argv else .4)
 o=np.lexsort((v[:,0],));UVS=lambda v:np.c_[(v[:,0]+430)/800,(v[:,1]+420)/900];s.add('sol',v,F,UVS(v))
 if 'owf' not in __import__('sys').argv: # lisière du sol : bande de 60 cm légèrement plus basse, pour raccorder les deux secteurs

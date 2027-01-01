@@ -110,7 +110,7 @@ def place(s,z,texte,B,INST,pose):
     r=np.random.default_rng(8);x=st(-258)
     AR=[Point(a[0],a[1]) for a in TRONCS]
     while x<st(4):
-        p=ent(RG,np.array([x]))[0]+ent(G,np.array([x]))[0]*r.uniform(1.35,2.1);u=ent(D,np.array([x]))[0]
+        p=ent(RG,np.array([x]))[0]+ent(G,np.array([x]))[0]*r.uniform(.74,.96);u=ent(D,np.array([x]))[0]
         if CANAL.distance(pt(p))<2.4 and all(q.distance(pt(p))>1.5 for q in AR) and bat.distance(pt(p))>1.2 and not(st(-117)<x<st(-97)) and not(st(-221)<x<st(-212)) and TOUT.distance(pt(p))>1:
             an=r.normal(0,.09);c,s_=np.cos(an),np.sin(an);u=np.array([c*u[0]-s_*u[1],s_*u[0]+c*u[1]]);z0=z(*p);t=r.uniform(.80,.94);L=r.uniform(.42,.85);h=r.uniform(.40,.54);pierre_antique(s,p,u,L,r.uniform(.21,.30),z0-.1,z0+h,(t*.95,t*.87,t*.72),r)
         x+=r.uniform(4.4,8.5)

@@ -13,7 +13,7 @@ def bloc(s,s0,s1,d0,d1,z,ouv={},corn=True):
     """volume à murs droits ; ouv={'n':[...],'s':[...]} baies cintrées (position, demi-largeur, bas, haut)"""
     c={'s':((s0,d0),(s1,d0)),'e':((s1,d0),(s1,d1)),'n':((s1,d1),(s0,d1)),'o':((s0,d1),(s0,d0))}
     for k,(a,b) in c.items():
-        mur(s,'pierre',P(*a),P(*b),B0,z,[arc(x,w,zb,zh-w,0,8) for x,w,zb,zh in ouv.get(k,())],ep=.55)
+        mur(s,'pierre',P(*a),P(*b),B0,z,[arc(x,w,zb,zh-w,0,8) for x,w,zb,zh in ouv.get(k,())],ep=.55,fond=None if k=='o' else 'sombre')
         if corn:m=(np.array(a)+b)/2;l=np.hypot(b[0]-a[0],b[1]-a[1])/2;boite(s,'pierre',P(*m),(U if k in'sn' else V),l+.18,.2,z-.32,z,True)
 def plat(s,s0,s1,d0,d1,z,mat='toit'):face(s,mat,[[*P(s0,d0),z],[*P(s1,d0),z],[*P(s1,d1),z],[*P(s0,d1),z]],[0,0,1])
 def pente(s,s0,s1,d0,d1,z0,z1,mat='toit'):
@@ -31,7 +31,7 @@ def contreforts(s,X,d,sg,z,l=.55,e=.8):
         for q in(-l,l):T=np.array([[*P(x+q,d+sg*e),z-1.4],[*P(x+q,d),z-1.4],[*P(x+q,d),z-.5]]);s.tri('pierre',T,[[0,1,2],[0,2,1]])
 def cathedrale(s,leger=False):
     # porche : toit de pierre à deux pans, baie latérale (la façade à colonnes est dans horloge.porche)
-    bloc(s,-11.9,-5.4,-5.4,5.4,53.4,{'s':[(3.2,1.05,45.6,49.8)],'n':[(3.3,1.05,45.6,49.8)]});nef(s,-12.1,-5.4,-5.4,5.4,53.5,56.6,(0,0),'pierre')
+    bloc(s,-11.9,-5.4,-5.4,5.4,53.4,{'s':[(3.2,1.05,45.6,49.8)],'n':[(3.3,1.05,45.6,49.8)],'o':[(3.62,2.75,44.8,52.5)]});nef(s,-12.1,-5.4,-5.4,5.4,53.5,56.6,(0,0),'pierre')
     # massifs de part et d'autre du clocher, puis étage bas
     bloc(s,-6.1,-1.2,5.7,9.3,64.2);plat(s,-6.1,-1.2,5.7,9.3,64.2,'pierre');bloc(s,-6.1,-1.2,-9.3,-5.7,64.2);plat(s,-6.1,-1.2,-9.3,-5.7,64.2,'pierre')
     for d,sg in((-9.3,-1),(9.3,1)):boite(s,'pierre',P(-3.65,d+sg*.12),U,2.6,.14,55.6,55.95,True)

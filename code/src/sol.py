@@ -258,6 +258,8 @@ def place(s,vit,leger):
     import verger as VG
     from prim import boite
     RU=lit('data/ruptures.pkl');n=0;L=VG.Lot()
+    if not GARE:
+        import juiverie;RU=juiverie.ruptures(RU)
     for l in RU.values():
         if l['t']=='marches':n+=marches(s,l,leger)
         elif l['t']=='mur':
