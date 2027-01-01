@@ -1,6 +1,6 @@
 # Avignon en 3D, à hauteur de piéton
 
-**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied ou à vélo, de jour comme de nuit. La ville se charge au fil de la marche. Place de l'Horloge : environ 104 Mo sur ordinateur, 46 Mo sur téléphone. Les relevés 3D s'ajoutent quand on s'en approche : jardin du Rocher des Doms (44 Mo, ou 22 Mo sur téléphone) et Villa Créative (37 Mo, ou 10 Mo).
+**[Ouvrir la visite dans le navigateur](https://cartosphere.github.io/avignon-openworld-centre/)** : à pied, à vélo ou en voiture, de jour comme de nuit. La ville se charge au fil de la marche. Place de l'Horloge : environ 104 Mo sur ordinateur, 46 Mo sur téléphone. Les relevés 3D s'ajoutent quand on s'en approche : jardin du Rocher des Doms (44 Mo, ou 22 Mo sur téléphone) et Villa Créative (37 Mo, ou 10 Mo).
 
 ![Palais des Papes](docs/images/palais.jpg)
 
@@ -23,6 +23,8 @@ Volumes et hauteurs viennent du LiDAR HD de l'IGN. 911 façades sont redessinée
 Le pont de l'Europe est modelé d'après le LiDAR HD et le [diagnostic publié par le Cerema](https://piles.cerema.fr/IMG/pdf/diagnostic_pont_de_l_Europe_cle26dc73.pdf) ; on le traverse à pied et on passe dessous. En aval, le pont ferroviaire à treillis est modelé d'après le LiDAR HD ; il fait partie du décor lointain et ne se parcourt pas.
 
 L'île de la Barthelasse se parcourt en entier : deux carrés détaillés, face au palais et à Villeneuve-lès-Avignon, et le reste en version simplifiée (relief, routes, haies et vergers relevés ; bâtiments réduits à des volumes). Le pont du Royaume mène à la Tour Philippe-le-Bel ; le milieu de son profil, l'épaisseur du tablier et les piles sont supposés.
+
+La voiture se conduit librement dans les rues qui lui sont ouvertes. Feux, stops, cédez-le-passage et sens uniques viennent d'OpenStreetMap ; la durée des feux est supposée. La circulation les respecte. Les passants attendent au bord, contournent les obstacles et regardent le visiteur ; ces comportements sont imaginés, pas mesurés.
 
 Au nord-est, le quartier de la Ligne : portes de la Ligne et Saint-Joseph, poterne Saint-Lazare, quai bas et ses escaliers. Les portes se traversent à pied. Tracés et hauteurs viennent de la BD TOPO et du LiDAR HD ; l'intérieur des passages et les garde-corps sont estimés. Treize lampadaires et quinze bateaux amarrés (hôtel-restaurant, péniches d'habitation, vedettes) sont placés d'après l'orthophoto IGN ; feux et panneaux viennent de relevés sur photos Panoramax, à 1 ou 2 m près. Le bac du Rocher des Doms relie le quai à la Barthelasse : on peut monter à bord. Sa cadence et la durée des feux sont supposées.
 

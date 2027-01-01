@@ -24,14 +24,14 @@ if(uMt.x+uMt.y>.001){mat3 mV=transpose(mat3(viewMatrix));vec3 mW=mV*(-vViewPosit
 #include <lights_physical_fragment>`;
 // ---------- flaques et chaussée mouillée : la scène déjà rendue sert de miroir, la sonde de rue prend le relais hors champ
 export class Mouille extends Pass{constructor(U,L,pas=34){super();this.enabled=false;this.needsSwap=true;
- this.u={tDiffuse:{value:null},tD:{value:null},iP:{value:new T.Matrix4()},P:{value:new T.Matrix4()},cW:{value:new T.Matrix4()},cV:{value:new T.Matrix4()},rs:{value:new T.Vector2()},uT:U.t,uMt:MET.u,uCube:L.cube,uPc:L.pc,uPr:L.pr,uG:{value:0}};
- this.q=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse,tD;uniform mat4 iP,P,cW,cV;uniform vec2 rs;uniform float uT,uPr,uG;uniform vec4 uMt;uniform samplerCube uCube;uniform vec3 uPc;
+ this.u={tDiffuse:{value:null},tD:{value:null},iP:{value:new T.Matrix4()},P:{value:new T.Matrix4()},cW:{value:new T.Matrix4()},cV:{value:new T.Matrix4()},rs:{value:new T.Vector2()},uT:U.t,uMt:MET.u,uCube:L.cube,uPc:L.pc,uPr:L.pr,uG:{value:0},uPro:{value:0}};
+ this.q=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse,tD;uniform mat4 iP,P,cW,cV;uniform vec2 rs;uniform float uT,uPr,uG,uPro;uniform vec4 uMt;uniform samplerCube uCube;uniform vec3 uPc;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  vec3 vp(vec2 u){vec4 p=iP*vec4(vec3(u,textureLod(tD,u,0.).r)*2.-1.,1.);return p.xyz/p.w;}
  float lin(vec2 u){vec4 p=iP*vec4(0.,0.,textureLod(tD,u,0.).r*2.-1.,1.);return p.z/p.w;}
  // ronds dans l'eau : une goutte par case, à des instants décalés
  vec2 ronds(vec2 p,float t){vec2 g=vec2(0.);for(int k=0;k<2;k++){vec2 q=p*(k==0?3.1:4.7)+float(k)*7.3,i=floor(q),f=fract(q)-.5;float a=h(i+float(k)*3.),c=fract(t*(.9+.5*a)+a*17.);vec2 o=f-(vec2(h(i+4.),h(i+8.))-.5)*.5;float d=length(o)+1e-4,r=c*.46;g+=o/d*sin((d-r)*42.)*exp(-abs(d-r)*20.)*(1.-c)*smoothstep(.5,.38,d);}return g;}
- void main(){vec4 c=texture2D(tDiffuse,vUv);gl_FragColor=c;float d=textureLod(tD,vUv,0.).r;if(d>.99999)return;vec3 p=vp(vUv);if(-p.z>170.)return;vec2 e=1./rs;
+ void main(){vec4 c=texture2D(tDiffuse,vUv);gl_FragColor=c;float d=textureLod(tD,vUv,0.).r;if(d>.99999)return;vec3 p=vp(vUv);if(-p.z>170.||-p.z<uPro)return;vec2 e=1./rs;
   vec3 r1=vp(vUv+vec2(e.x,0))-p,l1=p-vp(vUv-vec2(e.x,0)),u1=vp(vUv+vec2(0,e.y))-p,d1=p-vp(vUv-vec2(0,e.y));vec3 dx=abs(r1.z)<abs(l1.z)?r1:l1,dy=abs(u1.z)<abs(d1.z)?u1:d1;vec3 gn=normalize(cross(dx,dy)),wn=mat3(cW)*gn;if(wn.y>.9)gn=normalize(mix(gn,mat3(cV)*vec3(0.,1.,0.),smoothstep(.9,.99,wn.y)));
   float g=smoothstep(.86,.965,wn.y)*uMt.x*smoothstep(170.,70.,-p.z);if(g<.01)return;
   vec3 w=(cW*vec4(p,1.)).xyz;float fl=n(w.xz*.42)*.55+n(w.xz*1.15+5.)*.3+n(w.xz*3.3)*.15,q=smoothstep(.50,.60,fl);float pr=smoothstep(17.,4.,-p.z);

@@ -2,6 +2,7 @@
 
 - `visite/` : la visite. Lancer `node demarrer.mjs` dans ce dossier, puis ouvrir http://127.0.0.1:8791/. Les fichiers sont statiques et peuvent être déposés tels quels sur un hébergement web.
   La touche E, ou le bouton « À vélo », fait monter à vélo : Z pour pédaler, S pour freiner, Q et D pour tourner, Maj pour accélérer, Espace pour sonner.
+  La touche R, ou le bouton « En voiture », donne une voiture dans la rue ouverte la plus proche : Z pour accélérer, S pour freiner ou reculer, Q et D pour tourner, Maj pour rouler plus vite, Espace pour klaxonner, E pour descendre. On roule librement, sans parcours imposé.
   Le bouton « Balade » propose un parcours en 8 étapes (1,7 km à vélo, puis 500 m à pied dans le jardin, où le vélo est interdit) et 10 détails à repérer. L'avancement reste dans le navigateur du visiteur, il n'est pas envoyé.
 - Deux cartes au format OpenWorld France (`openworld.json`, `openworld/carte.glb`, `openworld/apercu.jpg`) : le centre dans ce dépôt, la gare dans [avignon-openworld-gare](https://github.com/Cartosphere/avignon-openworld-gare).
   La visite se télécharge au fil de la marche. Mesuré place de l'Horloge, une fois les alentours chargés : 46 Mo sur téléphone, 104 Mo sur ordinateur. Le jardin du Rocher des Doms, la Villa Créative et les autres quartiers s'ajoutent quand on s'en approche.
@@ -62,6 +63,17 @@ Un carré détaillé de 784 m de côté au nord-est du centre, entre la rue Bana
 - Essais non retenus : panneaux repérés automatiquement par Panoramax (position à 1 ou 2 m près, sans recalage), détection des mâts dans le LiDAR (elle confond mâts, descentes d'eau et angles de façade), objets de Mapillary (clé d'accès et logo exigés, réutilisation dans une maquette publiée non précisée).
 - Non fait : circulation propre au quartier. Les feux changent, mais aucune voiture ne roule sur ce boulevard.
 - Reconstruction : `code/sol_voies.sh ligne`, puis `code/maj_voies.sh ligne`. Le bac se refait par `python src/bateaux.py site/data`.
+
+## Conduite, feux et stops
+
+- `visite/auto.js` : habitacle et conduite. `visite/data/auto.json` (2 860 rues, 279 km, par `code/voies/auto.py`) porte les sens uniques et les vitesses d'OpenStreetMap.
+- `visite/carrefours.js` : feux, stops et cédez-le-passage. `visite/data/signaux.json` vient de `code/voies/acq_feux.py`, puis de `code/voies/signaux_osm.py` : 126 feux, 48 stops, 62 cédez-le-passage, 31 carrefours réglés, plus les deux portes du quai de la Ligne.
+- Emplacements et sens : OpenStreetMap. Supposés : la durée des feux (36 s de vert sur l'axe principal, 20 s sur l'axe secondaire, 3 s d'orange, 2 s de rouge général), le côté exact des poteaux, les lignes au sol, la largeur des rues.
+- Les voitures de la circulation s'arrêtent au rouge et au stop, et cèdent le passage. Chaque conducteur a son tempérament : temps de réaction, distance, accélération, courtoisie. Un sur deux environ laisse passer le piéton qui attend au bord, avec un appel de phares ; bloqués, ils klaxonnent.
+- Les passants regardent les voitures, attendent au bord, pressent le pas quand il en vient une, contournent les obstacles et le visiteur, et s'arrêtent parfois. Ils ne suivent pas les feux piétons. Tout est dans `visite/vie.js` (fonctions `sentir`, `libre`, `roule`).
+- `visite/sons.js` synthétise moteur, portière et klaxons. Une case « Sons » les coupe dans les réglages.
+- La voiture freine seule devant un véhicule ou un passant. Elle ne sort pas des rues ouvertes aux voitures. Sa vitesse suit la limite de la rue ; Maj permet de la dépasser de 60 %.
+- Essai : `code/voies/essai_auto.js` conduit la voiture seule d'un point à un autre.
 
 ## Passages sous la voie ferrée
 

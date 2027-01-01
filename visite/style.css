@@ -113,3 +113,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .balade.tactile:not(.maquette) h1 #lieu{display:none}
 .tactile #cap{top:calc(max(14px,env(safe-area-inset-top)) + 26px);left:max(12px,env(safe-area-inset-left));translate:0;padding:6px 14px 6px 8px;border-radius:12px;background:#241f19c4;text-shadow:none;max-width:calc(100vw - 24px)}.tactile #cap p{white-space:normal}
 #b-bac{position:fixed;left:50%;bottom:128px;translate:-50% 0;min-height:44px;padding:10px 20px;border:0;border-radius:22px;background:var(--or);color:#fff;font-family:inherit;font-size:1rem;font-weight:600;line-height:1.2;box-shadow:0 2px 12px #0006;cursor:pointer;white-space:nowrap}#b-bac[hidden]{display:none}.bord #b-velo{pointer-events:none;opacity:.45}#b-bac:focus-visible{outline:3px solid #fff;outline-offset:2px}.film #b-bac,.viseur #b-bac,.maquette #b-bac{display:none}.tactile #b-bac{bottom:calc(var(--bas) + var(--barre) + 148px)}
+
+/* ---------- en voiture */
+#feu{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));translate:-50% 0;margin:0;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 11px;border-radius:22px;background:#241f19d9;color:#fff;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}#feu[hidden]{display:none}
+#feu i{width:18px;height:18px;border-radius:50%;background:#19c37d}#feu[data-c=o] i{background:#f5a524}#feu[data-c=r] i,#feu[data-c=s] i{background:#e5383b}#feu[data-c=s] i{border-radius:5px;outline:2px solid #fff;outline-offset:-4px}#feu[data-c=c] i{border-radius:0;background:#e5383b;clip-path:polygon(0 8%,100% 8%,50% 96%)}
+.film #feu,.viseur #feu,.maquette #feu{display:none}.conduit #loupe{display:none}
+@media(max-width:620px){#feu{top:calc(max(14px,env(safe-area-inset-top)) + 56px)}}
+.tactile #cote{display:grid;gap:12px;justify-items:end}
+.tactile #b-auto{display:grid;place-items:center;align-content:center;gap:1px;width:64px;height:64px;border:0;border-radius:50%;background:var(--pierre);color:var(--encre);font:inherit;font-size:.76rem;line-height:1.1;box-shadow:0 4px 18px #0004}.tactile #b-auto:active{background:#e3d3b2}.tactile #b-auto[aria-pressed=true]{background:var(--encre);color:var(--pierre)}
+.conduit.tactile #b-velo{display:none}.selle.tactile #b-auto{display:none}.bord #b-auto{pointer-events:none;opacity:.45}
+@media(max-height:500px) and (orientation:landscape){.tactile #cote{grid-auto-flow:column}.tactile #b-auto{width:58px;height:58px}}

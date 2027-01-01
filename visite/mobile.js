@@ -39,7 +39,7 @@ export function mobile({cv,cam,sc,pied,joy,K,etat,sonde,local,M,va,REP,photoSous
  function fini(){reste=null;try{localStorage.setItem(CLE,'1')}catch{}setTimeout(()=>G.hidden=true,500)}
  function gestes(force){let vu=false;try{vu=!!localStorage.getItem(CLE)}catch{}if(vu&&!force)return;reste=new Set(['marche','regard','sol']);G.hidden=false;requestAnimationFrame(()=>suivant())}
  if(TACTILE){
-  document.body.classList.add('tactile');$('#cote').append($('#b-velo'));$('#barre').prepend($('#b-lieux'),$('#b-bal'));$('#p-lum .outils').append($('#b-cred'));
+  document.body.classList.add('tactile');$('#cote').append($('#b-auto')??'',$('#b-velo'));$('#barre').prepend($('#b-lieux'),$('#b-bal'));$('#p-lum .outils').append($('#b-cred'));
   // en-tête commun des feuilles : titre, poignée à tirer, bouton de fermeture
   for(const[id,t]of[['p-lieux','Où aller ?'],['p-bal',''],['p-lum','Réglages'],['p-cred','Sources']]){const p=$('#'+id),h=document.createElement('div'),b=document.createElement('button');h.className='tete';if(t){const s=document.createElement('strong');s.textContent=t;h.append(s)}else h.append(p.querySelector('h2'));b.type='button';b.className='clos';b.setAttribute('aria-label','Fermer');b.textContent='×';b.onclick=()=>p.hidePopover();h.append(b);p.prepend(h);
    let y0=null,t0=0;h.addEventListener('pointerdown',e=>{if(e.target===b)return;y0=e.clientY;t0=performance.now();h.setPointerCapture(e.pointerId);p.style.transition='none'});h.addEventListener('pointermove',e=>{if(y0!==null)p.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});
