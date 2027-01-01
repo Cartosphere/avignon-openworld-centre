@@ -276,12 +276,30 @@ La visite affiche 737 enseignes de commerce (344 au centre, 393 à la gare ; une
 
 `?moteur=webgpu` dans l'adresse fait dessiner la visite par WebGPU au lieu de WebGL. Sans ce paramètre, rien ne change. Ajouter `&diag` pour lire le moteur actif, les images par seconde et le temps par image.
 
-- `visite/webgpu.js` : même scène three.js, mêmes effets. `visite/glsl2wgsl.js` traduit les nuanceurs GLSL de la visite en WGSL ; `visite/gpu_tri.js` contient le tri fait par la carte graphique.
+- `visite/webgpu.js` : même scène three.js, mêmes effets. `visite/glsl2wgsl.js` traduit les nuanceurs GLSL de la visite en WGSL ; `visite/gpu_tri.js` contient le tri fait par la carte graphique ; `visite/gpu_effets.js` contient la pluie, la neige, le sol mouillé, les nuages de points et le mode photo.
 - Les objets immobiles sont réunis par matière et découpés en paquets de 128 triangles. À chaque image, la carte graphique écarte elle-même ce qui est hors champ, de dos, trop loin ou caché, puis dessine. Passants, véhicules et vitres restent dessinés un par un.
 - Anticrénelage 4× (`&msaa=1` pour le couper). Les reflets des vitrines sont refaits une face par image au lieu de six d'un coup.
-- Mesuré sur ordinateur (RTX 2080 Super), palier ultra téléphone, 800×1560, rue de la République, place du Palais et rue des Teinturiers : 6,9 à 9,3 ms par image en WebGL, 3,9 à 4,8 ms en WebGPU. Pire image d'une marche dans un quartier déjà chargé : 36 à 56 ms en WebGL, 15 à 23 ms en WebGPU. Au palier standard, place du Palais, pas de gain de fluidité constaté au premier passage.
-- Non mesuré sur un vrai téléphone.
-- Limites : sol mouillé, nuages de points et mode photo repassent d'eux-mêmes en WebGL. Les deux moteurs coexistent en mémoire : environ 1,65 Go au lieu de 1,5 Go rue de la République, et près de 2 Go après un passage par la pluie. Si WebGPU est absent ou perdu, la visite continue en WebGL.
+- Les points des scans 3D sont triés par la carte graphique (tri par base sur 16 bits de profondeur) au lieu du processeur.
+- Mémoire : WebGL ne reçoit presque plus rien. Les grandes textures ne sont chargées en pleine définition que lorsque la carte signale qu'elles se voient ; celles qui ne servent plus depuis 15 secondes sont allégées au-delà de 420 Mo sur téléphone, 1,5 Go sur ordinateur.
+- Mesures sur ordinateur (RTX 2080 Super), format téléphone, six vues (pluie, nuit, scans des Doms et de la Villa Créative, Rhône), en temps par image :
+
+| Qualité | Définition | WebGL | WebGPU |
+|---|---|---|---|
+| Ultra | 1000×1950 | 6,8 à 9,6 ms | 4,6 à 6,7 ms |
+| Légère | 600×1170 | 6,1 à 8,3 ms | 3,4 à 4,2 ms |
+
+- Mémoire graphique estimée, sur le même parcours :
+
+| Qualité | Moment | WebGL | WebGPU |
+|---|---|---|---|
+| Ultra | ouverture | 0,6 Go | 0,7 Go |
+| Ultra | après six lieux | 1,3 Go | 2,0 Go, 1,8 Go après une pause |
+| Légère | ouverture | 0,4 Go | 0,6 Go |
+| Légère | après six lieux | 0,8 Go | 1,3 Go |
+
+- Sur un téléphone à puce Adreno 840, qualité légère, rue de la République (version précédente du moteur) : 60 images par seconde avec les deux moteurs ; temps de processeur de 6,0 ms par image en WebGPU, 13,0 ms en WebGL.
+- Limites : WebGPU occupe encore plus de mémoire que WebGL, car la géométrie des quartiers chargés reste sur la carte. Si WebGPU est absent, la visite s'ouvre en WebGL ; s'il est perdu en route, la page se recharge en WebGL.
+- `&garde` (essais seulement) garde les deux moteurs en vie pour comparer leurs images.
 - `code/voies/essai_webgpu.js` : banc de comparaison des deux moteurs.
 
 ## Mesure d'audience

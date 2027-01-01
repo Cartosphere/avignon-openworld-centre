@@ -23,7 +23,7 @@ if(uMt.x+uMt.y>.001){mat3 mV=transpose(mat3(viewMatrix));vec3 mW=mV*(-vViewPosit
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.835,.89)*(.93+.10*b)*(1.-.42*uNuit),k);roughnessFactor=mix(roughnessFactor,.92,k);normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,k*.72));}}
 #include <lights_physical_fragment>`;
 // ---------- flaques et chaussée mouillée : la scène déjà rendue sert de miroir, la sonde de rue prend le relais hors champ
-export class Mouille extends Pass{constructor(U,L,pas=34){super();this.enabled=false;this.needsSwap=true;
+export class Mouille extends Pass{constructor(U,L,pas=34){super();this.enabled=false;this.needsSwap=true;this.pas=pas;
  this.u={tDiffuse:{value:null},tD:{value:null},iP:{value:new T.Matrix4()},P:{value:new T.Matrix4()},cW:{value:new T.Matrix4()},cV:{value:new T.Matrix4()},rs:{value:new T.Vector2()},uT:U.t,uMt:MET.u,uCube:L.cube,uPc:L.pc,uPr:L.pr,uG:{value:0},uPro:{value:0}};
  this.q=new FullScreenQuad(new T.ShaderMaterial({uniforms:this.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 vUv;uniform sampler2D tDiffuse,tD;uniform mat4 iP,P,cW,cV;uniform vec2 rs;uniform float uT,uPr,uG,uPro;uniform vec4 uMt;uniform samplerCube uCube;uniform vec3 uPc;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}

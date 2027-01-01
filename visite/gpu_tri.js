@@ -7,7 +7,7 @@ export class Tas{constructor(n){this.n=n;this.L=[[0,n]];this.pris=0}
  grandit(n){const o=this.n;this.n=n;this.pris+=n-o;this.rend(o,n-o)}}
 /** tampon qui grandit en gardant son contenu */
 export class Reserve{constructor(D,octets,u,nom){this.D=D;this.u=u|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC;this.nom=nom;this.v=0;this.b=D.createBuffer({size:octets,usage:this.u,label:nom})}
- assez(o){if(o<=this.b.size)return false;const n=this.D.createBuffer({size:Math.ceil(Math.max(o,this.b.size*1.6)/256)*256,usage:this.u,label:this.nom}),e=this.D.createCommandEncoder();e.copyBufferToBuffer(this.b,0,n,0,this.b.size);this.D.queue.submit([e.finish()]);this.b.destroy();this.b=n;this.v++;return true}
+ assez(o,juste){if(o<=this.b.size)return false;const n=this.D.createBuffer({size:Math.ceil(Math.max(o*(juste?1:this.b.size>8e6?1.1:1.6))/256)*256,usage:this.u,label:this.nom}),e=this.D.createCommandEncoder();e.copyBufferToBuffer(this.b,0,n,0,this.b.size);this.D.queue.submit([e.finish()]);this.b.destroy();this.b=n;this.v++;return true}
  ecrit(o,d){this.D.queue.writeBuffer(this.b,o,d.buffer,d.byteOffset,d.byteLength)}}
 const COMMUN=`struct Vue{pl:array<vec4f,6>,pv:mat4x4f,vp:mat4x4f,oeil:vec4f,pj:vec4f,opt:vec4u,dens:vec4f};
 @group(0) @binding(0) var<uniform> v:Vue;@group(0) @binding(1) var hz:texture_2d<f32>;
