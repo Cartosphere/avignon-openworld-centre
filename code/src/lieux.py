@@ -107,6 +107,7 @@ for r in sorted(R.values(),key=lambda r:(-('wikipedia' in r['t']),-r['k'])):
         if ORD[c]<ORD[L[k][1]]:L[k][1]=c
         continue
     a=(belle(r['x'],r['y']) if r['k']>2 and c in('culte','musee','hotel','etude','service','rempart') or c=='culte' else None) or arrivee(r['x'],r['y'])
+    if n=='Musée du Petit Palais':a=np.array((12.5,70.5)),np.array((-5.9,115.2)) # façade sud, depuis la place : l'arrière est un mur aveugle
     if a is None:manque.append((n,c));continue
     w=r['t'].get('wikipedia','').replace('fr: ','fr:');w=w[3:] if w.startswith('fr:') else 0
     if k in L:k+=' 2'
