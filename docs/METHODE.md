@@ -371,6 +371,14 @@ Trois secteurs de 784 m de côté, collés aux précédents (`code/sudest/src`, 
 - Sur le parking au sud des allées de l'Oulle, un arbre classé « sol » dans le LiDAR formait un cône de terre de 6 m : corrigé par `code/voies/arbre_sol.py`.
 - Ordre de fabrication : `prep_voies.sh`, `sol_voies.sh`, `maj_voies.sh`.
 
+### Fausses bosses du sol
+
+Le terrain lissé à un mètre transformait en butte ce que le LiDAR voit au pied des murs : une plate-forme d'un mètre de haut porte Saint-Roch, du sol deviné sous les bâtiments ailleurs.
+
+- `code/voies/bosses.py <secteur> écrire` repère les buttes posées sur un sol plat et les ramène au niveau alentour : 368 endroits dans les dix secteurs, 2,45 m au plus. Talus, digues, ronds-points, terrasses et pelouses bombées restent en place.
+- `code/voies/bosses_dalles.py écrire` reporte la correction dans la visite : sol, pieds de murs, arbres, lampadaires, voitures, passants. Les portes et vitrines descendent jusqu'au nouveau sol sans changer de hauteur en tête.
+- À relancer, dans cet ordre, après `terrain.py`, `aplanit.py` et `sol_passages.py`. Le second script garde les fichiers d'origine et refuse un deuxième passage sur des dalles déjà corrigées.
+
 ### Pont de l'Europe
 
 Modelé dans `code/sudouest/src/europe.py`, sur le bras d'Avignon du Rhône.
