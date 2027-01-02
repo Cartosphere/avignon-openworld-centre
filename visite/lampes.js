@@ -8,7 +8,7 @@ function mat(h,l){const p=new Piece(),b=h>7?.095:.07,n=8;p.tour([[b*1.55,0],[b*1
 /** rend {G, maj(cam), L : lumières [x, y, z, force]} */
 export async function lampes({d,nuit,leger}){
  const J=await fetch(d+'lampes.json').then(r=>r.ok?r.json():Promise.reject(new Error('lampes.json'))),TY=[[8.2,1.7,1.5],[5.6,1.,1.1]],G=new T.Group(),P=[],L=[];
- for(let i=0;i<J.length;i+=5){const[x,y,z,a,k]=[J[i]/10,J[i+1]/100,J[i+2]/10,J[i+3]/100,J[i+4]];P.push({x,y,z,a,k});const l=TY[k][1]+.5;L.push([x+Math.cos(a)*l,y,z-Math.sin(a)*l,TY[k][2]])}
+ for(let i=0;i<J.length;i+=5){const[x,y,z,a,k]=[J[i]/10,J[i+1]/100,J[i+2]/10,J[i+3]/100,J[i+4]];P.push({x,y,z,a,k});const l=TY[k][1]+.5;L.push([x+Math.cos(a)*l,y,z-Math.sin(a)*l,TY[k][2],x+Math.cos(a)*(l-.5),y+TY[k][0]+.06,z-Math.sin(a)*(l-.5)])}
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.2,flatShading:true,side:T.DoubleSide});nuit(m,'mat','if(vColor.r>.85&&vColor.b<.80&&vColor.b>.25&&vColor.g>.6)outgoingLight+=vec3(7.,4.6,2.3)*uNuit;');
  const I=TY.map(([h,l],k)=>{const o=new T.InstancedMesh(mat(h,l),m,Math.max(1,P.filter(p=>p.k===k).length));o.name='mats';o.frustumCulled=false;o.castShadow=!leger;o.receiveShadow=true;o.count=0;G.add(o);return o});
  const q=new T.Object3D();let ox=1e9,oz=1e9,pres=[];

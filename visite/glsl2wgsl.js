@@ -89,6 +89,7 @@ export function bloc(U,S){let o=0;const L={},al=t=>t in S?16:isM(t)?dim(t)===2?8
  return{L,taille:Math.max(16,Math.ceil(o/16)*16),txt:txt.join(',\n')}}
 
 export const GLOB={viewMatrix:'g.vue',projectionMatrix:'g.proj',cameraPosition:'g.oeil',isOrthographic:'false',modelMatrix:'mMod',modelViewMatrix:'mMV',normalMatrix:'mNor'};
+import {TETE_L,branche} from './gpu_lampes.js';
 const TETE=`diagnostic(off,derivative_uniformity);
 struct G_{vue:mat4x4f,proj:mat4x4f,oeil:vec3f,retourne:f32};
 @group(0) @binding(0) var<uniform> g:G_;
@@ -108,9 +109,9 @@ struct Vo{@builtin(position) @invariant p:vec4f${io?','+io:''}};
 @vertex fn vs(${ent})->Vo{${opt.tire?opt.tire(at):`glVI=i32(vi);glII=i32(ii);${fus?'let ob=obs[blk[vi>>6u]];':''}mMod=ob.m;let nw=mat3x3f(ob.n0.xyz,ob.n1.xyz,ob.n2.xyz);${at.map(a=>`${a.n}_=${a.c>1?`${W[a.t]}(${[...Array(a.c)].map((_,k)=>'a'+(a.l+k)).join(',')})`:'a'+a.l};`).join('')}`}
 mMV=g.vue*mMod;mNor=mat3x3f(g.vue[0].xyz,g.vue[1].xyz,g.vue[2].xyz)*nw;
 main_();var o:Vo;o.p=vec4f(glPos.x,glPos.y*g.retourne,(glPos.z+glPos.w)*.5,glPos.w);${vo.map(v=>`o.v${v.l}=${v.e};`).join('')}return o;}`;
- const so=F.OUT[0],pf=/\bglFD=/.test(F.top),vs=mvs(false),vsF=mvs(true),fs=TETE+TETEF+`var<private> glFC:vec4f;var<private> glFF:bool;var<private> glFD:f32;\n`+uni(F)+F.top+`
+ const so=F.OUT[0],pf=/\bglFD=/.test(F.top),vs=mvs(false),vsF=mvs(true),fs=branche(TETE+TETEF+TETE_L+`var<private> glFC:vec4f;var<private> glFF:bool;var<private> glFD:f32;\n`+uni(F)+F.top+`
 struct Vi{@builtin(position) p:vec4f,@builtin(front_facing) ff:bool${io?','+io:''}};
 ${pf?'struct Fo{@location(0) c:vec4f,@builtin(frag_depth) d:f32};':''}
-@fragment fn fs(i:Vi)${pf?'->Fo':so?'->@location(0) vec4f':''}{glFC=i.p;glFF=i.ff;${vo.map(v=>`${v.e}=i.v${v.l};`).join('')}main_();${pf?`return Fo(${so.n}_,glFD);`:so?`if(avecAO>.5){return vec4f(recoin(${so.n}_.rgb,i.p),${so.n}_.a);}return ${so.n}_;`:''}}`;
+@fragment fn fs(i:Vi)${pf?'->Fo':so?'->@location(0) vec4f':''}{glFC=i.p;glFF=i.ff;${vo.map(v=>`${v.e}=i.v${v.l};`).join('')}main_();${pf?`return Fo(${so.n}_,glFD);`:so?`if(avecAO>.5){return vec4f(recoin(${so.n}_.rgb,i.p),${so.n}_.a);}return ${so.n}_;`:''}}`);
  return{vs,vsF,fs,U:B,X,at}}
 export{W,TEX,isV,isM,dim,base};
